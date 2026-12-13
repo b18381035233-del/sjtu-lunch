@@ -684,22 +684,9 @@
             shadowBlur: isChina ? 18 : 0,
             shadowColor: isChina ? hexToRgba(color, 0.85) : "transparent",
           },
-          label: isChina ? {
-            show: true,
-            // 深圳东南侧就是香港单位点位，标签放到上方，避免遮住香港点。
-            position: cluster.city === "深圳" ? "top" : "right",
-            distance: 7,
-            formatter: `${cluster.city} ${cluster.units.length}`,
-            textStyle: {
-              color: "#fff4da",
-              fontSize: 10,
-              backgroundColor: "rgba(4,14,24,.82)",
-              borderColor: hexToRgba(color, 0.45),
-              borderWidth: 1,
-              borderRadius: 4,
-              padding: [3, 6],
-            },
-          } : { show: false },
+          // Dense city labels are rendered in a DOM overlay so they cannot
+          // intersect or be clipped by the globe surface.
+          label: { show: false },
         };
       });
     const tierGroups = TALK_TIERS.map((tier) => ({
@@ -1837,13 +1824,18 @@
 
   function zoomGlobe(direction) {
     const view = globeChart.getOption().globe[0].viewControl;
-    const factor = direction === "in" ? 0.84 : 1.19;
+    const factor = direction === "in" ? 0.7 : 1.42;
     const distance = Math.max(view.minDistance, Math.min(view.maxDistance, view.distance * factor));
     state.rotating = false;
     globeChart.setOption({
       globe: {
         atmosphere: { show: distance > 150 },
-        viewControl: { distance, autoRotate: false },
+        viewControl: {
+          // Keep the current camera angle; only change the distance.
+          targetCoord: null,
+          distance,
+          autoRotate: false,
+        },
       },
     });
     updateRotationButton();
@@ -2554,6 +2546,137 @@
     });
   }
 
+  let clusterLabelLayer = null;
+  let clusterLabelItems = [];
+  let clusterLabelFrame = 0;
+  let clusterLabelScaleValue = 1;
+
+  function matrixMultiplyVector(matrix, vector) {
+    const [x, y, z, w] = vector;
+    return [
+      matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12] * w,
+      matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13] * w,
+      matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14] * w,
+      matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15] * w,
+    ];
+  }
+
+  function projectGlobePoint(coordinate) {
+    const globe = globeChart && globeChart.getModel().getComponent("globe");
+    if (!globe || !globe.coordinateSystem) return null;
+    const coordinateSystem = globe.coordinateSystem;
+    const camera = coordinateSystem.viewGL && coordinateSystem.viewGL.camera;
+    if (!camera) return null;
+    const point = coordinateSystem.dataToPoint([coordinate[0], coordinate[1], POINT_ALTITUDE]);
+    const cameraPosition = camera.position && camera.position.array;
+    if (!cameraPosition) return null;
+    const length = Math.hypot(point[0], point[1], point[2]) || 1;
+    const normalX = point[0] / length;
+    const normalY = point[1] / length;
+    const normalZ = point[2] / length;
+    const facing = normalX * cameraPosition[0]
+      + normalY * cameraPosition[1]
+      + normalZ * cameraPosition[2]
+      - (coordinateSystem.radius || 100);
+    if (facing <= 0) return null;
+    const view = matrixMultiplyVector(camera.viewMatrix.array, [point[0], point[1], point[2], 1]);
+    const clip = matrixMultiplyVector(camera.projectionMatrix.array, view);
+    if (clip[3] <= 0) return null;
+    const viewport = coordinateSystem.viewGL.viewport;
+    return {
+      x: viewport.x + (clip[0] / clip[3] * 0.5 + 0.5) * viewport.width,
+      y: viewport.y + (1 - (clip[1] / clip[3] * 0.5 + 0.5)) * viewport.height,
+      opacity: Math.min(1, Math.max(0, (facing - 1) / 10)),
+    };
+  }
+
+  function clusterLabelScale() {
+    const view = globeChart && globeChart.getOption().globe[0].viewControl;
+    const distance = Number(view && view.distance) || 172;
+    // The globe's apparent size is proportional to 1 / camera distance.
+    // Keep the label size strictly proportional, without min/max clamping.
+    return 172 / Math.max(distance, 1);
+  }
+
+  function applyClusterLabelScale(scale) {
+    clusterLabelItems.forEach(({ element }) => {
+      const top = element.classList.contains("is-top");
+      const bottom = element.classList.contains("is-bottom");
+      element.style.fontSize = `${(8 * scale).toFixed(2)}px`;
+      element.style.padding = `${(2 * scale).toFixed(2)}px ${(5 * scale).toFixed(2)}px`;
+      element.style.borderRadius = `${(3 * scale).toFixed(2)}px`;
+      if (top) {
+        element.style.transform = `translate(-50%, calc(-100% - ${(7 * scale).toFixed(2)}px))`;
+      } else if (bottom) {
+        element.style.transform = `translate(-50%, ${(7 * scale).toFixed(2)}px)`;
+      } else {
+        element.style.transform = `translate(${(9 * scale).toFixed(2)}px, -50%)`;
+      }
+    });
+  }
+
+  function clusterLabelObstacles() {
+    const elements = [
+      document.querySelector(".topbar"),
+      ...document.querySelectorAll(".panel"),
+      document.querySelector(".view-controls"),
+    ].filter(Boolean);
+    return elements
+      .filter((element) => !element.hidden && element.getClientRects().length)
+      .map((element) => element.getBoundingClientRect());
+  }
+
+  function updateClusterLabels() {
+    if (!clusterLabelItems.length) return;
+    const scale = clusterLabelScale();
+    if (Math.abs(scale - clusterLabelScaleValue) > 0.015) {
+      clusterLabelScaleValue = scale;
+      applyClusterLabelScale(scale);
+    }
+    const obstacles = clusterLabelObstacles();
+    clusterLabelItems.forEach(({ cluster, element }) => {
+      const projected = projectGlobePoint(cluster.coord);
+      if (!projected || projected.opacity <= 0.02) {
+        element.style.visibility = "hidden";
+        return;
+      }
+      element.style.visibility = "visible";
+      element.style.opacity = String(projected.opacity);
+      element.style.left = `${projected.x}px`;
+      element.style.top = `${projected.y}px`;
+      // Labels sit below the UI panels in stacking order. Hide them when they
+      // would be partially covered by a panel instead of showing a clipped box.
+      const rect = element.getBoundingClientRect();
+      const covered = obstacles.some((obstacle) =>
+        rect.left < obstacle.right
+        && rect.right > obstacle.left
+        && rect.top < obstacle.bottom
+        && rect.bottom > obstacle.top);
+      if (covered) element.style.visibility = "hidden";
+    });
+  }
+
+  function initializeClusterLabels() {
+    if (clusterLabelLayer) return;
+    clusterLabelLayer = createElement("div", "cluster-label-layer");
+    clusterLabelLayer.setAttribute("aria-hidden", "true");
+    document.body.append(clusterLabelLayer);
+    clusterLabelItems = cityClusters()
+      .filter((cluster) => cluster.countryId === "china")
+      .map((cluster) => {
+        const element = createElement("div", "cluster-label", `${cluster.city} ${cluster.units.length}`);
+        if (cluster.city === "深圳") element.classList.add("is-top");
+        else if (cluster.city === "杭州") element.classList.add("is-bottom");
+        clusterLabelLayer.append(element);
+        return { cluster, element };
+      });
+    const frame = () => {
+      if (!document.hidden) updateClusterLabels();
+      clusterLabelFrame = window.requestAnimationFrame(frame);
+    };
+    clusterLabelFrame = window.requestAnimationFrame(frame);
+  }
+
   function restoreReturnSelection() {
     if (!returnView || !state.selectedCountryId) return;
     const country = countryById.get(state.selectedCountryId);
@@ -2585,6 +2708,7 @@
       }
       createMapTexture();
       createGlobe();
+      initializeClusterLabels();
       initializeInsetCharts();
       initializeDenseInsets();
       bindInterface();
