@@ -1,0 +1,22 @@
+# Only the public dashboard and team workflow belong in this repository.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/dashboard-v3.html
+!/public/
+/public/*
+!/public/atlas/
+!/public/guide/
+!/public/media/
+!/public/fonts/
+!/public/background-field.svg
+!/public/catalog.js
+!/public/data-audit.html
+!/public/dashboard-v3.css
+!/public/dashboard-v3.js
+!/public/lecture-notes.js
+!/public/speaker-photos.js
+!/scripts/
+!/.github/

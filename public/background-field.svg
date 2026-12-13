@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" fill="none">
+<defs>
+<linearGradient id="a" x1="420" y1="-200" x2="1600" y2="950" gradientUnits="userSpaceOnUse"><stop stop-color="#AEBFE9" stop-opacity=".52"/><stop offset=".5" stop-color="#C1B8E6" stop-opacity=".28"/><stop offset="1" stop-color="#7FAFA8" stop-opacity=".08"/></linearGradient>
+<linearGradient id="b" x1="-30" y1="800" x2="1500" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#9DBDB4" stop-opacity=".3"/><stop offset=".6" stop-color="#B7BCE7" stop-opacity=".1"/><stop offset="1" stop-color="#B7BCE7" stop-opacity=".4"/></linearGradient>
+<linearGradient id="c" x1="200" y1="200" x2="1600" y2="1200" gradientUnits="userSpaceOnUse"><stop stop-color="#DABF96" stop-opacity=".23"/><stop offset="1" stop-color="#DABF96" stop-opacity="0"/></linearGradient>
+</defs>
+<path d="M310-220C710-70 1040-130 1210 180S1310 620 1850 700" stroke="url(#a)" stroke-width="140"/>
+<path d="M340-210C740-60 1070-120 1240 190S1340 630 1880 710" stroke="url(#a)" stroke-width="1"/>
+<path d="M380-210C780-60 1110-120 1280 190S1380 630 1920 710" stroke="url(#a)" stroke-width="1"/>
+<path d="M420-210C820-60 1150-120 1320 190S1420 630 1960 710" stroke="url(#a)" stroke-width="1"/>
+<path d="M-80 1100C180 720 460 1030 760 760S1100 430 1470 420 1730 250 1890 60" stroke="url(#b)" stroke-width="95"/>
+<path d="M-80 1045C180 665 460 975 760 705S1100 375 1470 365 1730 195 1890 5" stroke="url(#b)" stroke-width="1"/>
+<path d="M-80 1020C180 640 460 950 760 680S1100 350 1470 340 1730 170 1890-20" stroke="url(#b)" stroke-width="1"/>
+<path d="M-80 995C180 615 460 925 760 655S1100 325 1470 315 1730 145 1890-45" stroke="url(#b)" stroke-width="1"/>
+<circle cx="150" cy="270" r="290" fill="url(#c)"/>
+<circle cx="1690" cy="1070" r="235" stroke="#9DB8BB" stroke-opacity=".18"/>
+<circle cx="1690" cy="1070" r="255" stroke="#9DB8BB" stroke-opacity=".12"/>
+<g stroke="#8494B6" stroke-opacity=".13"><path d="M369 130h14m-7-7v14M1489 190h14m-7-7v14M1089 980h14m-7-7v14M409 820h14m-7-7v14"/></g>
+</svg>
