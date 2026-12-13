@@ -18,6 +18,7 @@
   const countryById = new Map(countries.map((country) => [country.id, country]));
   const countryByMapName = new Map(countries.map((country) => [country.mapName, country]));
   const institutionById = new Map(institutions.map((institution) => [institution.id, institution]));
+  const HONG_KONG_UNIT = institutions.find((institution) => institution.city === "香港") || null;
   const CITY_PROVINCE = {
     "上海": "上海", "北京": "北京", "深圳": "广东", "成都": "四川",
     "杭州": "浙江", "郑州": "河南", "武汉": "湖北", "香港": "香港",
@@ -616,7 +617,16 @@
     };
     // Visibility is independent of the selected country/province. Zooming in on
     // one region must not make other regions' points disappear.
-    const markerUnits = institutions.filter((item) => !isHiddenDenseUnit(item));
+    // 香港与深圳在球面尺度上几乎重合。默认显示深圳密集城市聚合点；
+    // 只有定位香港单位或选择香港省份时，才切换成香港单点，避免两点覆盖。
+    const hongKongSelected = Boolean(HONG_KONG_UNIT && (
+      state.focusedUnitId === HONG_KONG_UNIT.id || state.selectedProvinceName === "香港"
+    ));
+    const markerUnits = institutions.filter((item) => {
+      if (isHiddenDenseUnit(item)) return false;
+      if (item.city === "香港") return hongKongSelected;
+      return true;
+    });
     const backgroundUnits = [];
     const countryFocused = Boolean(state.selectedCountryId);
     const focusedInstitution = state.focusedUnitId ? institutionById.get(state.focusedUnitId) : null;
@@ -628,6 +638,7 @@
     const backgroundItems = backgroundUnits.map(markerItem);
     const focusedItems = focusedInstitution ? [markerItem(focusedInstitution)] : [];
     const countryClusterItems = cityClusters()
+      .filter((cluster) => !(hongKongSelected && cluster.city === "深圳"))
       .map((cluster) => {
         const tier = dominantTier(cluster.units);
         const isChina = cluster.countryId === "china";
