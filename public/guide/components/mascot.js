@@ -238,73 +238,88 @@
     try {
       if (localStorage.getItem(key)) return done();
     } catch {}
-    const overlay = template.content.firstElementChild.cloneNode(true);
-    const hero = overlay.querySelector(".intro-hero");
-    const text = overlay.querySelector(".intro-text");
-    const button = overlay.querySelector(".intro-skip");
-    const line = cfg.intro.text;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    overlay.setAttribute("aria-label", line);
-    if (hero) {
-      hero.src = asset(cfg.intro.hero);
-      hero.alt = cfg.intro.name || "";
-    }
-    overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
-    button.textContent = cfg.intro.skip || "进入看板";
-    document.body.appendChild(overlay);
-    document.body.classList.add("intro-open");
-    try { localStorage.setItem(key, "1"); } catch {}
-    let i = 0, typing, autoClose, leaving = false, typed = false;
-    function type() {
-      text.textContent = line.slice(0, ++i);
-      if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
-      else typed = true;
-    }
-    function onKey(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        dismiss();
+
+    function show() {
+      const overlay = template.content.firstElementChild.cloneNode(true);
+      const hero = overlay.querySelector(".intro-hero");
+      const text = overlay.querySelector(".intro-text");
+      const button = overlay.querySelector(".intro-skip");
+      const line = cfg.intro.text;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      overlay.setAttribute("aria-label", line);
+      if (hero) {
+        hero.src = asset(cfg.intro.hero);
+        hero.alt = cfg.intro.name || "";
       }
-    }
-    function dismiss() {
-      if (leaving) return;
-      leaving = true;
-      clearTimeout(typing);
-      clearTimeout(autoClose);
-      document.removeEventListener("keydown", onKey);
-      if (hero) hero.classList.add("leave");
-      setTimeout(() => {
-        overlay.classList.add("away");
-        document.body.classList.remove("intro-open");
-      }, reduce ? 0 : 380);
-      setTimeout(() => {
-        overlay.remove();
-        done();
-      }, reduce ? 0 : 980);
-    }
-    overlay.addEventListener("click", (event) => {
-      if (event.target.closest(".intro-skip")) return;
-      if (!typed) {
+      overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
+      button.textContent = cfg.intro.skip || "进入看板";
+      document.body.appendChild(overlay);
+      document.body.classList.add("intro-open");
+      let i = 0, typing, autoClose, leaving = false, typed = false;
+      function type() {
+        text.textContent = line.slice(0, ++i);
+        if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
+        else typed = true;
+      }
+      function onKey(event) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          dismiss();
+        }
+      }
+      function dismiss() {
+        if (leaving) return;
+        leaving = true;
+        try { localStorage.setItem(key, "1"); } catch {}
         clearTimeout(typing);
+        clearTimeout(autoClose);
+        document.removeEventListener("keydown", onKey);
+        if (hero) hero.classList.add("leave");
+        setTimeout(() => {
+          overlay.classList.add("away");
+          document.body.classList.remove("intro-open");
+        }, reduce ? 0 : 380);
+        setTimeout(() => {
+          overlay.remove();
+          done();
+        }, reduce ? 0 : 980);
+      }
+      overlay.addEventListener("click", (event) => {
+        if (event.target.closest(".intro-skip")) return;
+        if (!typed) {
+          clearTimeout(typing);
+          text.textContent = line;
+          typed = true;
+          return;
+        }
+        dismiss();
+      });
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        dismiss();
+      });
+      document.addEventListener("keydown", onKey);
+      if (reduce) {
         text.textContent = line;
         typed = true;
-        return;
+      } else {
+        typing = setTimeout(type, 240);
       }
-      dismiss();
-    });
-    button.addEventListener("click", (event) => {
-      event.stopPropagation();
-      dismiss();
-    });
-    document.addEventListener("keydown", onKey);
-    if (reduce) {
-      text.textContent = line;
-      typed = true;
-    } else {
-      typing = setTimeout(type, 240);
+      autoClose = setTimeout(dismiss, 4600);
+      button.focus({ preventScroll: true });
     }
-    autoClose = setTimeout(dismiss, 4600);
-    button.focus({ preventScroll: true });
+
+    // 后台标签页或预渲染里不算“看过”，等真正可见再放，避免时有时无。
+    if (document.visibilityState === "visible") {
+      show();
+    } else {
+      document.addEventListener("visibilitychange", function onVisible() {
+        if (document.visibilityState === "visible") {
+          document.removeEventListener("visibilitychange", onVisible);
+          show();
+        }
+      });
+    }
   }
 
   const api = {
