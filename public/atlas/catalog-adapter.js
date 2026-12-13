@@ -28,7 +28,7 @@
       lectureCount:mapped.size, institutionCount:groups.length, countryGroupCount:regions.length,
       yearStart:Math.min(...years), yearEnd:Math.max(...years),
       source:'午餐会讲座目录与小组整理的讲者单位表',
-      locationNote:'按活动资料或讲者公开履历定位到单位所在城市，地图标记为示意位置。多单位报告在各单位均可查到，总数按讲座去重。仅有学期的场次保留学期。'
+      locationNote:'按活动资料或讲者公开履历定位到单位所在城市。主地球使用城市级位置；上海、北京、深圳、杭州等密集城市放大图使用近似校区或办公地点，同一地点或过近单位会稍作避让，避免圆点重叠。多单位报告在各单位均可查到，总数按讲座去重。仅有学期的场次保留学期。'
     }
   };
 })();

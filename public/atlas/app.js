@@ -987,20 +987,81 @@
     "杭州": [120.19, 30.31],
   };
   const CITY_INSET_RADIUS_SCALE = { "杭州": 1.7, "北京": 1.5 };
+  // 近似真实校区/办公地点坐标。只用于密集城市的局部放大图；
+  // 同一地点或距离过近的单位会适度拉开，保证圆点不重叠。
+  const CITY_UNIT_COORDS = {
+    "上海": {
+      "上海交通大学": [121.437, 31.025],
+      "复旦大学": [121.503, 31.300],
+      "上海人工智能实验室": [121.443, 31.209],
+      "沐曦集成电路": [121.583, 31.220],
+      "XYZ Robotics（星猿哲科技）": [121.420, 31.163],
+      "上海交通大学医学院松江研究院": [121.227, 31.032],
+      "上海人工智能实验室 Shark-NLP": [121.499, 31.205],
+      "中国科学院微小卫星创新研究院": [121.594, 31.111],
+      "华东师范大学": [121.396, 31.232],
+      "商汤": [121.476, 31.166],
+      "沐曦股份": [121.622, 31.190],
+    },
+    "北京": {
+      "字节跳动 ByteDance Research": [116.397, 39.984],
+      "微软亚洲研究院 MSRA": [116.340, 39.983],
+      "沐曦北京 AI 研究院": [116.296, 39.986],
+      "点点互动": [116.481, 39.997],
+    },
+    "深圳": {
+      "中兴通讯": [113.944, 22.535],
+      "华为终端": [114.038, 22.665],
+      "华为（ICT）": [114.078, 22.665],
+      "华为（无线网络研究部）": [114.038, 22.635],
+      "华为（昇腾 CANN）": [114.078, 22.635],
+      "南方科技大学": [113.999, 22.600],
+      "深圳计算科学研究院": [114.057, 22.545],
+    },
+    "杭州": {
+      "阿里云": [120.006, 30.295],
+      "阿里巴巴": [120.046, 30.295],
+      "浙江大学": [120.087, 30.263],
+      "蚂蚁技术研究院": [120.026, 30.263],
+    },
+  };
   // The detail inset zooms to the urban core instead of the whole prefecture.
   // Each bound is [top-left, bottom-right] and leaves room around the dots.
   const CITY_INSET_BOUNDS = {
-    "上海": [[121.20, 31.40], [121.62, 31.08]],
+    "上海": [[121.18, 31.36], [121.66, 30.98]],
     "北京": [[116.20, 40.05], [116.60, 39.75]],
     "深圳": [[113.90, 22.75], [114.28, 22.48]],
     "杭州": [[119.98, 30.43], [120.40, 30.16]],
   };
+
+  function denseCityUnitCoord(cluster, institution) {
+    if (!institution) return null;
+    const cityCoords = CITY_UNIT_COORDS[cluster.city];
+    return cityCoords && cityCoords[institution.name] ? cityCoords[institution.name].slice() : null;
+  }
 
   function cityScatterCoord(cluster, index, institution) {
     // Singapore units use their known campus coordinates in the enlargement.
     if (cluster.city === "新加坡" && institution) {
       const campus = singaporeCampusCoord(institution);
       if (campus) return campus;
+    }
+    const exact = denseCityUnitCoord(cluster, institution);
+    if (exact) {
+      const sameBefore = cluster.units.slice(0, index).filter((unit) => {
+        const coord = denseCityUnitCoord(cluster, unit);
+        return coord && coord[0] === exact[0] && coord[1] === exact[1];
+      }).length;
+      if (!sameBefore) return exact;
+      const ring = Math.floor(sameBefore / 4);
+      const position = sameBefore % 4;
+      const angle = position * Math.PI / 2 + Math.PI / 4;
+      const radius = 0.0035 + ring * 0.003;
+      const longitudeScale = Math.max(Math.cos(exact[1] * Math.PI / 180), 0.25);
+      return [
+        exact[0] + radius * Math.cos(angle) / longitudeScale,
+        exact[1] + radius * Math.sin(angle),
+      ];
     }
     const anchor = CITY_INSET_ANCHORS[cluster.city];
     if (!anchor) return cluster.coord.slice();
@@ -1187,7 +1248,7 @@
     document.getElementById("inset-title").textContent = `${activeCity.city} · 局部放大`;
     document.getElementById("inset-overview-caption").textContent = country.id === "china" ? "点击省份放大 / 切换城市" : "点击城市放大";
     document.getElementById("inset-detail-title").textContent = `${activeCity.city} 城市细节`;
-    document.getElementById("inset-detail-caption").textContent = `${activeCity.units.length} 家单位 · 同城单位按显示位置展开`;
+    document.getElementById("inset-detail-caption").textContent = `${activeCity.units.length} 家单位 · 按近似地点显示，同址单位稍作避让`;
 
     const tabs = document.getElementById("inset-city-tabs");
     tabs.replaceChildren();
@@ -1362,7 +1423,7 @@
       showHoverAt(
         params,
         `${cluster.city} ${cluster.units.length} 家单位`,
-        `${talks} 场讲座 · 同城单位按显示位置展开`,
+        `${talks} 场讲座 · 同城单位按近似地点显示`,
         "点击进入局部放大",
       );
       return;
