@@ -228,7 +228,16 @@
     const next=related.length?`<section class="related-replays"><h3>继续探索相关回放</h3><p class="small-note">按共同主题标签关联</p>${related.map(({row:r,overlap})=>`<button data-related="${r.id}"><span>${esc(r.title)}</span><small>${esc(overlap.join(' · '))}</small></button>`).join('')}</section>`:'';
     $('#lectureDetail').innerHTML=`<div class="dialog-layout"><div><div class="tags">${tags(row)}</div><h2 class="dialog-title">${esc(row.title==='待补'?'仅有期号的旧占位':row.title)}</h2><p class="detail-metadata">${esc(row.speaker||'旧记录未提供姓名')}${row.date?' · '+row.date:''}${row.timeText?'<br>'+esc(row.timeText):''}${row.venue?' · '+esc(row.venue):''}</p>${video}${row.notes.map(n=>`<p class="detail-notice">${esc(n)}</p>`).join('')}<section class="detail-section"><h3>这场讲座讨论什么</h3><p>${esc(summary)}</p><p class="small-note">${esc(row.summaryNote)}</p></section><section class="detail-section"><h3>讲者介绍</h3><p>${esc(bio)}</p><p class="small-note">讲者背景取自活动资料或下列公开来源，履历中的年份按原文标注。</p></section><section class="detail-section"><h3>原始来源</h3><div class="source-links">${row.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join('')||'<p class="small-note">旧记录未保存可核实的出处，原因见上方说明。</p>'}</div><p class="small-note">${esc(row.registrationNote)}</p></section></div><aside class="detail-sidebar">${pending?'':'<button class="outline-button save-button" id="saveLecture"></button>'}${alternative}${speakerImage(row)?speakerMarkup(row):row.videoCover?`<img class="poster" src="public/${row.videoCover}" alt="官方视频封面">`:''}<h3>${esc(row.speaker||'旧记录未提供姓名')}</h3><small>${imageCredit(row)}</small>${next}${row.poster?`<div class="detail-section"><h3>官方海报</h3><a href="public/${row.poster}" target="_blank" rel="noopener"><img class="poster" src="public/${row.poster}" alt="${esc(row.title)}官方海报"></a><small>点击查看大图与原始信息</small></div>`:''}<div class="detail-section"><h3>资料状态</h3><p class="small-note">${Object.entries(row.availability||{}).map(([field,note])=>esc(note)).join('<br><br>')||'基本信息已收录。'}${row.videoPublishedAt?'<br><br>视频上传：'+esc(row.videoPublishedAt.slice(0,10))+'（非讲座日期）':''}<br><br><a href="public/data-audit.html" target="_blank" rel="noopener">完整核对报告 ↗</a></p></div></aside></div>`;
     const dialog=$('#lectureDialog');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
-    if(!pending)bindSave(row);
+    if(!pending) {
+      bindSave(row);
+      const units = (window.ATLAS_LOCATIONS?.institutions || []).filter(unit=>unit.lectureIds.includes(row.id));
+      if (units.length) {
+        const links = units.map(unit=>
+          `<a href="public/atlas/index.html?unit=${encodeURIComponent(unit.id)}">${esc(unit.name)} · 地图定位 ↗</a>`
+        ).join('');
+        $('.detail-sidebar small').insertAdjacentHTML('afterend', `<div class="map-links">${links}</div>`);
+      }
+    }
     if(row.bvid){mountPlayer(row);$('#retryPlayer').onclick=()=>mountPlayer(row);}
     $$('[data-related]').forEach(button=>button.onclick=()=>openLecture(button.dataset.related));
   }

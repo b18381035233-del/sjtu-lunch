@@ -66,6 +66,7 @@
   // The detail page's back link restores this snapshot, so returning to the
   // globe lands directly on the previous camera position instead of rotating
   // from the initial view.
+  const requestedUnit = new URLSearchParams(window.location.search).get("unit");
   const returnView = readReturnView();
   if (returnView) {
     state.selectedCountryId = returnView.selectedCountryId || null;
@@ -1725,7 +1726,10 @@
       bindInterface();
       updateRotationButton();
       updateExitZoomButton();
-      if (returnView) {
+      if (requestedUnit && institutionById.has(requestedUnit)) {
+        locateInstitution(requestedUnit);
+        history.replaceState(null, "", "index.html");
+      } else if (returnView) {
         restoreReturnSelection();
       } else {
         const requestedCountry = new URLSearchParams(window.location.search).get("country");

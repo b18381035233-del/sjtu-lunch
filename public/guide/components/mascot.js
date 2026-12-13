@@ -7,7 +7,7 @@
  *   MascotKit.mountButton(container, opts)     挂一个举牌动画按钮
  *   MascotKit.flyMascot()                      触发飞行彩蛋（15 帧 + 数据流 + 爆字裂纹）
  *   MascotKit.bindRepeatTrigger(el, opts)      绑定"连点 N 次触发彩蛋"
- *   MascotKit.initIntro()                      绑定开场引导层（含打字机与开场语音）
+ *   MascotKit.initIntro()                      绑定开场引导层（静音打字效果）
  * ============================================================ */
 (function (global) {
   "use strict";
@@ -19,8 +19,6 @@
       name: "向导小姐",
       brand: "交大全球午餐会",
       skip: "点击任意处继续 ▶",
-      voice: "intro_voice.wav",   // 相对 assetsDir；留空或文件缺失则静默跳过
-      voiceVolume: 0.9,
       typeSpeed: 55,              // 每字毫秒
       hero: "cover_mascot.png",
       bg: "intro_bg.jpg"
@@ -244,20 +242,9 @@
     }
     setTimeout(typeStep, 300);
 
-    function playIntroVoice() {
-      if (!cfg.intro.voice) return;
-      try {
-        const v = new Audio(asset(cfg.intro.voice));
-        v.volume = cfg.intro.voiceVolume;
-        const p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      } catch (e) { /* 音频缺失则跳过 */ }
-    }
-
     function enterMain() {
       if (leaving) return;
       leaving = true;
-      playIntroVoice();
       if (hero) hero.classList.add("leave");
       setTimeout(function () {
         overlay.classList.add("away");

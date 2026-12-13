@@ -199,3 +199,8 @@ html:has(dialog[open]){overflow:hidden}
 .atlas-nav svg{stroke:currentColor;stroke-width:1.5;fill:none;height:21px;width:21px;flex:none}
 #guideAvatar img{width:100%;height:100%;object-fit:cover;object-position:top}
 #guideAvatar video{object-position:center}
+
+.map-links {display:grid;gap:6px;margin:11px 0;font-size:12px;line-height:1.7}
+.map-links a {color:var(--blue)}
+.map-links a:hover {text-decoration:underline}
+@media(max-width:800px){.map-links{grid-column:1/-1}}

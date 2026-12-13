@@ -563,5 +563,20 @@ window.SPEAKER_PHOTOS = {
     "src": "media/faces/2025-autumn-07.webp",
     "url": "https://www.bilibili.com/video/BV1KvUTBpEUH/",
     "label": "往期回放封面照"
+  },
+  "2021-spring-12": {
+    "src": "media/faces/2021-spring-12.webp",
+    "url": "https://jiaruzhang.nimo.page/",
+    "label": "公开主页照片"
+  },
+  "2021-autumn-14": {
+    "src": "media/faces/2021-autumn-14.webp",
+    "url": "https://min.sjtu.edu.cn/En/FacultyPublications/4",
+    "label": "公开主页照片"
+  },
+  "2024-spring-09": {
+    "src": "media/faces/2024-spring-09.webp",
+    "url": "https://www.seiee.sjtu.edu.cn/index_xykd/10015.html",
+    "label": "海报两位讲者署名照"
   }
 };

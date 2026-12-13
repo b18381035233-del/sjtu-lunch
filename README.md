@@ -27,7 +27,7 @@ python -m http.server 8899 --bind 127.0.0.1
 | 讲座 | `public/catalog.js` 是线上唯一的讲座目录。保留稳定的 id，更新 counts 和 coverageByTerm。日期来源须为活动资料，上传时间另记。 |
 | 单位 | `public/atlas/locations.js` 保存单位、坐标和 lectureIds。`catalog-adapter.js` 关联主目录。跨单位讲座可在多处出现，汇总按 id 去重。 |
 | 人物和手记 | `public/speaker-photos.js` 中给出照片来源。`public/lecture-notes.js` 每条关联一个讲座 id 和背景文献。 |
-| 看板娘 | `public/guide/` 保存组件与素材。页面中的 setupGuide 负责向导选项和动画。 |
+| 看板娘 | `public/guide/` 保存组件与素材。三段动画均使用无音轨视频。页面中的 setupGuide 负责向导选项和动画。 |
 | 队员功能 | 可从 `window.CATALOG.events` 中选取 status 为 linked 的条目。用 `window.LUNCH_DASHBOARD.openLecture(id)` 打开站内详情，或链接到 `dashboard-v3.html?talk=讲座ID`。 |
 
 2026 年 12 月 13 日核对版共 145 场、136 场有回放、64 场有公告。2022 年仅核实春季第 1 期。没有独立出处的 3 条线索和 3 个期号占位不计入图表。讲者单位定位依据小组整理资料，坐标仅表示城市或国家代表位置。主题标签和时间手记由项目组整理。

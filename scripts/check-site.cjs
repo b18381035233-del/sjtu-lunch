@@ -59,3 +59,12 @@ for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','
   }
 }
 console.log('Verified',ids.size,'lectures,',videos.length,'replays,',units.length,'institutions.');
+
+// Guide playback must be silent, including browsers that ignore muted autoplay.
+const guideDir='public/guide/assets/';
+assert(!fs.readdirSync(guideDir).some(name=>/\.(wav|mp3|ogg|m4a)$/i.test(name)));
+assert(!/new Audio\(|<audio|playIntroVoice/.test(file('public/guide/components/mascot.js')));
+for (const name of ['mascot_btn.mp4','anim_bow.mp4','anim_search.mp4']) {
+  const media=fs.readFileSync(guideDir+name);
+  assert(media.includes('vide') && !media.includes('soun'),name+' must contain video only');
+}
