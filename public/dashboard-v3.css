@@ -111,6 +111,8 @@ html:has(dialog[open]){overflow:hidden}
 .guide-welcome{display:flex;align-items:center;gap:17px;margin-bottom:18px}
 .guide-welcome h2{font-size:19px;margin:0 0 6px}
 .guide-welcome p{font-size:13px;color:var(--muted);line-height:1.75}
+.guide-welcome p.pop{animation:hint-pop .32s ease}
+@keyframes hint-pop{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
 #guideMotion video,#guideMotion img{width:98px;height:104px;display:block;border-radius:14px;object-fit:cover}
 .guide-actions{display:grid;gap:8px}
 .guide-actions button,.guide-actions a{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;font-size:14px;color:var(--text);background:var(--glass)}
@@ -151,15 +153,18 @@ html:has(dialog[open]){overflow:hidden}
 .example-term i,.note-bar:hover i,.note-bar:focus-visible i{opacity:1}
 .example-term small,.example-term b{color:var(--text);font-weight:700}
 #noteContent h3{font-size:20px;font-weight:600;margin:0 0 10px}
+.note-kicker{display:block;font-size:10px;letter-spacing:.14em;color:var(--blue);margin-bottom:7px}
 #noteContent p{font-size:14px;line-height:2;color:var(--text);margin:0 0 15px}
 .note-event,#noteContent article a{display:block;font-size:12px;line-height:1.7;color:var(--blue)}
 #noteContent article a{color:var(--muted);margin-top:7px}
 .note-event:hover,#noteContent article a:hover{text-decoration:underline}
 @media (prefers-reduced-motion:no-preference){
-  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-  ::view-transition-new(root){animation:daybreak .67s cubic-bezier(.22,.78,.26,1) both}
+  /* 明暗切换：像幻灯片“推进”，旧页左移、新页从右滑入，不用常见的圆形展开。 */
+  ::view-transition-old(root){animation:theme-old-out .55s cubic-bezier(.4,0,.2,1) both}
+  ::view-transition-new(root){animation:theme-new-in .55s cubic-bezier(.4,0,.2,1) both}
   ::view-transition{pointer-events:none}
-  @keyframes daybreak{from{clip-path:circle(0 at var(--origin-x) var(--origin-y))}to{clip-path:circle(var(--reveal-radius) at var(--origin-x) var(--origin-y))}}
+  @keyframes theme-old-out{from{transform:none;opacity:1}to{transform:translateX(-9%);opacity:.25}}
+  @keyframes theme-new-in{from{transform:translateX(14%);opacity:.4}to{transform:none;opacity:1}}
   .note-column i{animation:bar-rise .46s cubic-bezier(.2,.75,.2,1) both}
   @keyframes bar-rise{from{transform:scaleY(.03)}to{transform:scaleY(1)}}
   #noteContent article,.view.active>.panel,.view.active>.analysis-grid{animation:slide-content .45s ease-out both}

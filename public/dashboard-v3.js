@@ -398,9 +398,6 @@
   }
 
   function switchTheme(event) {
-    const button = event.currentTarget.getBoundingClientRect();
-    const x = button.left + button.width/2;
-    const y = button.top + button.height/2;
     requestedTheme = requestedTheme === 'dark' ? 'light' : 'dark';
     const commit = () => { applyTheme(requestedTheme,true); render(); };
     if (transition) {
@@ -409,11 +406,6 @@
       return commit();
     }
     if (reducedMotion.matches || !document.startViewTransition || !event.isTrusted) return commit();
-    const radius = Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    const style = document.documentElement.style;
-    style.setProperty('--origin-x',x+'px');
-    style.setProperty('--origin-y',y+'px');
-    style.setProperty('--reveal-radius',radius+'px');
     transition = document.startViewTransition(commit);
     const active = transition;
     active.ready.catch(()=>{});
@@ -449,10 +441,10 @@
       <small>${point.term.slice(2)}</small></button>`).join('');
     const panel = $('#noteContent');
     panel.style.setProperty('--tone',tone);
-    panel.innerHTML = `<div class="note-plot"><span>${selected.term} · ${esc(noteTopic)}</span>
+    panel.innerHTML = `<div class="note-plot"><span>${esc(noteTopic)} · 各学期场次</span>
       <div class="note-number"><strong>${selected.n}</strong> / ${selected.total} 场</div>
-      <div class="note-bars">${bars}</div><small>每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
-      <article><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
+      <div class="note-bars">${bars}</div><small>示例讲座在 ${selected.term} · 每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
+      <article><span class="note-kicker">一句话判断</span><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
       <div class="note-links">
         <small>对应讲座</small>
         <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
@@ -483,7 +475,7 @@
       <h3>${uncertain.length} 条旧记录缺少本场出处</h3><p>官网与回放未能相互印证。点选署名可以看到每条的查找情况。</p><div class="gap-list">${list(uncertain)}</div>
       <h3>另有 ${count.placeholders} 个期号</h3><p>2021 秋第 2、9、10 期只留下编号。另两场回放没有期号，无法对应。旧记录和空编号均从统计中排除。</p>
       <p><a href="public/data-audit.html" target="_blank" rel="noopener">查看逐项核对报告 ↗</a></p>`],
-      method:['手记与图表的口径',`<p>每则手记选一场已核实讲座，再配一份同年或同方向的公开资料。资料只作背景，不能证明它影响了讲座选题；讲座内容以详情页和原始出处为准。</p><p>左侧柱子使用全部 ${count.linked} 场已核实讲座：分母是当学期收录总数，分子是其中含选定主题的场次。2022 年仅有春季首场，资料覆盖差异会影响走势。</p>`]
+      method:['手记与图表的口径',`<p>每个主题先给一句编辑判断，再放一场已核实讲座和一份同年或同方向的公开资料作依据。判断是编辑写的，不是官方结论；资料只作背景，不能证明它影响了讲座选题，讲座内容以详情页和原始出处为准。</p><p>左侧柱子使用全部 ${count.linked} 场已核实讲座：分母是当学期收录总数，分子是其中含选定主题的场次。2022 年仅有春季首场，资料覆盖差异会影响走势。</p>`]
     };
     const [title,body] = sections[kind];
     $('#infoTitle').textContent=title;
@@ -565,17 +557,24 @@
       const query=searchInput.value.trim();
       if(!query){searchInput.focus();return;}
       const n=countSearch(query);
-      if(!n){
-        $('#guideHint').textContent='没有找到。换一个词，或点下面的词。';
-        searchInput.select();
-        return;
-      }
       searching=true;
       submitButton.disabled=true;
       submitButton.textContent='检索中…';
       $('#guideHint').textContent=`正在检索“${query}”…`;
       const clip=$('#guideMotion video');
       if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
+      if(!n){
+        searchTimer=setTimeout(()=>{
+          searching=false;
+          submitButton.disabled=false;
+          submitButton.textContent='搜索';
+          const hint=$('#guideHint');
+          hint.textContent='没有相关记录。换个词，或点下面的词。';
+          hint.classList.remove('pop');void hint.offsetWidth;hint.classList.add('pop');
+          searchInput.select();
+        },820);
+        return;
+      }
       searchTimer=setTimeout(()=>{
         searching=false;
         submitButton.disabled=false;
@@ -594,15 +593,29 @@
       const clip=$('#guideMotion video');
       if(clip) {
         clip.muted=true;
-        clip.poster='public/guide/assets/cover_mascot.png';
         clip.play().catch(()=>{});
       }
       guide.showModal();
       if(innerWidth>800)setTimeout(()=>{if(guide.open)searchInput.focus({preventScroll:true});},60);
     };
-    const avatar=kit.mountButton('#guideAvatar',{onClick:launch});
-    kit.bindRepeatTrigger($('#guideMotion'),{times:6});
+    // 提前缓存检索与鞠躬动画，避免点开向导时先闪一张封面。
+    ['anim_search.mp4','anim_bow.mp4'].forEach(name=>{
+      const v=document.createElement('video');
+      v.muted=true;v.preload='auto';v.playsInline=true;
+      v.src='public/guide/assets/'+name;
+      v.style.display='none';
+      document.body.appendChild(v);
+    });
+    const avatar=kit.mountButton('#guideAvatar');
+    // 单击打开向导，连点六下触发飞行彩蛋。
+    kit.bindRepeatTrigger(avatar,{times:6,onSingle:launch});
     avatar.setAttribute('aria-label','打开午餐会向导');
+    // 向导里的看板娘：单击重放检索动画，不再承担六连击。
+    $('#guideMotion').addEventListener('click',()=>{
+      const clip=$('#guideMotion video');
+      if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
+      $('#guideHint').textContent=baseHint();
+    });
     const video=avatar.querySelector('video');
     const motion=()=>{
       if(reducedMotion.matches || document.hidden || $('dialog[open]') || innerWidth<=800) video.pause();
@@ -635,7 +648,7 @@
       const query=searchInput.value.trim();
       if(!query){$('#guideHint').textContent=baseHint();return;}
       const n=countSearch(query);
-      $('#guideHint').textContent=n?`找到 ${n} 场。按「搜索」进入目录。`:'没有找到。换一个词，或点下面的词。';
+      $('#guideHint').textContent=n?`找到 ${n} 场。按「搜索」进入目录。`:'没有相关记录。换个词试试。';
     });
     searchInput.addEventListener('keydown',event=>{
       if(event.key==='Escape'){event.stopPropagation();guide.close();}
