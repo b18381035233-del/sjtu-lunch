@@ -19,6 +19,30 @@
   const countryByMapName = new Map(countries.map((country) => [country.mapName, country]));
   const institutionById = new Map(institutions.map((institution) => [institution.id, institution]));
   const HONG_KONG_UNIT = institutions.find((institution) => institution.city === "香港") || null;
+  // 深圳与香港在球面尺度上几乎重合。绘制时以两地中点为重心，把深圳聚合点
+  // 和香港单位点沿连线向相反方向平移，避免两个点位互相覆盖。
+  const SHENZHEN_HK_DISPLAY_PUSH = 0.6;
+
+  function shenzhenHkDisplayCoord(coord, outward) {
+    if (!HONG_KONG_UNIT) return coord.slice();
+    const shenzhen = cityClusters().find((cluster) => cluster.city === "深圳");
+    if (!shenzhen) return coord.slice();
+    const shenzhenLon = shenzhen.coord[0];
+    const shenzhenLat = shenzhen.coord[1];
+    const hongKongLon = HONG_KONG_UNIT.coord[0];
+    const hongKongLat = HONG_KONG_UNIT.coord[1];
+    const midLat = (shenzhenLat + hongKongLat) / 2;
+    const longitudeScale = Math.max(Math.cos(midLat * Math.PI / 180), 0.25);
+    let dx = (shenzhenLon - hongKongLon) * longitudeScale;
+    let dy = shenzhenLat - hongKongLat;
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    return [
+      coord[0] + outward * dx * SHENZHEN_HK_DISPLAY_PUSH / longitudeScale,
+      coord[1] + outward * dy * SHENZHEN_HK_DISPLAY_PUSH,
+    ];
+  }
   const CITY_PROVINCE = {
     "上海": "上海", "北京": "北京", "深圳": "广东", "成都": "四川",
     "杭州": "浙江", "郑州": "河南", "武汉": "湖北", "香港": "香港",
@@ -579,6 +603,11 @@
   }
 
   function markerItem(institution) {
+    // Hong Kong is pushed away from the Shenzhen cluster along the line through
+    // their midpoint; the cluster uses the opposite direction.
+    const coord = institution.city === "香港"
+      ? shenzhenHkDisplayCoord(institution.coord, -1)
+      : institution.coord;
     return {
       id: institution.id,
       name: institution.name,
@@ -586,7 +615,7 @@
       // tiny display-only offset for units sharing the exact same city point,
       // so overlapping tiers (for example Saarbrücken) remain separately
       // legible and keep their own legend color.
-      value: [institution.coord[0], institution.coord[1], POINT_ALTITUDE],
+      value: [coord[0], coord[1], POINT_ALTITUDE],
     };
   }
 
@@ -617,16 +646,7 @@
     };
     // Visibility is independent of the selected country/province. Zooming in on
     // one region must not make other regions' points disappear.
-    // 香港与深圳在球面尺度上几乎重合。默认显示深圳密集城市聚合点；
-    // 只有定位香港单位或选择香港省份时，才切换成香港单点，避免两点覆盖。
-    const hongKongSelected = Boolean(HONG_KONG_UNIT && (
-      state.focusedUnitId === HONG_KONG_UNIT.id || state.selectedProvinceName === "香港"
-    ));
-    const markerUnits = institutions.filter((item) => {
-      if (isHiddenDenseUnit(item)) return false;
-      if (item.city === "香港") return hongKongSelected;
-      return true;
-    });
+    const markerUnits = institutions.filter((item) => !isHiddenDenseUnit(item));
     const backgroundUnits = [];
     const countryFocused = Boolean(state.selectedCountryId);
     const focusedInstitution = state.focusedUnitId ? institutionById.get(state.focusedUnitId) : null;
@@ -638,17 +658,19 @@
     const backgroundItems = backgroundUnits.map(markerItem);
     const focusedItems = focusedInstitution ? [markerItem(focusedInstitution)] : [];
     const countryClusterItems = cityClusters()
-      .filter((cluster) => !(hongKongSelected && cluster.city === "深圳"))
       .map((cluster) => {
         const tier = dominantTier(cluster.units);
         const isChina = cluster.countryId === "china";
         // Singapore is the only non-China dense city. Keep its single cluster
         // marker blue so it reads as a "4+ lectures" hub, not as a yellow unit.
         const color = cluster.countryId === "singapore" ? "#66ccff" : tier.color;
+        const clusterCoord = cluster.city === "深圳"
+          ? shenzhenHkDisplayCoord(cluster.coord, 1)
+          : cluster.coord;
         return {
           id: `country-cluster:${cluster.key}`,
           name: `${cluster.city} ${cluster.units.length} 家单位`,
-          value: [cluster.coord[0], cluster.coord[1], POINT_ALTITUDE],
+          value: [clusterCoord[0], clusterCoord[1], POINT_ALTITUDE],
           countryId: cluster.countryId,
           cityKey: cluster.key,
           cityName: cluster.city,
@@ -664,8 +686,8 @@
           },
           label: isChina ? {
             show: true,
-            // 深圳东南侧就是香港单位点位，标签放到左侧，避免遮住香港点。
-            position: cluster.city === "深圳" ? "left" : "right",
+            // 深圳东南侧就是香港单位点位，标签放到上方，避免遮住香港点。
+            position: cluster.city === "深圳" ? "top" : "right",
             distance: 7,
             formatter: `${cluster.city} ${cluster.units.length}`,
             textStyle: {
