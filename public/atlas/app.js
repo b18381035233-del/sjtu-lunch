@@ -1629,7 +1629,6 @@
     clearSearchResults();
     updateCountrySelection();
     updateRotationButton();
-    updateExitZoomButton();
     updateTexture();
     globeChart.setOption({
       globe: {
@@ -1642,6 +1641,9 @@
       },
       series: markerSeries(),
     });
+    // The camera distance is reset above; update the button afterwards so it
+    // does not stay enabled at the global view.
+    updateExitZoomButton();
     document.title = "全球午餐会 · 讲者单位星图";
     updateDenseInsets();
   }
