@@ -59,6 +59,7 @@
     focusedUnitId: null,
     searchMatches: [],
     searchCountries: [],
+    searchLectures: [],
     rotationPreferred: false,
     rotating: false,
   };
@@ -81,6 +82,7 @@
   let mapChart;
   let insetOverviewChart = null;
   let insetDetailChart = null;
+  let denseCharts = [];
   let focusPulseTimer = null;
   let focusPulseExpanded = false;
   let lastUnitHoverAt = 0;
@@ -361,16 +363,18 @@
         const tier = provinceTier(province.name);
         const dense = unitCount >= 3;
         // Only provinces with dense units glow. Country-level fill is disabled.
-        const areaAlpha = selected ? 0.13 : dense ? 0.035 : 0;
-        const borderAlpha = selected ? 1 : dense ? 0.55 : interactive ? 0.12 : 0;
+        // Stronger than the first pass: Shanghai, Beijing and the other dense
+        // provinces must read at global zoom before the user opens an inset.
+        const areaAlpha = selected ? 0.2 : dense ? 0.085 : 0;
+        const borderAlpha = selected ? 1 : dense ? 0.85 : interactive ? 0.18 : 0;
         return {
           name: province.name,
           value: unitCount,
           itemStyle: {
             areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
             borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.2 : dense ? 0.5 : interactive ? 0.12 : 0,
-            shadowBlur: selected ? 12 : dense ? 7 : 0,
+            borderWidth: selected ? 1.2 : dense ? 0.8 : interactive ? 0.14 : 0,
+            shadowBlur: selected ? 12 : dense ? 11 : 0,
             shadowColor: selected ? hexToRgba(tier.color, 0.7) : hexToRgba(tier.color, 0.45),
           },
           emphasis: {
@@ -499,9 +503,9 @@
     const backgroundItems = backgroundUnits.map(markerItem);
     const focusedItems = focusedInstitution ? [markerItem(focusedInstitution)] : [];
     const countryClusterItems = cityClusters()
-      .filter((cluster) => cluster.countryId !== "china")
       .map((cluster) => {
         const tier = dominantTier(cluster.units);
+        const isChina = cluster.countryId === "china";
         // Singapore is the only non-China dense city. Keep its single cluster
         // marker blue so it reads as a "4+ lectures" hub, not as a yellow unit.
         const color = cluster.countryId === "singapore" ? "#66ccff" : tier.color;
@@ -511,13 +515,32 @@
           value: [cluster.coord[0], cluster.coord[1], POINT_ALTITUDE],
           countryId: cluster.countryId,
           cityKey: cluster.key,
+          cityName: cluster.city,
           unitCount: cluster.units.length,
+          symbolSize: isChina ? 13 : 10,
           itemStyle: {
             color,
             borderColor: "rgba(255,255,255,.88)",
             borderWidth: 1,
             opacity: 1,
+            shadowBlur: isChina ? 18 : 0,
+            shadowColor: isChina ? hexToRgba(color, 0.85) : "transparent",
           },
+          label: isChina ? {
+            show: true,
+            position: "right",
+            distance: 7,
+            formatter: `${cluster.city} ${cluster.units.length}`,
+            textStyle: {
+              color: "#fff4da",
+              fontSize: 10,
+              backgroundColor: "rgba(4,14,24,.82)",
+              borderColor: hexToRgba(color, 0.45),
+              borderWidth: 1,
+              borderRadius: 4,
+              padding: [3, 6],
+            },
+          } : { show: false },
         };
       });
     const tierGroups = TALK_TIERS.map((tier) => ({
@@ -586,6 +609,20 @@
         label: { show: false },
       },
       ...cores,
+      {
+        id: "dense-city-halo",
+        name: "密集城市光晕",
+        type: "scatter3D",
+        coordinateSystem: "globe",
+        data: withInteractionFallback(countryClusterItems
+          .filter((item) => item.countryId === "china")
+          .map((item) => ({ ...item, symbolSize: 38, label: { show: false }, itemStyle: { color: "rgba(255,199,111,.13)" } }))),
+        symbol: "circle",
+        distanceToGlobe: 1.2,
+        silent: true,
+        blendMode: "lighter",
+        label: { show: false },
+      },
       {
         id: "dense-country-cluster",
         name: "密集城市单位",
@@ -738,8 +775,8 @@
           autoRotateSpeed: 1.2,
           autoRotateAfterStill: 8,
           damping: 0.18,
-          rotateSensitivity: 0.85,
-          zoomSensitivity: 0.8,
+          rotateSensitivity: 1.05,
+          zoomSensitivity: 1.55,
         },
       },
       series: markerSeries(),
@@ -766,7 +803,13 @@
       if (institution) window.location.href = detailUrl(institution);
     });
     globeChart.on("click", { seriesId: "dense-country-cluster" }, (params) => {
-      const countryId = params.data && params.data.countryId;
+      if (!params.data) return;
+      if (params.data.cityKey) {
+        showClusterHover(params);
+        zoomToCity(params.data.cityKey);
+        return;
+      }
+      const countryId = params.data.countryId;
       if (!countryId || !countryById.has(countryId)) return;
       // Show the water-drop label at the cluster before the camera moves.
       showClusterHover(params);
@@ -1086,6 +1129,67 @@
     });
   }
 
+  function initializeDenseInsets() {
+    const cards = [
+      ["上海", "shanghai", "city-shanghai"],
+      ["北京", "beijing", "city-beijing"],
+      ["深圳", "shenzhen", "city-shenzhen"],
+      ["杭州", "hangzhou", "city-hangzhou"],
+    ];
+    cards.forEach(([city, slug, map]) => {
+      const card = document.querySelector(`.dense-card[data-dense-city="${city}"]`);
+      const element = document.getElementById(`dense-map-${slug}`);
+      const cluster = cityClusters().find((item) => item.city === city && item.countryId === "china");
+      if (!card || !element || !cluster) {
+        if (card) card.remove();
+        return;
+      }
+      const count = card.querySelector("b");
+      if (count) count.textContent = cluster.units.length;
+      const chart = echarts.init(element, null, { renderer: "canvas" });
+      const points = cluster.units.map((unit, index) => ({
+        value: cityScatterCoord(cluster, index, unit),
+        symbolSize: 4,
+        itemStyle: {
+          color: talkTier(unit.talkCount).color,
+          borderColor: "rgba(255,255,255,.72)",
+          borderWidth: 0.4,
+        },
+      }));
+      chart.setOption({
+        animation: false,
+        geo: {
+          map,
+          roam: false,
+          silent: true,
+          boundingCoords: CITY_INSET_BOUNDS[city],
+          label: { show: false },
+          itemStyle: { areaColor: "#0d2637", borderColor: "rgba(132,187,211,.45)", borderWidth: 0.4 },
+          emphasis: { disabled: true },
+        },
+        series: [{
+          type: "scatter",
+          coordinateSystem: "geo",
+          data: points,
+          symbol: "circle",
+          silent: true,
+          label: { show: false },
+          emphasis: { disabled: true },
+        }],
+        tooltip: { show: false },
+      });
+      chart.on("click", () => zoomToCity(cluster.key));
+      card.addEventListener("click", () => zoomToCity(cluster.key));
+      denseCharts.push({ chart, cluster });
+    });
+  }
+
+  function updateDenseInsets() {
+    const panel = document.getElementById("dense-insets");
+    if (!panel) return;
+    panel.hidden = Boolean(state.selectedCountryId || state.selectedProvinceName || state.selectedCityKey);
+  }
+
   function showHoverAt(params, name, location, action) {
     lastUnitHoverAt = performance.now();
     const originalEvent = params.event && (params.event.event || params.event);
@@ -1125,7 +1229,20 @@
   }
 
   function showClusterHover(params) {
-    const country = params.data && countryById.get(params.data.countryId);
+    const data = params.data || {};
+    if (data.cityKey) {
+      const cluster = cityClusters().find((item) => item.key === data.cityKey);
+      if (!cluster) return;
+      const talks = new Set(cluster.units.flatMap((unit) => unit.talks.map((talk) => talk.id))).size;
+      showHoverAt(
+        params,
+        `${cluster.city} ${cluster.units.length} 家单位`,
+        `${talks} 场讲座 · 同城单位按显示位置展开`,
+        "点击进入局部放大",
+      );
+      return;
+    }
+    const country = countryById.get(data.countryId);
     if (!country) return;
     showHoverAt(
       params,
@@ -1340,6 +1457,7 @@
       series: markerSeries(),
     });
     document.title = "全球午餐会 · 讲者单位星图";
+    updateDenseInsets();
   }
 
   function isZoomedView() {
@@ -1391,6 +1509,7 @@
     updateTexture();
     updateRotationButton();
     updateExitZoomButton();
+    updateDenseInsets();
     document.title = "全球午餐会 · 讲者单位星图";
   }
 
@@ -1487,6 +1606,7 @@
     });
     panel.hidden = false;
     updateZoomInset();
+    updateDenseInsets();
   }
 
   function updateRotationButton() {
@@ -1530,6 +1650,7 @@
   function clearSearchResults() {
     state.searchMatches = [];
     state.searchCountries = [];
+    state.searchLectures = [];
     const results = document.getElementById("search-results");
     if (results) results.hidden = true;
   }
@@ -1583,6 +1704,22 @@
       return haystack.includes(normalized);
     }).slice(0, Math.max(0, 8 - countryMatches.length));
     state.searchMatches = matches;
+    const lectureMatches = exactCountry ? [] : (() => {
+      const seen = new Set();
+      const found = [];
+      institutions.forEach((institution) => {
+        institution.talks.forEach((talk) => {
+          if (seen.has(talk.id)) return;
+          const haystack = [talk.title, talk.speakers, talk.term, institution.name, institution.city]
+            .join(" ").toLocaleLowerCase();
+          if (!haystack.includes(normalized)) return;
+          seen.add(talk.id);
+          found.push({ talk, institution });
+        });
+      });
+      return found.slice(0, 5);
+    })();
+    state.searchLectures = lectureMatches;
 
     container.replaceChildren();
     countryMatches.forEach((country) => {
@@ -1608,8 +1745,23 @@
       button.addEventListener("click", () => locateInstitution(institution.id));
       container.append(button);
     });
-    if (!countryMatches.length && !matches.length) {
-      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、单位或讲者"));
+    lectureMatches.forEach(({ talk, institution }) => {
+      const button = createElement("button", "search-result is-lecture");
+      button.type = "button";
+      button.title = `打开这场讲座的介绍：${talk.title}`;
+      button.setAttribute("aria-label", `打开讲座${talk.title}，${talk.speakers}，${talk.term}`);
+      button.append(createElement("strong", "", talk.title));
+      const meta = createElement("span");
+      meta.append(createElement("em", "search-country-badge", "讲座"));
+      meta.append(document.createTextNode(` ${talk.speakers} · ${talk.term} · ${institution.name}`));
+      button.append(meta);
+      button.addEventListener("click", () => {
+        window.location.href = `../../dashboard-v3.html?talk=${encodeURIComponent(talk.id)}`;
+      });
+      container.append(button);
+    });
+    if (!countryMatches.length && !matches.length && !lectureMatches.length) {
+      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、单位、讲者或讲座"));
     }
     container.hidden = false;
   }
@@ -1636,6 +1788,9 @@
       } else if (event.key === "Enter" && state.searchMatches.length) {
         event.preventDefault();
         locateInstitution(state.searchMatches[0].id);
+      } else if (event.key === "Enter" && state.searchLectures.length) {
+        event.preventDefault();
+        window.location.href = `../../dashboard-v3.html?talk=${encodeURIComponent(state.searchLectures[0].talk.id)}`;
       }
       if (event.key === "Escape") {
         search.value = "";
@@ -1661,6 +1816,7 @@
     });
     window.addEventListener("resize", () => {
       globeChart.resize();
+      denseCharts.forEach(({ chart }) => chart.resize());
       if (!document.getElementById("zoom-inset").hidden) {
         insetOverviewChart.resize();
         insetDetailChart.resize();
@@ -1723,6 +1879,7 @@
       createMapTexture();
       createGlobe();
       initializeInsetCharts();
+      initializeDenseInsets();
       bindInterface();
       updateRotationButton();
       updateExitZoomButton();

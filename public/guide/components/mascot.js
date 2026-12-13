@@ -15,10 +15,9 @@
   const cfg = {
     assetsDir: "assets",
     intro: {
-      text: "算力充盈，链路畅通，欢迎来到午餐会的世界",
-      name: "向导小姐",
-      brand: "交大全球午餐会",
-      skip: "点击任意处继续 ▶",
+      text: "交大全球午餐会。讲者、题目和回放都在这里。",
+      name: "午餐会向导",
+      skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒
       hero: "cover_mascot.png",
       bg: "intro_bg.jpg"
@@ -188,74 +187,124 @@
       for (let i = 0; i < 2; i++) releaseOne();
       requestAnimationFrame(spawn);
     };
-    spawn();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) spawn();
     showEaster("必杀 数据洪流");
     setTimeout(function () { layer.remove(); }, 3200);
   }
 
-  /* 连点 N 次触发（默认 6 次，1.5s 内连点有效） */
-  function bindRepeatTrigger(el, opts) {
+  // Give rapid clicks on the portrait priority over opening the guide.
+  function bindRepeatTrigger(el, opts = {}) {
     if (!el) return;
-    opts = opts || {};
-    const times = opts.times || 6;
-    const windowMs = opts.windowMs || 1500;
-    let clicks = 0, timer = null;
-    el.addEventListener("click", function () {
-      clicks++;
-      clearTimeout(timer);
-      timer = setTimeout(function () { clicks = 0; }, windowMs);
-      if (clicks >= times) {
-        clicks = 0;
-        (typeof opts.onFire === "function" ? opts.onFire : flyMascot)();
+    let count = 0, last = 0, singleTimer;
+    const reset = () => {
+      clearTimeout(singleTimer);
+      count = 0;
+    };
+    const dialog = el.closest("dialog");
+    if (dialog) dialog.addEventListener("close", reset);
+    document.addEventListener("click", e => {
+      if (!el.contains(e.target)) reset();
+    }, true);
+    el.addEventListener("click", () => {
+      const now = performance.now();
+      if (document.getElementById("flyMascot")) return reset();
+      if (now - last > (opts.windowMs || 1500)) reset();
+      last = now;
+      clearTimeout(singleTimer);
+      count++;
+      if (count === 1 && opts.onSingle) {
+        singleTimer = setTimeout(() => {
+          reset();
+          if (!document.querySelector("dialog[open]")) opts.onSingle();
+        }, 430);
+      }
+      if (count === 2) {
+        // Warm up these images only after the visitor interacts with the portrait.
+        for (let i = 1; i <= 15; i++) new Image().src = asset("fly_" + i + ".png");
+        new Image().src = asset("burst_text.png");
+      }
+      if (count === (opts.times || 6)) {
+        reset();
+        if (dialog && dialog.open) dialog.close();
+        (opts.onFire || flyMascot)();
       }
     });
   }
 
-  /* ---------------- 组件 1：开场 GALGAME 引导层 ---------------- */
-  function initIntro() {
-    const overlay = document.getElementById("introOverlay");
-    if (!overlay || overlay.dataset.mkBound) return;
-    overlay.dataset.mkBound = "1";
-
-    const hero = document.getElementById("introHero");
-    const textEl = document.getElementById("introText");
-    if (!textEl) { overlay.remove(); return; }
-    if (hero && !hero.getAttribute("src")) hero.src = asset(cfg.intro.hero);
-    if (hero) hero.alt = cfg.intro.name || "";
-    const nameEl = overlay.querySelector(".intro-name");
-    if (nameEl) nameEl.textContent = cfg.intro.name || "";
-    const brandEl = overlay.querySelector(".intro-brand");
-    if (brandEl) brandEl.textContent = cfg.intro.brand || "";
-    const skipEl = overlay.querySelector(".intro-skip");
-    if (skipEl) skipEl.textContent = cfg.intro.skip || "";
-
-    const line = cfg.intro.text || "";
-    let typed = false, leaving = false;
-
-    let i = 0;
-    const cursor = '<span class="cursor"></span>';
-    function typeStep() {
-      i++;
-      textEl.textContent = line.slice(0, i);
-      textEl.insertAdjacentHTML("beforeend", cursor);
-      if (i < line.length) setTimeout(typeStep, cfg.intro.typeSpeed); else typed = true;
+  function initIntro(done = () => {}) {
+    const key = "sjtu-lunch:intro-seen-v1";
+    const template = document.getElementById("introTemplate");
+    if (!template) return done();
+    try {
+      if (localStorage.getItem(key)) return done();
+    } catch {}
+    const overlay = template.content.firstElementChild.cloneNode(true);
+    const hero = overlay.querySelector(".intro-hero");
+    const text = overlay.querySelector(".intro-text");
+    const button = overlay.querySelector(".intro-skip");
+    const line = cfg.intro.text;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    overlay.setAttribute("aria-label", line);
+    if (hero) {
+      hero.src = asset(cfg.intro.hero);
+      hero.alt = cfg.intro.name || "";
     }
-    setTimeout(typeStep, 300);
-
-    function enterMain() {
+    overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
+    button.textContent = cfg.intro.skip || "进入看板";
+    document.body.appendChild(overlay);
+    document.body.classList.add("intro-open");
+    try { localStorage.setItem(key, "1"); } catch {}
+    let i = 0, typing, autoClose, leaving = false, typed = false;
+    function type() {
+      text.textContent = line.slice(0, ++i);
+      if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
+      else typed = true;
+    }
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        dismiss();
+      }
+    }
+    function dismiss() {
       if (leaving) return;
       leaving = true;
+      clearTimeout(typing);
+      clearTimeout(autoClose);
+      document.removeEventListener("keydown", onKey);
       if (hero) hero.classList.add("leave");
-      setTimeout(function () {
+      setTimeout(() => {
         overlay.classList.add("away");
-        setTimeout(function () { overlay.remove(); }, 520);
-      }, 600);
+        document.body.classList.remove("intro-open");
+      }, reduce ? 0 : 380);
+      setTimeout(() => {
+        overlay.remove();
+        done();
+      }, reduce ? 0 : 980);
     }
-
-    overlay.addEventListener("click", function () {
-      if (!typed) { textEl.textContent = line; typed = true; return; }
-      enterMain();
+    overlay.addEventListener("click", (event) => {
+      if (event.target.closest(".intro-skip")) return;
+      if (!typed) {
+        clearTimeout(typing);
+        text.textContent = line;
+        typed = true;
+        return;
+      }
+      dismiss();
     });
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      dismiss();
+    });
+    document.addEventListener("keydown", onKey);
+    if (reduce) {
+      text.textContent = line;
+      typed = true;
+    } else {
+      typing = setTimeout(type, 240);
+    }
+    autoClose = setTimeout(dismiss, 4600);
+    button.focus({ preventScroll: true });
   }
 
   const api = {
@@ -278,10 +327,4 @@
 
   global.MascotKit = api;
 
-  // 若宿主页面在脚本前已放好 #introOverlay，DOM 就绪后自动绑定
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initIntro);
-  } else {
-    initIntro();
-  }
 })(window);

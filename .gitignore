@@ -9,6 +9,8 @@
 /public/*
 !/public/atlas/
 !/public/guide/
+!/public/vendor/
+!/public/audio/
 !/public/media/
 !/public/fonts/
 !/public/background-field.svg

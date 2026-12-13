@@ -9,7 +9,7 @@ const site = browser.window;
 for (const name of ['catalog.js','speaker-photos.js','lecture-notes.js','atlas/locations.js','atlas/catalog-adapter.js']) {
   vm.runInNewContext(file('public/'+name),browser,{filename:name, timeout:3000});
 }
-for (const name of ['dashboard-v3.js','atlas/app.js','atlas/institution.js','guide/components/mascot.js']) {
+for (const name of ['dashboard-v3.js','atlas/app.js','atlas/institution.js','guide/components/mascot.js','guide/components/bgm.js']) {
   new vm.Script(file('public/'+name),{filename:name});
 }
 function asset(name) {
@@ -37,7 +37,8 @@ for (const row of linked) {
 for (const [id,photo] of Object.entries(site.SPEAKER_PHOTOS)) {
   assert(ids.has(id),id);
   asset(photo.src);
-  assert(photo.url.startsWith('https://'),id);
+  // Some official university or lab pages still serve only HTTP; the photo itself is local.
+  assert(/^https?:\/\//.test(photo.url),id);
 }
 for (const topic of Object.keys(topicColors)) {
   const note=site.LECTURE_NOTES[topic];
@@ -58,7 +59,7 @@ for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','
     assert(!url.startsWith('/') && fs.existsSync(path.join(path.dirname(name),url)),name+' → '+url);
   }
 }
-console.log('Verified',ids.size,'lectures,',videos.length,'replays,',units.length,'institutions.');
+
 
 // Guide playback must be silent, including browsers that ignore muted autoplay.
 const guideDir='public/guide/assets/';
@@ -68,3 +69,28 @@ for (const name of ['mascot_btn.mp4','anim_bow.mp4','anim_search.mp4']) {
   const media=fs.readFileSync(guideDir+name);
   assert(media.includes('vide') && !media.includes('soun'),name+' must contain video only');
 }
+
+const board = file('dashboard-v3.html');
+assert(!/guideEaster|彩蛋|连点.{0,3}[六6]/.test(board), 'Unexpected guide shortcut');
+assert(board.includes('id="introTemplate"') && board.includes('id="shareDialog"'));
+assert(board.includes('id="guideSearch"') && board.includes('id="guideSuggestions"'), 'Guide search is missing');
+assert(board.includes('id="musicToggle"'), 'Music toggle is missing');
+for (const name of ['public/guide/components/bgm.js','public/guide/components/bgm.css','public/audio/bgm.mp3']) {
+  assert(fs.statSync(name).isFile(),name);
+}
+assert(file('public/atlas/index.html').includes('id="dense-insets"'), 'Dense-city mini maps are missing');
+for (const resource of ['intro_bg.jpg','cover_mascot.png','burst_text.png',...Array.from({length:15},(_,i)=>'fly_'+(i+1)+'.png')]) {
+  asset('guide/assets/'+resource);
+}
+const base = file('public/dashboard-v3.js').match(/const publicBoard = '([^']*)'/)[1];
+if (base) {
+  const target = new URL(base);
+  assert.equal(target.protocol,'https:');
+  assert(!/\d{8,}/.test(target.hostname),'Use a project URL free of personal identifiers');
+  assert(!['127.0.0.1','localhost'].includes(target.hostname));
+  const code = require('../public/vendor/qrcode-1.4.4.js')(0,'M');
+  code.addData(base+'?talk='+linked[0].id);
+  code.make();
+  assert(code.createSvgTag().includes('<svg'));
+}
+console.log('Verified',ids.size,'lectures,',videos.length,'replays,',units.length,'institutions and guide assets.',base?'QR links enabled.':'External sharing paused.');

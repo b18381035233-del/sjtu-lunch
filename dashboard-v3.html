@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从研究主题的交叉关系发现上海交通大学计算机学院全球午餐会，查看介绍、回放和原始出处。">
+  <meta name="description" content="上海交通大学计算机学院全球午餐会导航：按主题、讲者、学期查找讲座，阅读介绍并打开回放。">
   <title>交大午餐会 · 研究导航</title>
   <link rel="stylesheet" href="public/fonts/fonts.css">
-  <link rel="stylesheet" href="public/guide/components/mascot.css">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261213b">
-  <script defer src="public/guide/components/mascot.js?v=silent"></script>
-  <script src="public/catalog.js" defer></script>
+  <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
+  <link rel="stylesheet" href="public/guide/components/mascot.css?v=13g">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261213g">
+  <script defer src="public/guide/components/bgm.js?v=13f"></script>
+  <script defer src="public/guide/components/mascot.js?v=13g"></script>
+  <script src="public/catalog.js?v=20261213g" defer></script>
   <script src="public/atlas/locations.js" defer></script>
-  <script src="public/lecture-notes.js" defer></script>
-  <script src="public/speaker-photos.js?v=20261213b" defer></script>
-  <script src="public/dashboard-v3.js?v=20261213b" defer></script>
+  <script src="public/lecture-notes.js?v=20261213g" defer></script>
+  <script src="public/speaker-photos.js?v=20261213g" defer></script>
+  <script defer src="public/vendor/qrcode-1.4.4.js"></script>
+  <script src="public/dashboard-v3.js?v=20261213k" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -21,20 +24,20 @@
 <a class="skip-link" href="#main">跳至内容</a>
 <aside class="sidebar glass">
   <a class="brand" href="dashboard-v3.html" aria-label="交大午餐会首页"><span class="brand-mark">午</span><span><strong>交大午餐会</strong><small>GLOBAL LUNCH SEMINAR</small></span></a>
-  <div class="nav-caption">发现你的下一场讨论</div>
+  <div class="nav-caption">按主题、讲者、学期找报告</div>
   <nav class="main-nav" aria-label="看板板块">
-    <button class="nav-item active" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>看见主题之间的联系</small></span></button>
-    <button class="nav-item" data-view="distribution"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20h18M7 16v-5M12 16V6M17 16v-8"/></svg><span>主题与时间<small>比较分布，追踪变化</small></span></button>
+    <button class="nav-item active" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>主题、讲者与场次</small></span></button>
+    <button class="nav-item" data-view="distribution"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20h18M7 16v-5M12 16V6M17 16v-8"/></svg><span>主题与时间<small>各学期讲什么</small></span></button>
     <button class="nav-item" data-view="catalog"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>讲座目录<small>介绍、讲者与回放</small></span></button>
-    <a class="nav-item atlas-nav" href="public/atlas/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3C6 8 6 16 12 21 18 16 18 8 12 3Z"/></svg><span>讲者地图<small>探索全球讲者单位</small></span></a>
+    <a class="nav-item atlas-nav" href="public/atlas/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3C6 8 6 16 12 21 18 16 18 8 12 3Z"/></svg><span>讲者地图<small>按单位看讲者</small></span></a>
   </nav>
   <button class="watch-shortcut" id="watchLatest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span>观看午餐会<small>查看已收录回放</small></span></button>
   <div class="guide-dock"><div id="guideAvatar"></div><button id="guideOpen"><strong>午餐会向导</strong><small>帮我挑一场　↗</small></button></div>
   <div class="sidebar-about">
     <span class="eyebrow">ABOUT THE SERIES</span>
     <h2>全球午餐会</h2>
-    <p>交大计算机系从 2019 年起，邀请学者、校友和博士生在午间分享研究。</p>
-    <details><summary>为什么做这份导航</summary><p>一场报告可能有三种找法。有人记得讲者，有人只记得讲过翻译，也有人想找一段能听懂的回放。我们把题目、简介和出处放在一起，让这三种找法都能到达同一场讲座。</p></details>
+    <p>交大计算机系从 2019 年起，在午间请学者、校友和博士生讲研究。每场约一小时。</p>
+    <details><summary>为什么做这份导航</summary><p>有人记得讲者，有人只记得题目里的一个词，也有人只想找一段能听懂的回放。题目、简介和出处放在一起，三种找法落到同一场。</p></details>
     <button class="aside-link" data-info="series">学校怎样介绍午餐会 <span>↗</span></button>
   </div>
   <div class="source-health">
@@ -52,21 +55,24 @@
       <button class="theme-switch" id="guideMobile">向导</button>
       <button class="theme-switch tool" id="randomTalk" title="在当前筛选中随机选一场有回放的讲座" aria-label="随机听一场"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 3 4 4-4 4M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4 6 4 4-4 4"/></svg><span>随机听</span></button>
       <button class="theme-switch tool" id="savedTalks" title="稍后看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4c0-1 1-1 2-1h8c1 0 2 0 2 1v17l-6-4-6 4Z"/></svg><span>稍后看</span><b id="savedCount" hidden></b></button>
+      <button class="theme-switch tool" id="sharePage" aria-haspopup="dialog" title="扫码到其他设备打开"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg><span>分享</span></button>
+      <button class="theme-switch tool" id="musicToggle" title="开关背景音乐" aria-pressed="false">音乐 关</button>
       <button class="theme-switch" id="topThemeToggle" aria-label="切换深色主题" title="切换深色主题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg><span>深色</span></button><button class="text-button top-watch" id="topWatch">观看回放</button><button class="outline-button" id="allRecords">全部记录</button></div></header>
   <div class="filterbar glass">
-    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索一个问题、标题或讲者" aria-label="搜索标题、视频标题、讲者和摘要"><kbd>/</kbd></label>
+    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索标题、讲者、主题或一个词" aria-label="搜索标题、讲者、主题或摘要"><kbd>/</kbd></label>
     <label class="select-field"><span>学期</span><select id="term" aria-label="筛选学期"><option value="">全部学期</option></select></label>
     <label class="select-field scope-field"><span>范围</span><select id="scope" aria-label="选择数据范围"><option value="linked">附出处的记录</option><option value="all">全部记录（含旧记录）</option><option value="pending">出处不足及占位</option></select></label>
   </div>
   <div class="selection-bar"><div id="selectionChips" aria-live="polite"></div><button class="text-button" id="resetFilters">重置筛选</button></div>
+  <div id="searchEmpty" class="search-empty" role="status" hidden></div>
 
   <section class="view active" id="view-overview" aria-label="研究总览">
     <div class="metrics" id="metrics"></div>
-    <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">PEOPLE BEHIND IDEAS</span><h2>与讲者相遇</h2><p id="ribbonCount">点击画像阅读讲座</p></div><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="查看更多讲者">›</button></section>
+    <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">PEOPLE BEHIND IDEAS</span><h2>讲者</h2><p id="ribbonCount">点击画像阅读讲座</p></div><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="查看更多讲者">›</button></section>
     <div class="overview-grid">
       <section class="panel glass topic-panel">
-        <div class="panel-heading"><div><span class="eyebrow">CONNECTED IDEAS</span><h2>研究主题，在这里交汇</h2></div><span class="panel-index" id="networkCount"></span></div>
-        <p class="chart-intro">悬停主题，高亮相关讲座与联系；点选主题，将兴趣带入目录。</p>
+        <div class="panel-heading"><div><span class="eyebrow">CONNECTED IDEAS</span><h2>七个主题的交叉</h2></div><span class="panel-index" id="networkCount"></span></div>
+        <p class="chart-intro">悬停看相关讲座，点选主题带进目录。</p>
         <div class="topic-map" id="topicMap" role="group" aria-label="主题交叉与讲座关系图"></div>
         <div id="topicLegend" class="topic-legend"></div>
         <div class="chart-footnote"><span>节点位置为关系示意 · 连线粗细表示共享讲座数</span><button class="text-button" id="showNetworkMatches">查看匹配讲座</button></div>
@@ -77,26 +83,26 @@
         <div id="spotlightContent"></div>
         <div class="spotlight-controls"><button class="icon-button" id="previousSpeaker" aria-label="上一位讲者">‹</button><span id="spotlightIndex"></span><button class="icon-button" id="nextSpeaker" aria-label="下一位讲者">›</button></div>
       </section>
-      <section class="panel glass ridge-panel"><div class="panel-heading"><div><span class="eyebrow">TOPICS THROUGH TIME</span><h2>研究的起伏，有迹可循</h2></div><button class="text-button" id="exploreTime">展开分析</button></div><p class="chart-intro">同一刻度下，比较七个主题在各学期的收录场次。</p><div id="ridgeOverview" class="ridge-chart"></div><p class="chart-footnote">山脊高度对应场次，曲线仅连接离散学期；多标签讲座会重复计入相关主题。</p></section>
-      <section class="panel glass reading-panel"><span class="eyebrow">READ THE CONNECTIONS</span><h2>从联系中发现讲座</h2><div id="insights"></div><button class="outline-button full" id="exploreCross">查看主题交叉</button></section>
+      <section class="panel glass ridge-panel"><div class="panel-heading"><div><span class="eyebrow">TOPICS THROUGH TIME</span><h2>各学期主题场次</h2></div><button class="text-button" id="exploreTime">展开分析</button></div><p class="chart-intro">同一刻度下，比较七个主题在各学期的收录场次。</p><div id="ridgeOverview" class="ridge-chart"></div><p class="chart-footnote">山脊高度对应场次，曲线仅连接离散学期；多标签讲座会重复计入相关主题。</p></section>
+      <section class="panel glass reading-panel"><span class="eyebrow">READ THE CONNECTIONS</span><h2>从主题组合找讲座</h2><div id="insights"></div><button class="outline-button full" id="exploreCross">查看主题交叉</button></section>
     </div>
   </section>
 
   <section class="view" id="view-distribution" aria-label="主题与时间">
-    <div class="analysis-intro"><div><h2>从“有多少”到“怎样交叉”</h2><p>山脊看变化，矩阵看差异，主题共现看交叉。选择会同步到讲座目录。</p></div><div class="analysis-scope" id="analysisScope"></div></div>
-    <section class="panel glass heat-panel"><div class="panel-heading"><div><span class="eyebrow">THE TOPIC ATLAS</span><h2>主题分布 · 看见每个学期的侧重</h2></div><div class="segmented" role="group" aria-label="热力图统计方式"><button class="active" data-heat="count" aria-pressed="true">场次</button><button data-heat="share" aria-pressed="false">学期内占比</button></div></div><div class="heat-reading"><p class="chart-intro" id="heatDescription"></p><div id="heatScale" class="heat-scale" aria-label="热力图统一色阶"></div></div><div id="heatmap" class="heatmap"></div><div id="heatFocus" class="heat-focus" aria-live="polite"></div><div class="chart-footnote"><span id="heatFootnote"></span><span>悬停定位 · 点击联动</span></div></section>
+    <div class="analysis-intro"><div><h2>场次、占比与交叉</h2><p>三种图各看一件事：主题随学期的起伏、学期之间的差异、两个主题一起出现的次数。筛选同步到讲座目录。</p></div><div class="analysis-scope" id="analysisScope"></div></div>
+    <section class="panel glass heat-panel"><div class="panel-heading"><div><span class="eyebrow">THE TOPIC ATLAS</span><h2>各学期主题分布</h2></div><div class="segmented" role="group" aria-label="热力图统计方式"><button class="active" data-heat="count" aria-pressed="true">场次</button><button data-heat="share" aria-pressed="false">学期内占比</button></div></div><div class="heat-reading"><p class="chart-intro" id="heatDescription"></p><div id="heatScale" class="heat-scale" aria-label="热力图统一色阶"></div></div><div id="heatmap" class="heatmap"></div><div id="heatFocus" class="heat-focus" aria-live="polite"></div><div class="chart-footnote"><span id="heatFootnote"></span><span>悬停定位 · 点击联动</span></div></section>
     <section class="panel glass notebook" aria-label="七个主题的时间解读">
       <div class="panel-heading"><div><span class="eyebrow">READING THE TIMELINE</span><h2>七个主题的时间手记</h2></div><button class="help-dot" data-info="method" aria-label="解读采用什么口径">?</button></div>
-      <p class="chart-intro">按全部可核实讲座回看各学期。下方手记独立于搜索筛选，文中的判断来自项目组。</p>
+      <p class="chart-intro">每个主题挑一场讲座，再配一份同年或同方向的公开资料。看的是问题怎么换；资料只作背景，不能证明它影响了讲座选题。</p>
       <div id="noteTopics" class="catalog-topics" role="group" aria-label="切换手记主题"></div>
       <div id="noteContent"></div>
     </section>
-    <div class="analysis-grid"><section class="panel glass"><div class="panel-heading"><div><span class="eyebrow">A SHARED SCALE</span><h2>七个主题的时间剖面</h2></div><span class="panel-index">山脊图</span></div><div id="ridgeAnalysis" class="ridge-chart"></div><p class="chart-footnote">各主题使用相同纵向尺度；2022 年仅收录春季第 1 期，秋季缺档。</p></section><section class="panel glass"><div class="panel-heading"><div><span class="eyebrow">TOPIC OVERLAP</span><h2>哪些方向经常一起出现</h2></div></div><p class="chart-intro">同一讲座拥有两个主题标签，即计一次共现。点击组合，同时筛选这两个主题。</p><div id="pairList" class="pair-list"></div><p class="chart-footnote">表示编辑标签的共现，不代表讲者合作或学科影响力。</p></section></div>
-    <section class="panel glass matched-panel"><div class="panel-heading"><div><span class="eyebrow">FOLLOW THE EVIDENCE</span><h2 id="matchedTitle">沿着图表，找到具体讲座</h2></div><button class="outline-button" id="seeAllMatches">进入讲座目录</button></div><div id="matchedTalks" class="matched-talks"></div></section>
+    <div class="analysis-grid"><section class="panel glass"><div class="panel-heading"><div><span class="eyebrow">A SHARED SCALE</span><h2>七个主题逐学期场次</h2></div><span class="panel-index">山脊图</span></div><div id="ridgeAnalysis" class="ridge-chart"></div><p class="chart-footnote">各主题使用相同纵向尺度；2022 年仅收录春季第 1 期，秋季缺档。</p></section><section class="panel glass"><div class="panel-heading"><div><span class="eyebrow">TOPIC OVERLAP</span><h2>哪些主题常被标在一起</h2></div></div><p class="chart-intro">同一讲座拥有两个主题标签，即计一次共现。点击组合，同时筛选这两个主题。</p><div id="pairList" class="pair-list"></div><p class="chart-footnote">表示编辑标签的共现，不代表讲者合作或学科影响力。</p></section></div>
+    <section class="panel glass matched-panel"><div class="panel-heading"><div><span class="eyebrow">FOLLOW THE EVIDENCE</span><h2 id="matchedTitle">从图表进入讲座</h2></div><button class="outline-button" id="seeAllMatches">进入讲座目录</button></div><div id="matchedTalks" class="matched-talks"></div></section>
   </section>
 
   <section class="view" id="view-catalog" aria-label="讲座目录">
-    <div class="catalog-heading"><div><h2>把研究问题，落到一场讨论</h2><p id="catalogCount" aria-live="polite"></p></div><label class="check-filter"><input type="checkbox" id="videoOnly">只看已收录回放</label></div>
+    <div class="catalog-heading"><div><h2>按主题和学期找讲座</h2><p id="catalogCount" aria-live="polite"></p></div><label class="check-filter"><input type="checkbox" id="videoOnly">只看已收录回放</label></div>
     <div class="catalog-topics" id="catalogTopics"></div>
     <div class="talk-list" id="talkList"></div>
     <button class="outline-button load-more" id="loadMore">继续加载</button>
@@ -105,19 +111,49 @@
   <footer class="main-footer"><span>来源：学院公告、官方 B 站账号及前序整理资料</span><button class="text-button" id="methodology">数据与统计说明</button></footer>
 </main>
 <div id="hoverCard" class="hover-card glass" role="tooltip" hidden></div>
+<template id="introTemplate">
+  <div id="introOverlay" role="dialog" aria-modal="true" aria-label="欢迎来到交大全球午餐会">
+    <div class="intro-deco"></div>
+    <img class="intro-hero" id="introHero" alt="">
+    <div class="intro-dialog">
+      <span class="intro-name"></span>
+      <p class="intro-text" id="introText" aria-hidden="true"></p>
+      <span class="intro-brand">交大全球午餐会</span>
+      <button class="intro-skip" type="button">进入看板 →</button>
+    </div>
+  </div>
+</template>
+<dialog id="shareDialog" class="notes-dialog" aria-labelledby="shareTitle">
+  <div class="dialog-top"><strong id="shareTitle">在其他设备打开</strong><button class="icon-button close-dialog" aria-label="关闭分享">×</button></div>
+  <div class="share-body">
+    <h2 id="shareSubject"></h2>
+    <div id="shareQR" role="img" aria-label="公开页面二维码"></div>
+    <p id="shareNote"></p>
+    <div class="share-row">
+      <input id="shareURL" type="url" aria-label="公开链接" readonly>
+      <button class="outline-button" id="copyURL">复制链接</button>
+    </div>
+    <div id="shareStatus" role="status"></div>
+  </div>
+</dialog>
 <dialog id="guideDialog" class="notes-dialog" aria-label="午餐会向导">
   <div class="dialog-top"><strong>午餐会向导</strong><button class="icon-button close-dialog" aria-label="关闭向导">×</button></div>
-  <div class="guide-body"><div class="guide-welcome"><div id="guideMotion"></div><div><h2>今天想从哪里听起？</h2><p id="guideHint"></p></div></div>
+  <div class="guide-body"><div class="guide-welcome"><button type="button" id="guideMotion" aria-label="午餐会向导"></button><div><h2>找一场讲座</h2><p id="guideHint"></p></div></div>
+  <form class="guide-search" id="guideSearchForm" role="search">
+    <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目，或一个具体的词" aria-label="搜索讲座"></label>
+    <button type="submit" class="outline-button">搜索</button>
+  </form>
+  <div class="guide-suggestions" id="guideSuggestions" aria-label="可以试这些词"></div>
   <div class="guide-actions">
-    <button id="guidePick">从筛选结果里随机听一场 <span>↗</span></button>
-    <button id="guideNotes">读七个主题的时间手记 <span>↗</span></button>
-    <a href="public/atlas/index.html">到地球上找讲者和单位 <span>↗</span></a>
-    <button id="guideSeries">认识全球午餐会 <span>↗</span></button>
-  </div><button class="text-button" id="guideEaster">播放向导彩蛋</button></div>
+    <button id="guidePick">随机听一场 <span>↗</span></button>
+    <button id="guideNotes">看七个主题的读记 <span>↗</span></button>
+    <a href="public/atlas/index.html">在讲者地图上找单位 <span>↗</span></a>
+    <button id="guideSeries">午餐会是什么 <span>↗</span></button>
+  </div></div>
 </dialog>
 <dialog id="infoDialog" class="notes-dialog" aria-labelledby="infoTitle"><div class="dialog-top"><strong id="infoTitle"></strong><button class="icon-button close-dialog" aria-label="关闭说明">×</button></div><div class="notes-body" id="infoBody"></div></dialog>
 <dialog id="shelf" class="notes-dialog shelf" aria-labelledby="shelfTitle"><div class="dialog-top"><strong id="shelfTitle">稍后看</strong><button class="icon-button close-dialog" aria-label="关闭稍后看">×</button></div><div class="notes-body" id="shelfBody"></div></dialog>
-<dialog id="lectureDialog" class="lecture-dialog"><div class="dialog-top"><span id="dialogLabel">讲座详情</span><button class="icon-button close-dialog" aria-label="关闭讲座详情">×</button></div><div id="lectureDetail"></div></dialog>
+<dialog id="lectureDialog" class="lecture-dialog"><div class="dialog-top"><span id="dialogLabel">讲座详情</span><button id="shareTalk" class="text-button" aria-haspopup="dialog">分享这场</button><button class="icon-button close-dialog" aria-label="关闭讲座详情">×</button></div><div id="lectureDetail"></div></dialog>
 <dialog id="notesDialog" class="notes-dialog"><div class="dialog-top"><strong>如何阅读这份看板</strong><button class="icon-button close-dialog" aria-label="关闭统计说明">×</button></div><div class="notes-body"><p>正在读取统计说明。</p></div></dialog>
 <div class="live-status" id="liveStatus" role="status" aria-live="polite"></div>
 </body>

@@ -45,7 +45,7 @@
 
     <label class="search-box" for="unit-search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input id="unit-search" type="search" autocomplete="off" placeholder="国家 / 单位 / 城市 / 讲者" aria-label="搜索并定位国家、单位、城市或讲者">
+      <input id="unit-search" type="search" autocomplete="off" placeholder="国家 / 单位 / 城市 / 讲者 / 讲座题目" aria-label="搜索并定位国家、单位、城市、讲者或讲座">
       <kbd>ESC</kbd>
     </label>
     <div id="search-results" class="search-results" hidden></div>
@@ -80,6 +80,19 @@
     <div class="section-label"><span>单位列表</span><small>点击查看讲座</small></div>
     <div id="country-units" class="country-units"></div>
   </section>
+
+  <aside id="dense-insets" class="panel dense-insets" aria-label="密集城市局部图">
+    <header class="inset-header">
+      <div><span class="eyebrow">DENSE CLUSTERS</span><h3>密集城市</h3></div>
+    </header>
+    <p class="dense-note">上海、北京、深圳、杭州的单位最多。点小图放大，同城单位按显示位置展开。</p>
+    <div class="dense-grid">
+      <button class="dense-card" type="button" data-dense-city="上海"><span class="dense-card-head">上海 <b>—</b></span><div id="dense-map-shanghai" class="dense-map" role="img" aria-label="上海讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="北京"><span class="dense-card-head">北京 <b>—</b></span><div id="dense-map-beijing" class="dense-map" role="img" aria-label="北京讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="深圳"><span class="dense-card-head">深圳 <b>—</b></span><div id="dense-map-shenzhen" class="dense-map" role="img" aria-label="深圳讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="杭州"><span class="dense-card-head">杭州 <b>—</b></span><div id="dense-map-hangzhou" class="dense-map" role="img" aria-label="杭州讲者单位分布小图"></div></button>
+    </div>
+  </aside>
 
   <aside id="zoom-inset" class="panel zoom-inset" aria-label="局部区域放大图" hidden>
     <header class="inset-header">
@@ -180,6 +193,6 @@
   <script src="../catalog.js"></script>
   <script src="locations.js"></script>
   <script src="catalog-adapter.js"></script>
-  <script src="app.js?v=20261216b"></script>
+  <script src="app.js?v=20261217b"></script>
 </body>
 </html>

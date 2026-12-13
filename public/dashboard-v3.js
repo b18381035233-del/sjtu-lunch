@@ -18,9 +18,56 @@
   let hoverTimer, statusTimer, searchTimer, spotlightHover = false, playerTimer;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const searchText = new Map(events.map(e=>[e.id,[e.title,e.videoTitle,e.speaker,e.summary,e.speakerBio,...e.categories].join(' ').toLocaleLowerCase()]));
+  // 同一件事常有好几种说法。先给常见换说法，再按原来的字面匹配。
+  const SEARCH_ALIASES = {
+    '午餐会':[''], '午餐':[''], '午间':[''], '讲座':[''], '报告':[''], '讲者':[''],
+    '音乐':['语音','音频','声音','声学','语音编辑'],
+    '声音':['语音','音频','声学'],
+    '视频':['回放','视觉','生成'],
+    '电影':['视觉','生成'],
+    '机器人':['具身','操作','3D感知','自动驾驶','机械臂'],
+    '医疗':['医学','影像','健康','生物'],
+    '农业':['智慧农业','强化学习'],
+    '芯片':['算力','硬件','FPGA','GPU'],
+    '隐私':['安全','可信','联邦','对抗'],
+    '自动驾驶':['驾驶','BEV','感知','智能体'],
+    '推荐':['推荐系统','个性化'],
+    '大模型':['大语言模型','LLM','语言模型'],
+    '人工智能':['AI','大模型','机器学习'],
+    '安全':['可信','隐私','对抗'],
+    '联邦学习':['联邦','分布式','隐私'],
+    '量子':['量子计算','量子性质'],
+    '图':['图神经网络','图论','图表示'],
+  };
+  function queryGroups(query) {
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return terms.map(term => [term, ...(SEARCH_ALIASES[term] || [])].map(item => item.toLocaleLowerCase()));
+  }
+  function rowMatchesQuery(row, query) {
+    const groups = queryGroups(query);
+    if (!groups.length) return true;
+    const haystack = searchText.get(row.id);
+    return groups.every(group => group.some(term => haystack.includes(term)));
+  }
+  const SEARCH_SUGGESTIONS = ['讲座', '语音', '联邦学习', '自动驾驶', '医学影像', '量子', '大模型'];
+  function renderSearchEmpty() {
+    const box = $('#searchEmpty');
+    if (!box) return;
+    const query = state.query.trim();
+    if (!query || state.view === 'catalog' || filteredRows().length) {
+      box.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = `<span>没有找到“${esc(query)}”。</span><strong>可以试：</strong>` +
+      SEARCH_SUGGESTIONS.map(word => `<button type="button" data-search-suggest="${esc(word)}">${esc(word)}</button>`).join('');
+    box.querySelectorAll('[data-search-suggest]').forEach(button => button.onclick = () => {
+      update({query: button.dataset.searchSuggest, term: '', topics: [], scope: 'linked', videoOnly: false}, `搜索“${button.dataset.searchSuggest}”`);
+    });
+  }
   function baseRows() {
-    const query = state.query.trim().toLocaleLowerCase();
-    return events.filter(e => (state.scope === 'all' || (state.scope === 'pending' ? e.status !== 'linked' : e.status === 'linked')) && (!query || query.split(/\s+/).every(q=>searchText.get(e.id).includes(q))));
+    return events.filter(e => (state.scope === 'all' || (state.scope === 'pending' ? e.status !== 'linked' : e.status === 'linked')) && rowMatchesQuery(e, state.query));
   }
   function filteredRows() { return baseRows().filter(e => (!state.term || e.term === state.term) && state.topics.every(t=>e.categories.includes(t)) && (!state.videoOnly || e.bvid)); }
   function chartRows() { return baseRows().filter(e=>e.status==='linked'); }
@@ -135,7 +182,7 @@
   function renderRidge(target){const root=$(target);root.innerHTML=ridgeMarkup(root.id);bindTopics(root);root.querySelectorAll('[data-ridge-topic]').forEach(el=>{const fn=()=>{noteTopic=el.dataset.ridgeTopic;update({term:el.dataset.ridgeTerm,topics:[noteTopic]},'已联动到所选学期与主题');};el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};el.onmouseenter=e=>showHover(`<h3>${esc(el.dataset.ridgeTerm)} · ${esc(el.dataset.ridgeTopic)}</h3><p>已收录 <strong>${el.dataset.value}</strong> 场 · 点击筛选相关讲座</p>`,e.clientX,e.clientY);el.onmouseleave=hideHover;});}
   function renderInsights(){
     const rows=filteredRows().filter(e=>e.status==='linked'),pp=pairs(rows),top=pp[0],full=rows.filter(e=>e.summary).length;
-    $('#insights').innerHTML=`<div class="insight"><div class="insight-label">当前条件下，最多的主题交叉</div><div class="insight-value">${top?`${esc(top.a)}<br>× ${esc(top.b)}`:'暂无跨主题记录'}</div><p class="insight-note">${top?`有 ${top.count} 场讲座同时拥有这两个编辑标签。`:'可以放宽筛选，继续探索其他研究方向。'}</p></div><div class="insight"><div class="insight-label">可以先读，再决定听哪场</div><div class="insight-value"><strong>${full}</strong>场附介绍</div><p class="insight-note">${rows.length===full?'当前讲座均附内容介绍；每场注明整理依据。':'未证实记录的摘要缺口见核对报告。'}</p></div><div class="insight"><div class="insight-label">阅读这些图时</div><p class="insight-note">主题标签可重叠；时间变化反映已收录内容，不等同于学科热度。</p></div>`;
+    $('#insights').innerHTML=`<div class="insight"><div class="insight-label">当前条件下，最多的主题交叉</div><div class="insight-value">${top?`${esc(top.a)}<br>× ${esc(top.b)}`:'暂无跨主题记录'}</div><p class="insight-note">${top?`有 ${top.count} 场讲座同时拥有这两个编辑标签。`:'可以放宽筛选，继续探索其他研究方向。'}</p></div><div class="insight"><div class="insight-label">每场都附介绍</div><div class="insight-value"><strong>${full}</strong>场附介绍</div><p class="insight-note">${rows.length===full?'当前讲座均附内容介绍；每场注明整理依据。':'未证实记录的摘要缺口见核对报告。'}</p></div><div class="insight"><div class="insight-label">读图注意</div><p class="insight-note">主题标签可重叠；时间变化反映已收录内容，不等同于学科热度。</p></div>`;
   }
   function orderedRows() {
     const priority = row => row.bvid ? 0 : row.status === 'linked' ? 1 : 2;
@@ -151,7 +198,7 @@
     bindEvents($('#speakerRibbon'));
   }
   function renderSpotlight(){
-    const rows=spotlightRows();if(!rows.length){$('#spotlightContent').innerHTML='<div class="empty-state"><h3>暂无匹配讲座</h3><p>试着减少一个主题筛选。</p></div>';$('#spotlightIndex').textContent='0 / 0';return;}
+    const rows=spotlightRows();if(!rows.length){$('#spotlightContent').innerHTML='<div class="empty-state"><h3>暂无匹配讲座</h3><p>减少一个主题筛选即可。</p></div>';$('#spotlightIndex').textContent='0 / 0';return;}
     state.spotlight%=rows.length;const row=rows[state.spotlight],c=color(row.categories[0]);
     const sourceImage=row.poster||row.videoCover;const usePoster=Boolean(sourceImage&&(state.media==='poster'||!speakerImage(row)));
     $$('.media-switch button').forEach(b=>{const active=b.dataset.media===(usePoster?'poster':'portrait');b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);b.disabled=b.dataset.media==='poster'?!sourceImage:!speakerImage(row);});
@@ -208,11 +255,13 @@
     $('#pairList').innerHTML=pp.length?pp.map(p=>`<button class="pair-row" data-pair-a="${p.a}" data-pair-b="${p.b}" style="--pair-a:${color(p.a)};--pair-b:${color(p.b)}"><div class="pair-label"><span><i></i>${p.a}<span>×</span><i></i>${p.b}</span><strong>${p.count}</strong></div><div class="pair-track"><span style="width:${p.count/max*100}%"></span></div></button>`).join(''):'<p class="chart-intro">当前条件下没有共现记录。</p>';
     bindPairs($('#pairList'));
   }
-  function renderMatched(){const rows=filteredRows().filter(e=>e.status==='linked');$('#matchedTitle').textContent=(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'沿着图表，找到具体讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>当前组合没有匹配记录</h3><p>可重置筛选或选择其他格子。</p></div>';bindEvents($('#matchedTalks'));}
+  function renderMatched(){const rows=filteredRows().filter(e=>e.status==='linked');$('#matchedTitle').textContent=(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'从图表进入讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>当前组合没有匹配记录</h3><p>可重置筛选或选择其他格子。</p></div>';bindEvents($('#matchedTalks'));}
   function renderCatalog(){
     const rows=orderedRows();$('#catalogCount').textContent=`${rows.length} 条记录 · ${rows.filter(e=>e.bvid).length} 条附回放 · 回放优先，同组按学期倒序`;
     $('#catalogTopics').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" data-topic="${t}" style="--topic:${color(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${t}</button>`).join('');bindTopics($('#catalogTopics'));
-    $('#talkList').innerHTML=rows.slice(0,state.limit).map(r=>`<article class="talk-row glass" data-event="${r.id}"><span class="talk-avatar">${speakerMarkup(r,true)}</span><div><button class="talk-title talk-title-button">${esc(r.title==='待补'?'仅有期号的旧占位':r.title)}</button><div class="talk-meta"><span>${r.term} · ${issueLabel(r)}</span><span>${esc(r.speaker||'旧记录未提供姓名')}</span>${r.date?`<span>${r.date}</span>`:''}</div><p class="talk-summary">${esc(r.summary||r.notes[0]||'旧记录没有可核实的摘要，详情内列明原因。')}</p><div class="tags" style="margin-top:9px">${tags(r)}</div></div><div class="talk-tail">${r.status!=='linked'?'<span class="pending-badge">'+(r.status==='placeholder'?'未证实期号占位':'出处不足')+'</span>':''}${r.bvid?'<button class="watch-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>站内观看</button>':'<span>查阅范围内未找到回放</span>'}<span>介绍与原始出处</span></div></article>`).join('')||'<div class="empty-state"><h3>没有找到匹配讲座</h3><p>尝试更短的关键词，或取消一个主题筛选。当前搜索覆盖标题、讲者和已整理的介绍。</p></div>';
+    const empty = `<div class="empty-state"><h3>没有找到匹配讲座</h3><p>换一个更短的关键词，或从这些词开始。</p><div class="empty-suggestions">${['语音','联邦学习','自动驾驶','医学影像','量子','大模型'].map(word=>`<button type="button" data-suggest="${esc(word)}">${esc(word)}</button>`).join('')}</div></div>`;
+    $('#talkList').innerHTML=rows.slice(0,state.limit).map(r=>`<article class="talk-row glass" data-event="${r.id}"><span class="talk-avatar">${speakerMarkup(r,true)}</span><div><button class="talk-title talk-title-button">${esc(r.title==='待补'?'仅有期号的旧占位':r.title)}</button><div class="talk-meta"><span>${r.term} · ${issueLabel(r)}</span><span>${esc(r.speaker||'旧记录未提供姓名')}</span>${r.date?`<span>${r.date}</span>`:''}</div><p class="talk-summary">${esc(r.summary||r.notes[0]||'旧记录没有可核实的摘要，详情内列明原因。')}</p><div class="tags" style="margin-top:9px">${tags(r)}</div></div><div class="talk-tail">${r.status!=='linked'?'<span class="pending-badge">'+(r.status==='placeholder'?'未证实期号占位':'出处不足')+'</span>':''}${r.bvid?'<button class="watch-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>站内观看</button>':'<span>查阅范围内未找到回放</span>'}<span>介绍与原始出处</span></div></article>`).join('')||empty;
+    $$('#talkList [data-suggest]').forEach(button=>button.onclick=()=>{update({query:button.dataset.suggest,term:'',topics:[],scope:'linked',videoOnly:false},`搜索“${button.dataset.suggest}”`);});
     $('#loadMore').hidden=rows.length<=state.limit;if(!$('#loadMore').hidden)$('#loadMore').textContent=`继续加载 · 还有 ${rows.length-state.limit} 条`;bindEvents($('#talkList'));
   }
   function openLecture(id){
@@ -223,7 +272,7 @@
     const bio=row.speakerBio||row.speakerRole||`讲者署名：${row.speaker||'旧记录未提供姓名'}。${row.availability?.speakerBio||'姓名来源见下方出处。'}`;
     $('#dialogLabel').textContent=`${row.term} · ${issueLabel(row)}${pending?' · 出处不足':''}`;
     const related=events.filter(e=>e.bvid&&e.id!==id&&e.categories.some(t=>row.categories.includes(t))).map(e=>({row:e,overlap:e.categories.filter(t=>row.categories.includes(t))})).sort((a,b)=>b.overlap.length-a.overlap.length).slice(0,3);
-    const video=row.bvid?`<section class="watch-section"><div class="watch-heading"><h3>午餐会 · 站内回放</h3><span>官方 B 站播放器</span></div><div id="playerArea" class="player-stage"></div><div class="player-status"><span id="playerStatus" role="status">正在连接 B 站播放器…</span><div class="player-actions"><a class="mobile-bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">B 站打开 ↗</a><button class="text-button" id="retryPlayer">重新加载</button></div></div></section>`:'<section class="watch-unavailable"><h3>该期回放尚未收录</h3><p>仍可阅读下方介绍与官方海报，或继续探索页面中的同主题回放。</p></section>';
+    const video=row.bvid?`<section class="watch-section"><div class="watch-heading"><h3>午餐会 · 站内回放</h3><span>官方 B 站播放器</span></div><div id="playerArea" class="player-stage"></div><div class="player-status"><span id="playerStatus" role="status">正在连接 B 站播放器…</span><div class="player-actions"><a class="mobile-bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">B 站打开 ↗</a><button class="text-button" id="retryPlayer">重新加载</button></div></div></section>`:`<section class="watch-unavailable watch-apology"><div class="apology-stage">${window.MascotKit?window.MascotKit.mascotVideo('bow'):''}</div><div><h3>这一期还没找到回放</h3><p>介绍和官方海报还在，右侧也列了同主题的已收录回放。没有回放不等于没有录制，只是公开检索范围内还没找到。</p></div></section>`;
     const alternative=row.bvid?`<section class="replay-alternative"><span class="eyebrow">ALTERNATIVE ACCESS</span><h3>备用观看入口</h3><a class="bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">在哔哩哔哩打开</a><p>播放器无法加载或需要登录时，可使用此入口。播放清晰度与可用性由 B 站提供。</p></section>`:'';
     const next=related.length?`<section class="related-replays"><h3>继续探索相关回放</h3><p class="small-note">按共同主题标签关联</p>${related.map(({row:r,overlap})=>`<button data-related="${r.id}"><span>${esc(r.title)}</span><small>${esc(overlap.join(' · '))}</small></button>`).join('')}</section>`:'';
     $('#lectureDetail').innerHTML=`<div class="dialog-layout"><div><div class="tags">${tags(row)}</div><h2 class="dialog-title">${esc(row.title==='待补'?'仅有期号的旧占位':row.title)}</h2><p class="detail-metadata">${esc(row.speaker||'旧记录未提供姓名')}${row.date?' · '+row.date:''}${row.timeText?'<br>'+esc(row.timeText):''}${row.venue?' · '+esc(row.venue):''}</p>${video}${row.notes.map(n=>`<p class="detail-notice">${esc(n)}</p>`).join('')}<section class="detail-section"><h3>这场讲座讨论什么</h3><p>${esc(summary)}</p><p class="small-note">${esc(row.summaryNote)}</p></section><section class="detail-section"><h3>讲者介绍</h3><p>${esc(bio)}</p><p class="small-note">讲者背景取自活动资料或下列公开来源，履历中的年份按原文标注。</p></section><section class="detail-section"><h3>原始来源</h3><div class="source-links">${row.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join('')||'<p class="small-note">旧记录未保存可核实的出处，原因见上方说明。</p>'}</div><p class="small-note">${esc(row.registrationNote)}</p></section></div><aside class="detail-sidebar">${pending?'':'<button class="outline-button save-button" id="saveLecture"></button>'}${alternative}${speakerImage(row)?speakerMarkup(row):row.videoCover?`<img class="poster" src="public/${row.videoCover}" alt="官方视频封面">`:''}<h3>${esc(row.speaker||'旧记录未提供姓名')}</h3><small>${imageCredit(row)}</small>${next}${row.poster?`<div class="detail-section"><h3>官方海报</h3><a href="public/${row.poster}" target="_blank" rel="noopener"><img class="poster" src="public/${row.poster}" alt="${esc(row.title)}官方海报"></a><small>点击查看大图与原始信息</small></div>`:''}<div class="detail-section"><h3>资料状态</h3><p class="small-note">${Object.entries(row.availability||{}).map(([field,note])=>esc(note)).join('<br><br>')||'基本信息已收录。'}${row.videoPublishedAt?'<br><br>视频上传：'+esc(row.videoPublishedAt.slice(0,10))+'（非讲座日期）':''}<br><br><a href="public/data-audit.html" target="_blank" rel="noopener">完整核对报告 ↗</a></p></div></aside></div>`;
@@ -252,7 +301,7 @@
     area.replaceChildren(frame);
     playerTimer=setTimeout(()=>{if(frame.isConnected)status.textContent='连接较慢；若播放器未显示，可重新加载或使用备用入口';},18000);
   }
-  function render(){renderSelection();if(state.view==='overview'){renderMetrics();renderSpeakerRibbon();renderNetwork();renderRidge('#ridgeOverview');renderInsights();renderSpotlight();}if(state.view==='distribution'){$('#analysisScope').textContent=`${chartRows().length} 场 · ${terms.length} 个已收录学期`;renderHeatmap();renderNotebook();renderRidge('#ridgeAnalysis');renderPairs();renderMatched();}if(state.view==='catalog')renderCatalog();}
+  function render(){renderSelection();if(state.view==='overview'){renderMetrics();renderSpeakerRibbon();renderNetwork();renderRidge('#ridgeOverview');renderInsights();renderSpotlight();}if(state.view==='distribution'){$('#analysisScope').textContent=`${chartRows().length} 场 · ${terms.length} 个已收录学期`;renderHeatmap();renderNotebook();renderRidge('#ridgeAnalysis');renderPairs();renderMatched();}if(state.view==='catalog')renderCatalog();renderSearchEmpty();}
   terms.slice().reverse().forEach(t=>$('#term').add(new Option(t,t)));
   $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
   $('#search').oninput=e=>{clearTimeout(searchTimer);const q=e.target.value;searchTimer=setTimeout(()=>update({query:q}),180);};
@@ -404,8 +453,12 @@
       <div class="note-number"><strong>${selected.n}</strong> / ${selected.total} 场</div>
       <div class="note-bars">${bars}</div><small>每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
       <article><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
-      <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
-      <a href="${esc(current.url)}" target="_blank" rel="noopener noreferrer">背景资料　${esc(current.source)} ↗</a></article>`;
+      <div class="note-links">
+        <small>对应讲座</small>
+        <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
+        <small>背景资料</small>
+        <a href="${esc(current.url)}" target="_blank" rel="noopener noreferrer">${esc(current.source)} ↗</a>
+      </div></article>`;
     bindEvents(panel);
     panel.querySelectorAll('.note-bar').forEach(button => button.onclick=()=>{
       update({term:button.dataset.term,topics:[noteTopic],query:'',scope:'linked',videoOnly:false});
@@ -419,18 +472,18 @@
     const count = data.counts;
     const list = rows=>rows.map(row=>`<button data-jump="${row.id}">${row.term} · ${issueLabel(row)}　${esc(row.speaker)} ↗</button>`).join('');
     const sections = {
-      series:['学校怎样介绍午餐会',`<h2>午间的一小时，听一场研究报告</h2>
-      <p>2019 年，上海交通大学计算机系开始举办全球午餐会。受邀的专家、校友和博士生在线上和线下谈自己的研究，学生可以借此了解课堂之外的方向。</p>
-      <p>校学术新闻网在 2025 年 8 月 20 日的报道中写到，活动已累计举办 108 场，线下平均每场约有 50 人参加。这个数字对应报道中的历史统计。导航另按可追溯的讲座逐场整理。</p>
+      series:['学校怎样介绍午餐会',`<h2>2019 年起的午间报告</h2>
+      <p>上海交通大学计算机系从 2019 年开始办全球午餐会。受邀的专家、校友和博士生在线上或线下讲自己的研究，每场约一小时。</p>
+      <p>校学术新闻网 2025 年 8 月 20 日的报道写到，活动已累计 108 场，线下平均每场约 50 人。这个数字对应报道时的统计。导航按可追溯的讲座逐场整理，不与 108 场相加。</p>
       <p><a href="${esc(data.officialHistoricalTotal.source)}" target="_blank" rel="noopener noreferrer">阅读学校报道 · 全球午餐会段落 ↗</a></p>
-      <h3>为什么做这份导航</h3><p>初次接触一个方向，常常连搜索词都想不到。先读一段讲座介绍，记下一两个有意思的词，再点开同一主题的回放。已有研究问题的同学，也可以同时选两个主题，看看交叉处有哪些报告，再回到原始出处。</p>`],
+      <h3>为什么做这份导航</h3><p>初次接触一个方向，常连搜索词都想不到。先读一段讲座介绍，记下一两个词，再点开同主题的回放。已有研究问题的同学，也可以同时选两个主题，看交叉处有哪些报告，再回原始出处。</p>`],
       gaps:['哪些资料没找到',`<h2>${unavailable.length} 场有公告，未找到公开回放</h2>
       <p>核对了学院 B 站学期合集和已有回放清单。往期直播间不能用作回放链接，以下场次可直接读介绍与海报。</p><div class="gap-list">${list(unavailable)}</div>
       <h3>${count.linked-count.date} 场没有确切举办日期</h3><p>这些资料能够确认学期。视频上传有时晚于活动，时间图统一按学期统计。</p>
       <h3>${uncertain.length} 条旧记录缺少本场出处</h3><p>官网与回放未能相互印证。点选署名可以看到每条的查找情况。</p><div class="gap-list">${list(uncertain)}</div>
       <h3>另有 ${count.placeholders} 个期号</h3><p>2021 秋第 2、9、10 期只留下编号。另两场回放没有期号，无法对应。旧记录和空编号均从统计中排除。</p>
       <p><a href="public/data-audit.html" target="_blank" rel="noopener">查看逐项核对报告 ↗</a></p>`],
-      method:['手记与图表的口径',`<p>手记使用完整的 ${count.linked} 场已核实讲座。分母是当学期收录总数，分子是其中含选定主题的场次。每个柱子都可以打开对应目录。</p><p>2022 年仅有春季首场，资料覆盖差异会影响走势。文章用同一研究问题串起讲座和公开文献。时间相近只能提供背景，无法证明某篇论文或某项政策影响了当期选题。</p>`]
+      method:['手记与图表的口径',`<p>每则手记选一场已核实讲座，再配一份同年或同方向的公开资料。资料只作背景，不能证明它影响了讲座选题；讲座内容以详情页和原始出处为准。</p><p>左侧柱子使用全部 ${count.linked} 场已核实讲座：分母是当学期收录总数，分子是其中含选定主题的场次。2022 年仅有春季首场，资料覆盖差异会影响走势。</p>`]
     };
     const [title,body] = sections[kind];
     $('#infoTitle').textContent=title;
@@ -487,21 +540,68 @@
   function setupGuide() {
     const kit=window.MascotKit.config({assetsDir:'public/guide/assets'});
     const guide=$('#guideDialog');
-    const launch=()=>{
+    const searchInput=$('#guideSearch');
+    const submitButton=$('#guideSearchForm button');
+    let searching=false;
+    let searchTimer;
+    const resetSearchButton=()=>{
+      searching=false;
+      clearTimeout(searchTimer);
+      submitButton.disabled=false;
+      submitButton.textContent='搜索';
+    };
+    const baseHint=()=>{
       const n=filteredRows().filter(row=>row.bvid).length;
-      $('#guideHint').textContent=n?`按现在的筛选，有 ${n} 场可以回放。也可以先挑一个感兴趣的方向。`:'当前筛选没有回放。可以先读手记，或从讲者地图进入。';
-      $('#guidePick').disabled=!n;
-      $('#guideMotion').innerHTML=reducedMotion.matches?'<img src="public/guide/assets/cover_mascot.png" alt="">':kit.mascotVideo(state.query?'think':'bow');
+      return n
+        ? `现在有 ${n} 场能回放。搜讲者、题目，或一个词。`
+        : '现在没有能回放的场次。搜讲者、题目，或一个词。';
+    };
+    const countSearch=query=>{
+      if(!query.trim())return 0;
+      return events.filter(row=>row.status==='linked'&&rowMatchesQuery(row,query)).length;
+    };
+    const applySearch=()=>{
+      if(searching)return;
+      const query=searchInput.value.trim();
+      if(!query){searchInput.focus();return;}
+      const n=countSearch(query);
+      if(!n){
+        $('#guideHint').textContent='没有找到。换一个词，或点下面的词。';
+        searchInput.select();
+        return;
+      }
+      searching=true;
+      submitButton.disabled=true;
+      submitButton.textContent='检索中…';
+      $('#guideHint').textContent=`正在检索“${query}”…`;
+      const clip=$('#guideMotion video');
+      if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
+      searchTimer=setTimeout(()=>{
+        searching=false;
+        submitButton.disabled=false;
+        submitButton.textContent='搜索';
+        guide.close();
+        update({query,term:'',topics:[],scope:'linked',videoOnly:false},`搜索“${query}”：${n} 场`);
+        setView('catalog');
+      },480);
+    };
+    const launch=()=>{
+      resetSearchButton();
+      $('#guideHint').textContent=baseHint();
+      searchInput.value=state.query||'';
+      $('#guidePick').disabled=!filteredRows().some(row=>row.bvid);
+      $('#guideMotion').innerHTML=reducedMotion.matches?'<img src="public/guide/assets/cover_mascot.png" alt="">':kit.mascotVideo('think');
       const clip=$('#guideMotion video');
       if(clip) {
         clip.muted=true;
         clip.poster='public/guide/assets/cover_mascot.png';
         clip.play().catch(()=>{});
       }
-      $('#guideEaster').hidden=reducedMotion.matches;
       guide.showModal();
+      if(innerWidth>800)setTimeout(()=>{if(guide.open)searchInput.focus({preventScroll:true});},60);
     };
     const avatar=kit.mountButton('#guideAvatar',{onClick:launch});
+    kit.bindRepeatTrigger($('#guideMotion'),{times:6});
     avatar.setAttribute('aria-label','打开午餐会向导');
     const video=avatar.querySelector('video');
     const motion=()=>{
@@ -524,6 +624,22 @@
     new MutationObserver(motion).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
     $('#guideOpen').onclick=launch;
     $('#guideMobile').onclick=launch;
+    $('#guideSuggestions').innerHTML=['联邦学习','语音编辑','自动驾驶','医学影像','量子','大模型']
+      .map(word=>`<button type="button" data-guide-word="${esc(word)}">${esc(word)}</button>`).join('');
+    $$('#guideSuggestions [data-guide-word]').forEach(button=>button.onclick=()=>{
+      searchInput.value=button.dataset.guideWord;
+      applySearch();
+    });
+    $('#guideSearchForm').onsubmit=event=>{event.preventDefault();applySearch();};
+    searchInput.addEventListener('input',()=>{
+      const query=searchInput.value.trim();
+      if(!query){$('#guideHint').textContent=baseHint();return;}
+      const n=countSearch(query);
+      $('#guideHint').textContent=n?`找到 ${n} 场。按「搜索」进入目录。`:'没有找到。换一个词，或点下面的词。';
+    });
+    searchInput.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){event.stopPropagation();guide.close();}
+    });
     $('#guidePick').onclick=()=>{guide.close();randomTalk();};
     $('#guideNotes').onclick=()=>{
       guide.close();
@@ -531,12 +647,105 @@
       $('.notebook').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
     };
     $('#guideSeries').onclick=()=>{guide.close();openInfo('series');};
-    $('#guideEaster').onclick=()=>{guide.close();if(!reducedMotion.matches)kit.flyMascot();};
-    guide.addEventListener('close',()=>$('#guideMotion').replaceChildren());
+    guide.addEventListener('close',()=>{$('#guideMotion').replaceChildren();$('#guideSearch').value='';resetSearchButton();});
+  }
+
+  // Share public routes only. Personal search text and saved lectures stay on this device.
+  const publicBoard = '';
+  if (!publicBoard) {
+    $('#sharePage').hidden=true;
+    $('#shareTalk').hidden=true;
+  }
+  function sharePage(row) {
+    if (!publicBoard) return;
+    const url = new URL(publicBoard);
+    const p = url.searchParams;
+    if (row) p.set('talk',row.id);
+    else {
+      if (state.view !== 'overview') p.set('view',state.view);
+      if (state.term) p.set('term',state.term);
+      if (state.scope !== 'linked') p.set('scope',state.scope);
+      if (state.videoOnly) p.set('video','1');
+      if (state.heat === 'share') p.set('heat','share');
+      state.topics.forEach(t=>p.append('topic',t));
+    }
+    $('#shareSubject').textContent=row?row.title:'交大全球午餐会 · '+labels[state.view][1];
+    const note=$('#shareNote');
+    note.textContent=row?'扫码打开这场讲座的介绍和资料。':'扫码打开当前页面，保留学期和主题筛选。';
+    if (!row && state.query) note.textContent+=' 搜索文字仅留在本机。';
+    $('#shareURL').value=url.href;
+    $('#shareStatus').textContent='';
+    const box=$('#shareQR');
+    box.replaceChildren();
+    try {
+      const code=window.qrcode(0,'M');
+      code.addData(url.href);
+      code.make();
+      box.innerHTML=code.createSvgTag({cellSize:5,margin:20,scalable:true});
+      box.hidden=false;
+    } catch {
+      box.hidden=true;
+      note.textContent='将下面的链接复制到其他设备打开。';
+    }
+    $('#shareDialog').showModal();
+  }
+
+  function setupShare() {
+    $('#sharePage').onclick=()=>sharePage();
+    $('#shareTalk').onclick=()=>sharePage(byId.get($('#lectureDetail').dataset.id));
+    $('#shareURL').onclick=e=>e.target.select();
+    $('#copyURL').onclick=async ()=>{
+      const input=$('#shareURL');
+      try {
+        await navigator.clipboard.writeText(input.value);
+        $('#shareStatus').textContent='已复制公开链接';
+      } catch {
+        input.focus();
+        input.select();
+        $('#shareStatus').textContent='已选中链接，请长按或按 Ctrl/Cmd + C 复制';
+      }
+    };
+  }
+
+  function openSharedPage() {
+    const params=new URLSearchParams(location.search);
+    const view=params.get('view');
+    if(terms.includes(params.get('term')))state.term=params.get('term');
+    if(['all','pending'].includes(params.get('scope')))state.scope=params.get('scope');
+    state.topics=topics.filter(t=>params.getAll('topic').includes(t));
+    state.videoOnly=params.get('video')==='1';
+    if(params.get('heat')==='share')state.heat='share';
+    syncControls();
+    setView(Object.hasOwn(labels,view)?view:'overview');
+    const talk=params.get('talk');
+    const firstYear=terms[0].slice(0,4), lastYear=terms[terms.length-1].slice(0,4);
+    window.MascotKit.config({intro:{text:`交大全球午餐会。${data.counts.linked} 场午间报告，${firstYear} 到 ${lastYear}，讲者、题目和回放都在这里。`}});
+    window.MascotKit.initIntro(()=>{if(byId.has(talk))openLecture(talk);});
+  }
+
+  function setupMusic() {
+    const button=$('#musicToggle');
+    if(!button||!window.BgmKit) return;
+    window.BgmKit.init({src:'public/audio/bgm.mp3?v=20261213b',volume:0.22,fx:false,bars:false,mount:false});
+    const audio=$('#bgmAudio');
+    if(audio) audio.preload='none';
+    const sync=()=>{
+      const on=window.BgmKit.isPlaying();
+      button.textContent=on?'音乐 开':'音乐 关';
+      button.classList.toggle('on',on);
+      button.setAttribute('aria-pressed',String(on));
+      button.title=on?'关闭背景音乐':'开启背景音乐';
+    };
+    button.addEventListener('click',()=>{
+      window.BgmKit.toggle();
+      setTimeout(sync,120);
+    });
+    sync();
   }
 
   function setupTools() {
     loadShelf();
+    setupMusic();
     $('#randomTalk').onclick=randomTalk;
     $('#savedTalks').onclick=()=>{renderShelf();$('#shelf').showModal();};
     window.addEventListener('storage',event=>{
@@ -566,7 +775,6 @@
   }
 
   setupTools();
-  syncControls();render();
-  const deepLink=new URLSearchParams(location.search).get('talk');
-  if(byId.has(deepLink))openLecture(deepLink);
+  setupShare();
+  openSharedPage();
 })();

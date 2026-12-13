@@ -112,7 +112,7 @@ html:has(dialog[open]){overflow:hidden}
 .guide-welcome h2{font-size:19px;margin:0 0 6px}
 .guide-welcome p{font-size:13px;color:var(--muted);line-height:1.75}
 #guideMotion video,#guideMotion img{width:98px;height:104px;display:block;border-radius:14px;object-fit:cover}
-.guide-actions{display:grid;gap:8px;margin-bottom:18px}
+.guide-actions{display:grid;gap:8px}
 .guide-actions button,.guide-actions a{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;font-size:14px;color:var(--text);background:var(--glass)}
 .guide-actions :is(a,button):hover,.shelf-row button:hover,.gap-list button:hover{color:var(--blue);background:var(--blue-soft)}
 .guide-actions span{color:var(--blue)}
@@ -204,3 +204,72 @@ html:has(dialog[open]){overflow:hidden}
 .map-links a {color:var(--blue)}
 .map-links a:hover {text-decoration:underline}
 @media(max-width:800px){.map-links{grid-column:1/-1}}
+
+/* Guide and cross-device links */
+body.intro-open{overflow:hidden}
+#guideAvatar button,#guideMotion{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#guideMotion{padding:0;border:0;background:none;flex:none;border-radius:14px;line-height:0}
+#guideMotion>* ,#guideAvatar .mb-stage{pointer-events:none}
+#guideMotion:active,#guideAvatar button:active{transform:scale(.96)}
+#shareDialog{width:min(398px,94vw)}
+#shareTalk{margin:0 14px 0 auto;white-space:nowrap}
+.share-body{text-align:center;padding:22px 25px 12px}
+.share-body h2{font-size:17px;line-height:1.5;overflow-wrap:anywhere;text-wrap:balance}
+#shareQR{width:min(232px,62vw);border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;margin:17px auto}
+#shareQR svg{width:100%;height:auto;display:block;shape-rendering:crispEdges;fill:#000;stroke:none}
+#shareNote,#shareStatus{font-size:12px;color:var(--muted);line-height:1.75}
+#shareStatus{min-height:21px;margin-top:7px;color:var(--blue)}
+.share-row{display:flex;gap:8px;margin-top:16px}
+.share-row input{min-width:0;flex:1;border-radius:10px;border:1px solid var(--line);padding:9px 10px;background:var(--glass);color:var(--text);font:inherit;font-size:12px}
+.share-row button{flex:none}
+@media(min-width:1121px) and (max-width:1230px){.top-watch{display:none}}
+@media(max-width:460px){
+ .topbar-actions .tool svg{display:none}
+ .topbar-actions .theme-switch,.topbar-actions .outline-button{padding-inline:6px}
+}
+@media(max-width:375px){
+ #topThemeToggle span{display:none}
+ .topbar-actions{gap:4px}
+ .topbar-actions .theme-switch,.topbar-actions .outline-button{padding-inline:5px}
+ .dialog-top{padding-inline:14px}
+}
+
+#sharePage[hidden],#shareTalk[hidden]{display:none}
+#musicToggle.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.intro-text{text-wrap:balance}
+.load-more[hidden]{display:none}
+.search-empty{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0 0;padding:11px 14px;border:1px dashed var(--line);border-radius:11px;background:var(--glass);font-size:12px;color:var(--muted);line-height:1.7}
+.search-empty[hidden]{display:none}
+.search-empty strong{color:var(--text);font-weight:550}
+.search-empty button{border:1px solid var(--line);border-radius:20px;background:var(--solid);color:var(--blue);font:inherit;font-size:11px;padding:4px 9px;cursor:pointer}
+.search-empty button:hover,.search-empty button:focus-visible{background:var(--blue-soft);border-color:var(--blue);outline:none}
+.empty-suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.empty-suggestions button{border:1px solid var(--line);border-radius:20px;background:var(--solid);color:var(--blue);font:inherit;font-size:11px;padding:5px 10px;cursor:pointer}
+.empty-suggestions button:hover,.empty-suggestions button:focus-visible{background:var(--blue-soft);border-color:var(--blue);outline:none}
+
+/* Guide search */
+.guide-search{display:flex;gap:8px;margin:0 0 9px}
+.guide-search-field{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.guide-search-field svg{width:16px;height:16px;flex:none;color:var(--muted);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.guide-search-field input{width:100%;min-width:0;border:0;outline:none;background:none;color:var(--text);font:inherit;font-size:13px;padding:10px 0}
+.guide-search .outline-button{flex:none;font-size:12px;padding:8px 14px}
+.guide-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px;min-height:24px}
+.guide-suggestions button{border:1px solid var(--line);border-radius:20px;background:none;color:var(--muted);font:inherit;font-size:11px;padding:4px 9px}
+.guide-suggestions button:hover,.guide-suggestions button:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
+
+/* Lectures without a replay: the mascot bows, then the text stays readable. */
+.watch-apology{display:flex;align-items:center;gap:18px;padding:16px 18px}
+.apology-stage{flex:none;width:112px;border-radius:12px;overflow:hidden;background:#EAF2FB}
+.apology-stage video{display:block;width:112px;height:112px;object-fit:cover;image-rendering:pixelated}
+.watch-apology h3{margin:0 0 6px}
+.watch-apology p{margin:0;font-size:12px;line-height:1.9}
+@media(max-width:600px){
+ .watch-apology{align-items:flex-start;gap:12px;padding:14px}
+ .apology-stage,.apology-stage video{width:84px;height:84px}
+}
+
+/* Seven reading notes: say what each link is before showing it. */
+.note-links{display:grid;gap:6px;margin-top:4px}
+.note-links small{font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.note-links .note-event{font-size:12px}
+.note-links a{margin-top:0!important}

@@ -2,14 +2,24 @@
 
 学生小组整理的非官方导航。按讲者、主题和学期查找讲座，浏览单位地图，阅读资料并打开学院 B 站回放。每场的出处在讲座详情中。
 
-[打开看板](https://b18381035233-del.github.io/sjtu-lunch/) · [讲者地图](https://b18381035233-del.github.io/sjtu-lunch/public/atlas/index.html) · [资料核对报告](https://b18381035233-del.github.io/sjtu-lunch/public/data-audit.html)
+网页入口为 `dashboard-v3.html`。发布地址见仓库的 Settings → Pages。
+
+## 跨设备浏览
+
+配置公开看板网址后，右上角「分享」为当前页面生成链接和二维码。学期、主题、统计方式及回放筛选会随链接传递，搜索词和「稍后看」只保留在原设备。讲座详情右上角的「分享这场」直接定位到对应讲座。二维码由本地的 qrcode-generator 1.4.4 生成，授权见 `public/vendor/qrcode-1.4.4.js`。
+
+向导在每个浏览器首次打开看板时静音出场，点画面、按 Esc 或等待几秒都能进入。声音由讲座播放器单独控制。向导也是一个搜索入口：可搜讲者、题目或一个词，直接进入讲座目录；没有收录回放的讲座会播放鞠躬动画并说明原因。
+
+顶栏「音乐」按钮控制背景音乐，默认关闭。曲目为 AleXZavesa 的 *Minimal Ambient Technology*（Pixabay，文件 `public/audio/bgm.mp3`）；只保留播放开关，不叠加频谱柱、流星或雷霆特效。组件在 `public/guide/components/bgm.js` 与 `bgm.css`。
 
 ## 一起开发
 
 在 GitHub 上点 Fork，或由仓库管理员在 Settings → Collaborators 邀请队员。已有写权限的队员可直接从 main 建分支。没有写权限时，从自己的 Fork 发起 Pull Request，目标选本仓库 main。
 
+从仓库的 Code 按钮复制 HTTPS 地址并将其设为下方的 `REPO_URL`。
+
 ```sh
-git clone https://github.com/b18381035233-del/sjtu-lunch.git
+git clone "$REPO_URL" sjtu-lunch
 cd sjtu-lunch
 git switch -c feature/my-change
 python -m http.server 8899 --bind 127.0.0.1

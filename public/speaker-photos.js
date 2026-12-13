@@ -554,6 +554,21 @@ window.SPEAKER_PHOTOS = {
     "url": "https://cs.sjtu.edu.cn/jzhspjs/1358.html",
     "label": "公开主页照片"
   },
+  "2021-autumn-04": {
+    "src": "media/faces/2021-autumn-04.webp",
+    "url": "https://www.bilibili.com/video/BV1NQ4y1B74D/",
+    "label": "回放画面"
+  },
+  "2021-autumn-06": {
+    "src": "media/faces/2021-autumn-06.webp",
+    "url": "https://github.com/junjiah",
+    "label": "讲者 GitHub 公开头像"
+  },
+  "2021-autumn-07": {
+    "src": "media/faces/2021-autumn-07.webp",
+    "url": "http://zhangwenlab.cn",
+    "label": "讲者个人主页照片"
+  },
   "2021-spring-04": {
     "src": "media/faces/2024-spring-05.webp",
     "url": "https://www.bilibili.com/video/BV1aM4m1X7mR/",
