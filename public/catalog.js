@@ -44,7 +44,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系。",
       "bvid": "BV1T5411K7oq",
       "video": "https://www.bilibili.com/video/BV1T5411K7oq/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-01.webp",
       "videoTitle": "Unsupervised Machine Translation_【2021年春季第1场】上海交通大学科学全球午餐讲座系列",
       "speakers": [
         "王瑞"
@@ -97,7 +97,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学 MVIG 实验室；片头注明导师为 Cewu Lu。",
       "bvid": "BV17y4y1a731",
       "video": "https://www.bilibili.com/video/BV17y4y1a731/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-02.webp",
       "videoTitle": "Human Activity Knowledge Engine_【2021年春季第2场】上海交通大学科学全球午餐讲座系列",
       "speakers": [
         "Yong-Lu Li"
@@ -150,7 +150,7 @@ window.CATALOG = {
       "speakerRole": "2020 年加入交大，研究可重构计算、电子设计自动化和软硬件协同设计。",
       "bvid": "BV17i4y1K7kN",
       "video": "https://www.bilibili.com/video/BV17i4y1K7kN/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-03.webp",
       "videoTitle": "Design Automation for Reconfigurable Computing_【2021年春季第3场】上海交通大学科学全球午餐讲座系列",
       "speakers": [
         "赵杰茹"
@@ -258,7 +258,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机学院教师。此次报告围绕眼底图像与计算机辅助筛查。",
       "bvid": "BV1554y1h7Q3",
       "video": "https://www.bilibili.com/video/BV1554y1h7Q3/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-05.webp",
       "videoTitle": "DeepDR-基于深度学习的糖尿病智能辅助诊断技术_【2021年春季第5场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "盛斌"
@@ -315,7 +315,7 @@ window.CATALOG = {
       "speakerRole": "2021 年 3 月加入上海交通大学，此前在 Facebook 从事研究，博士毕业于俄亥俄州立大学。",
       "bvid": "BV1FX4y1g7oC",
       "video": "https://www.bilibili.com/video/BV1FX4y1g7oC/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-06.webp",
       "videoTitle": "Side-Channel Attacks and Defense for Intel__【2021年春季第5场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Guoxing Chen"
@@ -369,7 +369,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系 X-LANCE 实验室。",
       "bvid": "BV15A411L7HS",
       "video": "https://www.bilibili.com/video/BV15A411L7HS/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-07.webp",
       "videoTitle": "Talk to Data: Conversational Natural Language_【2021年春季第7场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Lu Chen"
@@ -419,7 +419,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系。",
       "bvid": "BV1U64y1v7qE",
       "video": "https://www.bilibili.com/video/BV1U64y1v7qE/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-08.webp",
       "videoTitle": "Your Noise, My Superpower —Use Side Channels for Novel Mobile Applications",
       "speakers": [
         "Yi-Chao Chen"
@@ -526,7 +526,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1o64y1m7Zo",
       "video": "https://www.bilibili.com/video/BV1o64y1m7Zo/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-10.webp",
       "videoTitle": "移动增强感知_【2021年春季第10场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Hongzi Zhu"
@@ -579,7 +579,7 @@ window.CATALOG = {
       "speakerRole": "学院教师名录将陈贵海列于先进网络研究所。",
       "bvid": "BV1uA411G7jb",
       "video": "https://www.bilibili.com/video/BV1uA411G7jb/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-11.webp",
       "videoTitle": "数据中心的未来发展趋势_【2021春季第11场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "陈贵海"
@@ -636,7 +636,7 @@ window.CATALOG = {
       "speakerRole": "上海市可扩展计算与系统重点实验室。",
       "bvid": "BV1q64y1C7Ff",
       "video": "https://www.bilibili.com/video/BV1q64y1C7Ff/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-12.webp",
       "videoTitle": "【2021年春季第12场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Jiaru Zhang"
@@ -689,7 +689,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学跨媒体语言智能实验室；本场主讲人为张王优，导师为钱彦旻。",
       "bvid": "BV1q54y1V7Bn",
       "video": "https://www.bilibili.com/video/BV1q54y1V7Bn/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-13.webp",
       "videoTitle": "【2021年春季第13场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "张王优"
@@ -739,7 +739,7 @@ window.CATALOG = {
       "speakerRole": "2018 年加入上海交通大学，研究迁移学习、图像编辑与合成。",
       "bvid": "BV1Qf4y1b7Pc",
       "video": "https://www.bilibili.com/video/BV1Qf4y1b7Pc/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-14.webp",
       "videoTitle": "从迁移学习到图像合成_2021年春季第14场_上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Li Niu"
@@ -796,7 +796,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1sV41147rq",
       "video": "https://www.bilibili.com/video/BV1sV41147rq/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-15.webp",
       "videoTitle": "深度双向智能系统介绍：理论、方法和应用_2021年春季第15场_上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "涂仕奎"
@@ -849,7 +849,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系、人工智能研究院及人工智能教育部重点实验室。",
       "bvid": "BV1Cb4y1d79w",
       "video": "https://www.bilibili.com/video/BV1Cb4y1d79w/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-16.webp",
       "videoTitle": "组合优化问题的机器学习求解初探_【2021年春季第16场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "严骏驰"
@@ -902,7 +902,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系教师，研究云计算、计算机系统、体系结构与并行计算。",
       "bvid": "BV1xQ4y1k7JE",
       "video": "https://www.bilibili.com/video/BV1xQ4y1k7JE/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-01.webp",
       "videoTitle": "当云计算遇上人工智能_【2021秋第1场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "陈全"
@@ -1111,7 +1111,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学；片头作者单位与讲者个人报告记录相符。",
       "bvid": "BV173411C7fF",
       "video": "https://www.bilibili.com/video/BV173411C7fF/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-05.webp",
       "videoTitle": "Siren: Byzantine-robust Federated Learning via Proactive Alarming_【2021秋第五场】",
       "speakers": [
         "Hanxi Guo"
@@ -1279,7 +1279,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1pQ4y1S7zm",
       "video": "https://www.bilibili.com/video/BV1pQ4y1S7zm/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-08.webp",
       "videoTitle": "Parallel and Incremental Graph Computation_【2021秋第八场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "尹强"
@@ -1425,7 +1425,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系教授、博士生导师。",
       "bvid": "BV1WL411M7SB",
       "video": "https://www.bilibili.com/video/BV1WL411M7SB/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-11.webp",
       "videoTitle": "空间众包：群智计算与共享经济的新模式_【2021秋第11场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "高晓沨"
@@ -1475,7 +1475,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1QL411M7FM",
       "video": "https://www.bilibili.com/video/BV1QL411M7FM/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-12.webp",
       "videoTitle": "Artistic Stylization for Face Photos_【2021秋第12场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "易冉"
@@ -1525,7 +1525,7 @@ window.CATALOG = {
       "speakerRole": "个人主页记载，2021 年起在上海交通大学任教，研究语音识别与语音人工智能。",
       "bvid": "BV1pS4y1Q7nc",
       "video": "https://www.bilibili.com/video/BV1pS4y1Q7nc/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-13.webp",
       "videoTitle": "Advancing Transformer Transducer for ASR_【2021秋第13场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "Xie Chen"
@@ -1579,7 +1579,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学与工程系。",
       "bvid": "BV1J3411x76L",
       "video": "https://www.bilibili.com/video/BV1J3411x76L/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-14.webp",
       "videoTitle": "Multiscale Deep Convolutional Networks with Frames_【2021秋第14场】上海交通大学计算机科学全球午餐讲座",
       "speakers": [
         "Wenrui Dai"
@@ -1629,7 +1629,7 @@ window.CATALOG = {
       "speakerRole": "华为在 2022 年训练营嘉宾介绍中将于弋川列为软硬件协同设计资深专家。",
       "bvid": "BV1r44y1L7hC",
       "video": "https://www.bilibili.com/video/BV1r44y1L7hC/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-15.webp",
       "videoTitle": "众核实时嵌入式软件：技术趋势和时代挑战_【2021秋第15场】上海交通大学计算机科学全球午餐讲座",
       "speakers": [
         "于弋川"
@@ -1691,7 +1691,7 @@ window.CATALOG = {
       "speakerRole": "李弘扬：上海人工智能实验室青年科学家；陈立：该实验室青年研究员。",
       "bvid": "BV1Q84y1P7ha",
       "video": "https://www.bilibili.com/video/BV1Q84y1P7ha/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-01.webp",
       "videoTitle": "【2023春季全球午餐会第1期】端到端自动驾驶算法设计思考",
       "speakers": [
         "李弘扬",
@@ -1745,7 +1745,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系教授。",
       "bvid": "BV1yY4y1979U",
       "video": "https://www.bilibili.com/video/BV1yY4y1979U/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-02.webp",
       "videoTitle": "【2023春季全球午餐会第2期】大语言模型及前沿应用：ChatGPT",
       "speakers": [
         "赵海"
@@ -1798,7 +1798,7 @@ window.CATALOG = {
       "speakerRole": "阿里云程序语言与编译器团队负责人。",
       "bvid": "BV1Sk4y1x7c6",
       "video": "https://www.bilibili.com/video/BV1Sk4y1x7c6/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-03.webp",
       "videoTitle": "【2023春季全球午餐会第3期】阿里云的云计算数据中心软硬件问题与基础软件前沿技术",
       "speakers": [
         "李三红"
@@ -1851,7 +1851,7 @@ window.CATALOG = {
       "speakerRole": "哥伦比亚大学计算机科学博士候选人。",
       "bvid": "BV1zM4y1U7nP",
       "video": "https://www.bilibili.com/video/BV1zM4y1U7nP/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-04.webp",
       "videoTitle": "【2023春季全球午餐会第4期】Adaptive and Effective Fuzzing",
       "speakers": [
         "佘东冬"
@@ -1904,7 +1904,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系教授。",
       "bvid": "BV1hX4y1k7Nb",
       "video": "https://www.bilibili.com/video/BV1hX4y1k7Nb/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-05.webp",
       "videoTitle": "【2023春季全球午餐会第5期】推荐系统的公平性问题",
       "speakers": [
         "曹健"
@@ -1957,7 +1957,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系副教授。",
       "bvid": "BV14o4y187Fr",
       "video": "https://www.bilibili.com/video/BV14o4y187Fr/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-06.webp",
       "videoTitle": "【2023春季全球午餐会第6期】图论与组合问题的机器学习求解",
       "speakers": [
         "严骏驰"
@@ -2010,7 +2010,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系博士。",
       "bvid": "BV1Lh411E7gi",
       "video": "https://www.bilibili.com/video/BV1Lh411E7gi/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-07.webp",
       "videoTitle": "【2023春季全球午餐会第7期】基于光信号的移动端感知",
       "speakers": [
         "廖子墨"
@@ -2063,7 +2063,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系副教授。",
       "bvid": "BV1j14y1Z7tF",
       "video": "https://www.bilibili.com/video/BV1j14y1Z7tF/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-08.webp",
       "videoTitle": "【2023春季全球午餐会第8期】决策大模型：背景与前沿",
       "speakers": [
         "张伟楠"
@@ -2116,7 +2116,7 @@ window.CATALOG = {
       "speakerRole": "新加坡管理大学终身教授。",
       "bvid": "BV1fP411y7P9",
       "video": "https://www.bilibili.com/video/BV1fP411y7P9/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-09.webp",
       "videoTitle": "【2023春季全球午餐会第9期】通往AI安全之路",
       "speakers": [
         "孙军"
@@ -2172,7 +2172,7 @@ window.CATALOG = {
       "speakerRole": "新加坡国立大学计算学院教授。",
       "bvid": "BV1fm4y1h7n5",
       "video": "https://www.bilibili.com/video/BV1fm4y1h7n5/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-10.webp",
       "videoTitle": "【2023春季全球午餐会第10期】Probabilistic Sports Analytics",
       "speakers": [
         "Jin-Song Dong"
@@ -2225,7 +2225,7 @@ window.CATALOG = {
       "speakerRole": "博士毕业于俄亥俄州立大学；讲座简介称将于当年秋季加入奥本大学任助理教授。",
       "bvid": "BV1124y1P71P",
       "video": "https://www.bilibili.com/video/BV1124y1P71P/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-11.webp",
       "videoTitle": "【2023春季全球午餐会第11期】Facilitating Software Security",
       "speakers": [
         "Sanchuan Chen"
@@ -2281,7 +2281,7 @@ window.CATALOG = {
       "speakerRole": "阿里巴巴资深技术专家。",
       "bvid": "BV1rV4y1B7Gy",
       "video": "https://www.bilibili.com/video/BV1rV4y1B7Gy/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-12.webp",
       "videoTitle": "【2023春季全球午餐会第12期】超大规模图数据：挑战和机遇",
       "speakers": [
         "于文渊"
@@ -2337,7 +2337,7 @@ window.CATALOG = {
       "speakerRole": "上海人工智能实验室 Shark-NLP 研究员，研究方向包括可控文本生成和大规模预训练语言模型。",
       "bvid": "BV1KP411D7pm",
       "video": "https://www.bilibili.com/video/BV1KP411D7pm/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-13.webp",
       "videoTitle": "【2023春季全球午餐会第13期】Incorporating Diffusion Models into Conditional Text Generation",
       "speakers": [
         "龚珊三"
@@ -2393,7 +2393,7 @@ window.CATALOG = {
       "speakerRole": "副教授；本次视频简介未注明所在单位。",
       "bvid": "BV1b14y1Q7bn",
       "video": "https://www.bilibili.com/video/BV1b14y1Q7bn/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-14.webp",
       "videoTitle": "【2023春季全球午餐会第14期】Stream Ciphers: Past, Present and Future",
       "speakers": [
         "丁林"
@@ -2446,7 +2446,7 @@ window.CATALOG = {
       "speakerRole": "汤宇哲：雪城大学电气工程与计算机科学系副教授；王一博：该校 FSSL 实验室博士生。",
       "bvid": "BV1mh411T7Th",
       "video": "https://www.bilibili.com/video/BV1mh411T7Th/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-15.webp",
       "videoTitle": "【2023春季全球午餐会第15期】Decentralized Systems Security in the Wild",
       "speakers": [
         "汤宇哲",
@@ -2500,7 +2500,7 @@ window.CATALOG = {
       "speakerRole": "俄亥俄州立大学博士后，研究系统安全、蓝牙安全与移动设备安全。",
       "bvid": "BV1Lu411h7EG",
       "video": "https://www.bilibili.com/video/BV1Lu411h7EG/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-spring-16.webp",
       "videoTitle": "【2023春季全球午餐会第16期】Security and Privacy of Bluetooth Low Energy",
       "speakers": [
         "Yue Zhang"
@@ -2556,7 +2556,7 @@ window.CATALOG = {
       "speakerRole": "上海人工智能实验室教授、智慧医疗研究中心主任。",
       "bvid": "BV1Yj411k7pv",
       "video": "https://www.bilibili.com/video/BV1Yj411k7pv/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-01.webp",
       "videoTitle": "【2023秋季全球午餐会第1期】医疗场景中的基础模型",
       "speakers": [
         "张少霆"
@@ -2609,7 +2609,7 @@ window.CATALOG = {
       "speakerRole": "密码学研究者，研究成果包括基于配对的非交互零知识证明、SNARK 与对数规模证明系统。",
       "bvid": "BV1bu411u7p9",
       "video": "https://www.bilibili.com/video/BV1bu411u7p9/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-02.webp",
       "videoTitle": "【2023秋季全球午餐会第2期】An Analysis of ECDSA Signature",
       "speakers": [
         "Jens Groth"
@@ -2662,7 +2662,7 @@ window.CATALOG = {
       "speakerRole": "博士；报告介绍大模型越狱攻击、可靠性度量与提示窃取研究。",
       "bvid": "BV1zh4y1z7jS",
       "video": "https://www.bilibili.com/video/BV1zh4y1z7jS/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-03.webp",
       "videoTitle": "【2023秋季全球午餐会第3期】理解和度量大模型的安全问题",
       "speakers": [
         "沈馨悦"
@@ -2715,7 +2715,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系博士研究生，报告涉及量子机器学习。",
       "bvid": "BV18Q4y1s7Bt",
       "video": "https://www.bilibili.com/video/BV18Q4y1s7Bt/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-04.webp",
       "videoTitle": "【2023秋季全球午餐会第4期】量子机器学习初探",
       "speakers": [
         "严格"
@@ -2771,7 +2771,7 @@ window.CATALOG = {
       "speakerRole": "华东师范大学通信与电子工程学院研究员、博士生导师。",
       "bvid": "BV1pw411q7Cp",
       "video": "https://www.bilibili.com/video/BV1pw411q7Cp/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-05.webp",
       "videoTitle": "【2023秋季全球午餐会第5期】超限医学图像分析：模型与系统",
       "speakers": [
         "王妍"
@@ -2824,7 +2824,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系博士。",
       "bvid": "BV1yN4y167o1",
       "video": "https://www.bilibili.com/video/BV1yN4y167o1/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-06.webp",
       "videoTitle": "【2023秋季全球午餐会第6期】Multi-interest Sequential Recommendation",
       "speakers": [
         "王智恺"
@@ -2877,7 +2877,7 @@ window.CATALOG = {
       "speakerRole": "新加坡国立大学杨潞龄医学院眼科终身教职轨助理教授。",
       "bvid": "BV1qj411h7bU",
       "video": "https://www.bilibili.com/video/BV1qj411h7bU/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-07.webp",
       "videoTitle": "【2023秋季全球午餐会第7期】Unveiling ‘Vision’",
       "speakers": [
         "覃宇宗"
@@ -2933,7 +2933,7 @@ window.CATALOG = {
       "speakerRole": "沐曦集成电路联合创始人、首席技术官兼软件首席架构师。",
       "bvid": "BV1zw411W71Q",
       "video": "https://www.bilibili.com/video/BV1zw411W71Q/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-08.webp",
       "videoTitle": "【2023秋季全球午餐会第8期】LLM大模型的挑战及国产GPU的最新进展",
       "speakers": [
         "杨建"
@@ -2989,7 +2989,7 @@ window.CATALOG = {
       "speakerRole": "缪新元与董天均为上海交通大学电院计算机系博士生。缪新元研究程序分析与机密计算，董天研究模型安全与人工智能安全。",
       "bvid": "BV1vb4y1T7rm",
       "video": "https://www.bilibili.com/video/BV1vb4y1T7rm/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-09.webp",
       "videoTitle": "【2023秋季全球午餐会第9期】国奖博士分享系列-Java机密计算&模型供应链安全",
       "speakers": [
         "缪新元",
@@ -3046,7 +3046,7 @@ window.CATALOG = {
       "speakerRole": "复旦大学大数据学院教授，研究医学影像分析与可解释人工智能。",
       "bvid": "BV1M94y1E7nN",
       "video": "https://www.bilibili.com/video/BV1M94y1E7nN/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-10.webp",
       "videoTitle": "【2023秋季全球午餐会第10期】医学影像可解释人工智能分析",
       "speakers": [
         "庄吓海"
@@ -3102,7 +3102,7 @@ window.CATALOG = {
       "speakerRole": "新加坡国立大学计算机系副教授，同时参与新加坡国家安全研发实验室工作。",
       "bvid": "BV1bC4y1w7v1",
       "video": "https://www.bilibili.com/video/BV1bC4y1w7v1/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-11.webp",
       "videoTitle": "【2023秋季全球午餐会第11期】Security Analysis through the Connections",
       "speakers": [
         "Zhenkai Liang"
@@ -3155,7 +3155,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系校友，Google 资深软件工程师，从事安卓应用安全研究与开发。",
       "bvid": "BV16b4y157wf",
       "video": "https://www.bilibili.com/video/BV16b4y157wf/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-12.webp",
       "videoTitle": "【2023秋季全球午餐会第12期】从学术研究到工业落地",
       "speakers": [
         "李华欣"
@@ -3208,7 +3208,7 @@ window.CATALOG = {
       "speakerRole": "香港大学电气与电子工程系及数据科学研究院助理教授。",
       "bvid": "BV1Dc411k7Dr",
       "video": "https://www.bilibili.com/video/BV1Dc411k7Dr/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-13.webp",
       "videoTitle": "【2023秋季全球午餐会第13期】InfoBodied AI: Learning Mutual Information",
       "speakers": [
         "Yanchao Yang"
@@ -3264,7 +3264,7 @@ window.CATALOG = {
       "speakerRole": "中国科学院大学环境经济与环境管理专业博士，剑桥大学博士后。",
       "bvid": "BV1oC4y1T7Qi",
       "video": "https://www.bilibili.com/video/BV1oC4y1T7Qi/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-14.webp",
       "videoTitle": "【2023秋季全球午餐会第14期】从 COP28 到马斯达尔城：可持续发展与能源技术驱动",
       "speakers": [
         "许通"
@@ -3320,7 +3320,7 @@ window.CATALOG = {
       "speakerRole": "德国 CISPA 亥姆霍兹信息安全中心博士生，研究多模态模型安全。",
       "bvid": "BV1fa4y1q7nr",
       "video": "https://www.bilibili.com/video/BV1fa4y1q7nr/",
-      "portrait": "",
+      "portrait": "media/portraits/2023-autumn-15.webp",
       "videoTitle": "【2023秋季全球午餐会第15期】多模态模型的双重角色：不安全图像的生成与监管",
       "speakers": [
         "瞿艺婷"
@@ -3376,7 +3376,7 @@ window.CATALOG = {
       "speakerRole": "麻省理工学院博士后研究员，本科、博士均毕业于上海交通大学。",
       "bvid": "BV1zJ4m1Y7YV",
       "video": "https://www.bilibili.com/video/BV1zJ4m1Y7YV/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-01.webp",
       "videoTitle": "【2024春季全球午餐会第1期】排列型组合优化问题的机器学习求解和AI4Sci应用",
       "speakers": [
         "汪润中"
@@ -3432,7 +3432,7 @@ window.CATALOG = {
       "speakerRole": "微软亚洲研究院。",
       "bvid": "BV1t6421c71q",
       "video": "https://www.bilibili.com/video/BV1t6421c71q/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-02.webp",
       "videoTitle": "【2024春季全球午餐会第2期】Reinventing Design Creation",
       "speakers": [
         "孙诗昭"
@@ -3488,7 +3488,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1xr421h7rB",
       "video": "https://www.bilibili.com/video/BV1xr421h7rB/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-03.webp",
       "videoTitle": "【2024春季全球午餐会第3期】挥手“窥气”：气体感知普适化之初探",
       "speakers": [
         "廖子墨"
@@ -3544,7 +3544,7 @@ window.CATALOG = {
       "speakerRole": "亚马逊软件开发工程师。",
       "bvid": "BV1Sj42197JH",
       "video": "https://www.bilibili.com/video/BV1Sj42197JH/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-04.webp",
       "videoTitle": "【2024春季全球午餐会第4期】The continuous integration and deployment",
       "speakers": [
         "吴卓一"
@@ -3600,7 +3600,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1aM4m1X7mR",
       "video": "https://www.bilibili.com/video/BV1aM4m1X7mR/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-05.webp",
       "videoTitle": "【2024春季全球午餐会第5期】面向个性化推荐系统的序列特征建模技术",
       "speakers": [
         "晋嘉睿"
@@ -3653,7 +3653,7 @@ window.CATALOG = {
       "speakerRole": "海报英文简介记载，他曾任 Meta Reality Labs 研究科学家，当时即将加入布里斯托大学计算机学院。",
       "bvid": "",
       "video": "",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-06.webp",
       "videoTitle": "",
       "speakers": [
         "Junxiao (Shawn) Shen"
@@ -3706,7 +3706,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1uC411G78S",
       "video": "https://www.bilibili.com/video/BV1uC411G78S/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-07.webp",
       "videoTitle": "【2024春季全球午餐会第7期】基于模型压缩的软硬件协同优化",
       "speakers": [
         "刘方鑫"
@@ -3808,7 +3808,7 @@ window.CATALOG = {
       "speakerRole": "Beena Ahmed 为新南威尔士大学悉尼校区副教授，Mostafa Shahin 为该校研究人员，研究涉及非典型语音分析。",
       "bvid": "BV1RM4m1o7dm",
       "video": "https://www.bilibili.com/video/BV1RM4m1o7dm/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-09.webp",
       "videoTitle": "【2024春季全球午餐会第9期】Extracting Diagnostic Information from Atypical Speech",
       "speakers": [
         "Beena Ahmed",
@@ -3865,7 +3865,7 @@ window.CATALOG = {
       "speakerRole": "浙江大学。",
       "bvid": "BV1fZ421J7sN",
       "video": "https://www.bilibili.com/video/BV1fZ421J7sN/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-10.webp",
       "videoTitle": "【2024春季全球午餐会第10期】On the Robustness of ML-Based Android Malware Detector",
       "speakers": [
         "何平"
@@ -3918,7 +3918,7 @@ window.CATALOG = {
       "speakerRole": "蚂蚁技术研究院。",
       "bvid": "BV1N1421B7Mb",
       "video": "https://www.bilibili.com/video/BV1N1421B7Mb/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-11.webp",
       "videoTitle": "【2024春季全球午餐会第11期】OceanBase Paetica - A Hybrid Database",
       "speakers": [
         "徐泉清"
@@ -3974,7 +3974,7 @@ window.CATALOG = {
       "speakerRole": "南方科技大学。",
       "bvid": "BV1xw4m1U7UY",
       "video": "https://www.bilibili.com/video/BV1xw4m1U7UY/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-12.webp",
       "videoTitle": "【2024春季全球午餐会第12期】BinaryAI:基于大模型的二进制软件成分分析",
       "speakers": [
         "张煜群"
@@ -4030,7 +4030,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1gr421A7ze",
       "video": "https://www.bilibili.com/video/BV1gr421A7ze/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-13.webp",
       "videoTitle": "【2024春季全球午餐会第13期】Federated Learning and Its Extension",
       "speakers": [
         "张剑清"
@@ -4083,7 +4083,7 @@ window.CATALOG = {
       "speakerRole": "墨尔本大学。",
       "bvid": "BV1x4421Q79L",
       "video": "https://www.bilibili.com/video/BV1x4421Q79L/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-14.webp",
       "videoTitle": "【2024春季全球午餐会第14期】 Towards Building Secure Networked Systems",
       "speakers": [
         "Xingliang Yuan"
@@ -4139,7 +4139,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1N1421k7CS",
       "video": "https://www.bilibili.com/video/BV1N1421k7CS/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-15.webp",
       "videoTitle": "【2024春季全球午餐会第15期】Learning quantum properties",
       "speakers": [
         "Yadong Wu"
@@ -4197,7 +4197,7 @@ window.CATALOG = {
       "speakerRole": "约翰斯·霍普金斯大学。",
       "bvid": "BV1XW421R7oN",
       "video": "https://www.bilibili.com/video/BV1XW421R7oN/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-16.webp",
       "videoTitle": "【2024春季全球午餐会第16期】AI蛋白质设计",
       "speakers": [
         "沈逸卿"
@@ -4247,7 +4247,7 @@ window.CATALOG = {
       "speakerRole": "CISPA 亥姆霍兹信息安全中心。",
       "bvid": "BV1V1421t7uY",
       "video": "https://www.bilibili.com/video/BV1V1421t7uY/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-17.webp",
       "videoTitle": "【2024春季全球午餐会第17期】Safety Assessment of Large Generative Model",
       "speakers": [
         "Yang Zhang"
@@ -4300,7 +4300,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1hB2VY7Ekj",
       "video": "https://www.bilibili.com/video/BV1hB2VY7Ekj/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-01.webp",
       "videoTitle": "【2024秋季全球午餐会第1期】导向型模糊测试技术的优化及其在可信执行环境中的应用",
       "speakers": [
         "喻东徽"
@@ -4354,7 +4354,7 @@ window.CATALOG = {
       "speakerRole": "兰卡斯特大学。",
       "bvid": "BV1Ruy3YrEFm",
       "video": "https://www.bilibili.com/video/BV1Ruy3YrEFm/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-02.webp",
       "videoTitle": "【2024秋季全球午餐会第2期】用于构建高性能FPGA加速器的编译技术研究",
       "speakers": [
         "Weizhi Meng"
@@ -4458,7 +4458,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1yUSXY9EPT",
       "video": "https://www.bilibili.com/video/BV1yUSXY9EPT/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-04.webp",
       "videoTitle": "【2024秋季全球午餐会第4期】开放式角色扮演与可拓展游戏引擎",
       "speakers": [
         "伍鸿秋"
@@ -4511,7 +4511,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系。",
       "bvid": "BV1KNm6YUETv",
       "video": "https://www.bilibili.com/video/BV1KNm6YUETv/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-05.webp",
       "videoTitle": "【2024秋季全球午餐会第5期】面向AI时代的芯片物理设计创新方法",
       "speakers": [
         "杜星波"
@@ -4561,7 +4561,7 @@ window.CATALOG = {
       "speakerRole": "加州大学洛杉矶分校。",
       "bvid": "BV1w6ScYuEPA",
       "video": "https://www.bilibili.com/video/BV1w6ScYuEPA/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-06.webp",
       "videoTitle": "【2024秋季全球午餐会第6期】Generalist AI for Healthcare,Medicine,and Science",
       "speakers": [
         "Yuzhe Yang"
@@ -4614,7 +4614,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学长聘教轨助理教授。",
       "bvid": "BV1DgzMY1EXz",
       "video": "https://www.bilibili.com/video/BV1DgzMY1EXz/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-07.webp",
       "videoTitle": "【2024秋季全球午餐会第7期】AI and Data: A Match Made in Heaven",
       "speakers": [
         "周煊赫"
@@ -4667,7 +4667,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1vt6KYJE8V",
       "video": "https://www.bilibili.com/video/BV1vt6KYJE8V/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-08.webp",
       "videoTitle": "【2024秋季全球午餐会第8期】Sampling proper colorings on line graphs",
       "speakers": [
         "王玉林"
@@ -4717,7 +4717,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1VrqqYcEho",
       "video": "https://www.bilibili.com/video/BV1VrqqYcEho/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-09.webp",
       "videoTitle": "【2024秋季全球午餐会第9期】Federated Learning with Heterogeneous Data&Models",
       "speakers": [
         "张剑清"
@@ -4770,7 +4770,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学。",
       "bvid": "BV1VkqqY8E3v",
       "video": "https://www.bilibili.com/video/BV1VkqqY8E3v/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-10.webp",
       "videoTitle": "【2024秋季全球午餐会第10期】Taming BEV-centric Perception",
       "speakers": [
         "孙灵雨"
@@ -4823,7 +4823,7 @@ window.CATALOG = {
       "speakerRole": "海报署名为上海交通大学医学院松江研究院资深研究员、博士生导师，研究精神疾病精准医疗与脑信号分析。",
       "bvid": "",
       "video": "",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-11.webp",
       "videoTitle": "",
       "speakers": [
         "吴畏"
@@ -4874,7 +4874,7 @@ window.CATALOG = {
       "speakerRole": "科普作家。",
       "bvid": "BV1GW61YxE6j",
       "video": "https://www.bilibili.com/video/BV1GW61YxE6j/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-autumn-12.webp",
       "videoTitle": "【2024秋季全球午餐会第12期】为什么AI的突破在语言？",
       "speakers": [
         "严伯钧"
@@ -4927,7 +4927,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学电院计算机系博士研究生，研究量子计算与量子机器学习。",
       "bvid": "BV1qSR3Y6ENE",
       "video": "https://www.bilibili.com/video/BV1qSR3Y6ENE/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-01.webp",
       "videoTitle": "【2025春季全球午餐会第1期】电子结构的人工智能与量子计算",
       "speakers": [
         "严格"
@@ -4977,7 +4977,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学自动化与感知学院助理教授，研究多模态大模型与遥感影像解译。",
       "bvid": "BV1LBR5Y1EkE",
       "video": "https://www.bilibili.com/video/BV1LBR5Y1EkE/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-02.webp",
       "videoTitle": "【2025春季全球午餐会第2期】复杂场景下端到端弱监督有向目标检测",
       "speakers": [
         "杨学"
@@ -5030,7 +5030,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学信息与通信工程专业博士生，研究群体智能与可信人工智能。",
       "bvid": "BV1JhR5YnEPN",
       "video": "https://www.bilibili.com/video/BV1JhR5YnEPN/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-03.webp",
       "videoTitle": "【2025春季全球午餐会第3期】群体智能视角下的大语言模型训练与推理",
       "speakers": [
         "叶锐"
@@ -5080,7 +5080,7 @@ window.CATALOG = {
       "speakerRole": "Pokee AI 创始成员兼研究科学家；博士毕业于阿尔伯塔大学，曾在 Meta AI 从事博士后研究。",
       "bvid": "BV1apQBYAEDK",
       "video": "https://www.bilibili.com/video/BV1apQBYAEDK/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-04.webp",
       "videoTitle": "【2025春季全球午餐会第4期】强化学习回顾与前瞻：思想、价值与挑战",
       "speakers": [
         "万一"
@@ -5130,7 +5130,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机系博士生，研究稀疏计算与高效硬件协同设计。",
       "bvid": "BV1QZoyYcE19",
       "video": "https://www.bilibili.com/video/BV1QZoyYcE19/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-05.webp",
       "videoTitle": "【2025春季全球午餐会第5期】基于FPGA的视频生成模型推理加速",
       "speakers": [
         "刘军"
@@ -5180,7 +5180,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学电子系博士生、上海人工智能实验室联合培养博士，研究机器人操作与机器学习。",
       "bvid": "BV1QwZHYPEDS",
       "video": "https://www.bilibili.com/video/BV1QwZHYPEDS/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-06.webp",
       "videoTitle": "【2025春季全球午餐会第6期】Can We Build Robot Foundation Models?",
       "speakers": [
         "布清文"
@@ -5235,7 +5235,7 @@ window.CATALOG = {
       "speakerRole": "复旦大学类脑智能科学与技术研究院研究员、博士生导师，研究机器学习与医学成像。",
       "bvid": "BV1JVoEYKEzs",
       "video": "https://www.bilibili.com/video/BV1JVoEYKEzs/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-07.webp",
       "videoTitle": "【2025春季全球午餐会第7期】人机协同混合智能驱动的医学成像",
       "speakers": [
         "单洪明"
@@ -5288,7 +5288,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学计算机科学博士生、ReThinkLab 成员。",
       "bvid": "BV13r5yzPEpj",
       "video": "https://www.bilibili.com/video/BV13r5yzPEpj/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-08.webp",
       "videoTitle": "【2025春季全球午餐会第8期】The Underlying Mechanism behind Deep Learning",
       "speakers": [
         "周展鹏"
@@ -5341,7 +5341,7 @@ window.CATALOG = {
       "speakerRole": "中国科学院微小卫星创新研究院正高级工程师，研究卫星导航与卫星通信。",
       "bvid": "BV1uKGCzHEvZ",
       "video": "https://www.bilibili.com/video/BV1uKGCzHEvZ/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-09.webp",
       "videoTitle": "【2025春季全球午餐会第9期】北斗导航，高精准时空基准服务全球",
       "speakers": [
         "张军"
@@ -5394,7 +5394,7 @@ window.CATALOG = {
       "speakerRole": "华为终端云服务部助理首席专家，负责大模型多语言与语音技术。",
       "bvid": "BV1W3EvzqEYF",
       "video": "https://www.bilibili.com/video/BV1W3EvzqEYF/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-10.webp",
       "videoTitle": "【2025春季全球午餐会第10期】大模型时代的AI翻译与实时交互",
       "speakers": [
         "路云飞"
@@ -5444,7 +5444,7 @@ window.CATALOG = {
       "speakerRole": "阿里 AI 技术总监，负责多模态大模型研发与应用。",
       "bvid": "BV1XoJJzyEyp",
       "video": "https://www.bilibili.com/video/BV1XoJJzyEyp/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-11.webp",
       "videoTitle": "【2025春季全球午餐会第11期】打破模态边界：新一代可控生成式大模型研究",
       "speakers": [
         "肖帅"
@@ -5497,7 +5497,7 @@ window.CATALOG = {
       "speakerRole": "华为 ICT 公共开发部首席 AI 专家、AI 智能体开发部经理。",
       "bvid": "BV1K9Tyz6Ekm",
       "video": "https://www.bilibili.com/video/BV1K9Tyz6Ekm/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-12.webp",
       "videoTitle": "【2025春季全球午餐会第12期】大模型在华为ICT行业中的创新实践分享",
       "speakers": [
         "王宇辰"
@@ -5550,7 +5550,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学博士生、上海人工智能实验室见习研究员；简介称毕业后将入职交大人工智能学院。",
       "bvid": "BV11HMFz2E6b",
       "video": "https://www.bilibili.com/video/BV11HMFz2E6b/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-13.webp",
       "videoTitle": "【2025春季全球午餐会第13期】形式化增强的多模态数学推理大模型",
       "speakers": [
         "夏纫秋"
@@ -5603,7 +5603,7 @@ window.CATALOG = {
       "speakerRole": "阿里云资深技术专家，研究操作系统、高性能网络与软硬件协同优化。",
       "bvid": "BV161grzFEzh",
       "video": "https://www.bilibili.com/video/BV161grzFEzh/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-14.webp",
       "videoTitle": "【2025春季全球午餐会第14期】RAS Technology and Practice in Cloud",
       "speakers": [
         "宋卓"
@@ -5656,7 +5656,7 @@ window.CATALOG = {
       "speakerRole": "复旦大学计算与智能创新学院教授、博士生导师，研究智能互联网、社会计算与网络数据挖掘。",
       "bvid": "BV1TW33zdECn",
       "video": "https://www.bilibili.com/video/BV1TW33zdECn/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-15.webp",
       "videoTitle": "【2025春季全球午餐会第15期】EasyGraph: 面向多学科的高性能网络结构分析工具箱",
       "speakers": [
         "陈阳"
@@ -5709,7 +5709,7 @@ window.CATALOG = {
       "speakerRole": "字节跳动 Research 高级研究科学家。",
       "bvid": "BV1Ww37zNEaE",
       "video": "https://www.bilibili.com/video/BV1Ww37zNEaE/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-spring-16.webp",
       "videoTitle": "【2025春季全球午餐会第16期】Towards large-scale multimodal generative foundation models",
       "speakers": [
         "Zaixiang Zheng"
@@ -5762,7 +5762,7 @@ window.CATALOG = {
       "speakerRole": "章津楠，沐曦开源生态总监、CCF ODTC AI Infra 工作组组长，10年+开源 Infra 创业经历，丰富的 Infra 开源产品设计和运营经验，主导发起的开源建木获选进入国家重点研发计划成果",
       "bvid": "BV1CVnPzQEhz",
       "video": "https://www.bilibili.com/video/BV1CVnPzQEhz/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-01.webp",
       "videoTitle": "【2025秋季全球午餐会第1期】大模型平权时代的GPU开源生态建设",
       "speakers": [
         "章津楠"
@@ -5818,7 +5818,7 @@ window.CATALOG = {
       "speakerRole": "王思奥，复旦大学CodeWisdom团队博士生，导师为彭鑫教授，董震研究员，香港科技大学佘东冬老师联合培养。主要研究方向是无人系统测试与神经符号融合系统软件，特别关注无人机领域。工作发表在ISSTA ",
       "bvid": "BV1db4uzBEAa",
       "video": "https://www.bilibili.com/video/BV1db4uzBEAa/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-02.webp",
       "videoTitle": "【2025秋季全球午餐会第2期】Inferring PID Parameter Specification for Flight Control Program",
       "speakers": [
         "王思奥"
@@ -5923,7 +5923,7 @@ window.CATALOG = {
       "speakerRole": "杜永生，现任中兴通讯Co-Sight首席架构师，AIM技术总工。技术方向为通用智能体、Agent框架设计和预研，自智网络和研发智能化应用设计，模型技术预研。10余年电信智能化管理系统设计经验，相继完成",
       "bvid": "BV1Gt2MBFE11",
       "video": "https://www.bilibili.com/video/BV1Gt2MBFE11/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-04.webp",
       "videoTitle": "【2025秋季全球午餐会第4期】Co-Sight：构建基于世界模型的可信智能体",
       "speakers": [
         "杜永生"
@@ -5979,7 +5979,7 @@ window.CATALOG = {
       "speakerRole": "刘楷，24级致远荣誉直博生，导师为孔令和教授与张宇伦教授。本科就读于上海交通大学计算机系。主要研究方向为模型压缩与轻量化，关注模型在资源受限场景的部署与应用。多次担任顶会审稿人，包括NeurIPS、I",
       "bvid": "BV1sMk6BtEKo",
       "video": "https://www.bilibili.com/video/BV1sMk6BtEKo/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-05.webp",
       "videoTitle": "【2025秋季全球午餐会第5期】视觉模型的低比特量化",
       "speakers": [
         "刘楷"
@@ -6035,7 +6035,7 @@ window.CATALOG = {
       "speakerRole": "吴元培，上海交通大学软件学院并行与分布式系统研究所（IPADS）博士生，2025国家奖学金获得者。曾获华为中央软件院“创新先锋一等奖”“杰出贡献实习生奖”等荣誉。硕士毕业于耶鲁大学，本科毕业于圣路易斯",
       "bvid": "BV1LLUTBKESt",
       "video": "https://www.bilibili.com/video/BV1LLUTBKESt/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-06.webp",
       "videoTitle": "【2025秋季全球午餐会第6期】智能终端操作系统图形子系统研究报告",
       "speakers": [
         "吴元培"
@@ -6091,7 +6091,7 @@ window.CATALOG = {
       "speakerRole": "马子阳，上海交通大学博士生，2025国家奖学金获得者，导师为陈谐副教授与Eng-Siong Chng教授。研究围绕语音与声音信号处理开展，包括语音自监督预训练与多模态大模型，音频复杂感知与深度推理等。",
       "bvid": "BV1KvUTBpEUH",
       "video": "https://www.bilibili.com/video/BV1KvUTBpEUH/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-07.webp",
       "videoTitle": "【2025秋季全球午餐会第7期】音频多模态大模型的深度推理",
       "speakers": [
         "马子阳"
@@ -6149,7 +6149,7 @@ window.CATALOG = {
       "speakerRole": "Wang Jianqiang (王健强) is a postdoc researcher at MPI-SP. Since December 2022, he has been working at ",
       "bvid": "BV1jjmcB7ETH",
       "video": "https://www.bilibili.com/video/BV1jjmcB7ETH/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-08.webp",
       "videoTitle": "【2025秋季全球午餐会第8期】Fuzz Testing SMM in UEFI Runtime",
       "speakers": [
         "王健强"
@@ -6205,7 +6205,7 @@ window.CATALOG = {
       "speakerRole": "Cliff Liu is an associate professor at Shanghai Jiaotong University. He was a postdoc in CMU theory ",
       "bvid": "BV1ofmABxEvV",
       "video": "https://www.bilibili.com/video/BV1ofmABxEvV/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-09.webp",
       "videoTitle": "【2025秋季全球午餐会第9期】Sublinear Algorithms for Graph Optimization",
       "speakers": [
         "Cliff Liu"
@@ -6261,7 +6261,7 @@ window.CATALOG = {
       "speakerRole": "刘家铭，上海交通大学计算机学院二年级博士研究生，导师为孔令和教授，2023年硕士、2025年博士研究生国家奖学金获得者。研究方向为人工智能与三维视觉，在人工智能领域TPAMI、ICCV、AAAI、AC",
       "bvid": "BV1CNmABYE8v",
       "video": "https://www.bilibili.com/video/BV1CNmABYE8v/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-10.webp",
       "videoTitle": "【2025秋季全球午餐会第10期】三维视觉的预训练学习与单目标跟踪",
       "speakers": [
         "刘家铭"
@@ -6317,7 +6317,7 @@ window.CATALOG = {
       "speakerRole": "胡腾，上海交通大学计算机学院直博四年级，师从易冉副教授。主要研究图像、视频的可控生成。在CVPR、ICCV、NeurIPS、ICLR等CCF-A/清华类期刊会议上发表一作论文9篇，共计发表CCF-A/",
       "bvid": "BV184rjBPE3z",
       "video": "https://www.bilibili.com/video/BV184rjBPE3z/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-11.webp",
       "videoTitle": "【2025秋季全球午餐会第11期】迈向 Sora 2：多主体定制化与音视频联合生成的协同进化",
       "speakers": [
         "胡腾"
@@ -6373,7 +6373,7 @@ window.CATALOG = {
       "speakerRole": "官同坤，上海交通大学计算机学院博士三年级，师从沈为教授和杨小康教授。主要研究为面向科学场景的多模态感知、理解与推理。以一作身份在TPAMI、CVPR、ICCV、ECCV等人工智能顶级会议和期刊上发表论",
       "bvid": "BV1btrjBYEV7",
       "video": "https://www.bilibili.com/video/BV1btrjBYEV7/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-12.webp",
       "videoTitle": "【2025秋季全球午餐会第12期】面向科学学科的多模态感知、理解与推理",
       "speakers": [
         "官同坤"
@@ -6429,7 +6429,7 @@ window.CATALOG = {
       "speakerRole": "徐经纬，上海交通大学计算机学院直博五年级，在董明凯副教授和陈海波教授的指导下，研究面向新型硬件和场景的分布式文件系统和操作系统。在NSDI、EuroSys等系统顶级会议发表一作论文两篇。与华为合作的分",
       "bvid": "BV1mSrLBbEBd",
       "video": "https://www.bilibili.com/video/BV1mSrLBbEBd/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-13.webp",
       "videoTitle": "【2025秋季全球午餐会第13期】新硬件和新场景驱动的分布式文件系统演进",
       "speakers": [
         "徐经纬"
@@ -6485,7 +6485,7 @@ window.CATALOG = {
       "speakerRole": "(TAN CHEE WEI) Dr. Tan is with College of Computing and Data Science at Nanyang Technological Univer",
       "bvid": "BV19G6bBMEyh",
       "video": "https://www.bilibili.com/video/BV19G6bBMEyh/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-14.webp",
       "videoTitle": "【2025秋季全球午餐会第14期】Future-proofing programmers: Knowledge tracing by AI Copilots",
       "speakers": [
         "陈志伟"
@@ -6541,7 +6541,7 @@ window.CATALOG = {
       "speakerRole": "欧伟杰 欧伟杰，现任深圳计算科学研究院崖山 LAB 负责人，崖山科技副总裁。博士毕业于武汉大学计算机学院，钻研数据库系统内核开发及 AI 相关技术。曾设计与开发数据库产品服务全球数十亿用户，全自研关系",
       "bvid": "BV1Ya6tBiEZW",
       "video": "https://www.bilibili.com/video/BV1Ya6tBiEZW/",
-      "portrait": "",
+      "portrait": "media/portraits/2025-autumn-15.webp",
       "videoTitle": "【2025秋季全球午餐会第15期】深算院：打造全栈 AI 体系的基础软件系统",
       "speakers": [
         "欧伟杰",
@@ -8137,7 +8137,7 @@ window.CATALOG = {
       "official": "",
       "summary": "介绍医学图像分割与异常检测中的互补学习，以 AI 辅助医生利用大量医学影像为背景，回顾阈值、聚类等传统图像分割方法，并引出面向医学影像的学习研究。",
       "speakerRole": "上海交通大学计算机科学与工程系。",
-      "portrait": "",
+      "portrait": "media/portraits/discovered-BV1Gm4y1X7Qd.webp",
       "poster": "",
       "posterSource": "",
       "time": "",
@@ -8193,7 +8193,7 @@ window.CATALOG = {
       "official": "https://www.cs.sjtu.edu.cn/xshd/2123.html",
       "summary": "语音编辑需要模型理解原有声音，再生成想修改的内容。本场从数据、模型和评测三个角度介绍音频编辑研究，并讨论音频理解、生成与编辑能否在同一模型中完成。",
       "speakerRole": "上海交通大学与南洋理工大学联授学位博士，研究工作涉及情感语音表示和多模态语音模型。",
-      "portrait": "",
+      "portrait": "media/portraits/discovered-BV1kY411x7iL.webp",
       "poster": "media/posters/2026-autumn-11.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261211/20261211095648.png",
       "time": "12:00–13:00",
@@ -8247,6 +8247,7 @@ window.CATALOG = {
       "language": "",
       "portrait": "",
       "id": "2022-spring-01",
+      "portrait": "media/portraits/2022-spring-01.webp",
       "classificationNote": "按学院官方简介标注研究主题。",
       "term": "2022春",
       "issue": 1,
