@@ -653,7 +653,8 @@
           },
           label: isChina ? {
             show: true,
-            position: "right",
+            // 深圳东南侧就是香港单位点位，标签放到左侧，避免遮住香港点。
+            position: cluster.city === "深圳" ? "left" : "right",
             distance: 7,
             formatter: `${cluster.city} ${cluster.units.length}`,
             textStyle: {
