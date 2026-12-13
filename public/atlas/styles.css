@@ -106,7 +106,7 @@ button { color: inherit; }
 .search-results { margin-top: 7px; max-height: 250px; overflow: auto; border: 1px solid var(--line-bright); border-radius: 10px; background: var(--panel-strong); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
 .search-result { display: block; padding: 11px 12px; border-bottom: 1px solid var(--line); transition: background .16s; }
 .search-result:last-child { border-bottom: 0; }
-.search-result:hover, .search-result:focus-visible { background: rgba(111, 192, 207, .09); outline: 0; }
+.search-result:hover, .search-result:focus-visible, .search-result.is-active { background: rgba(111, 192, 207, .11); outline: 0; box-shadow: inset 2px 0 0 rgba(114, 201, 213, .65); }
 .search-result strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
 .search-result span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
 .search-result.is-country { border-left: 2px solid rgba(242, 200, 121, .65); background: rgba(242, 200, 121, .045); }
@@ -118,6 +118,22 @@ button { color: inherit; }
   color: var(--gold); font-size: 8px; font-style: normal; letter-spacing: .08em;
 }
 .search-no-result { padding: 16px 12px; color: var(--muted); font-size: 11px; text-align: center; }
+.search-more {
+  display: block; width: 100%; padding: 9px 12px; border: 0; border-top: 1px solid var(--line);
+  background: rgba(114, 201, 213, .035); color: var(--cyan); font-size: 10px; text-align: center; cursor: pointer;
+}
+.search-more:hover { background: rgba(114, 201, 213, .09); color: #dffbff; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.search-result.is-theme { border-left: 3px solid rgba(242, 200, 121, .75); background: rgba(242, 200, 121, .04); }
+.search-result.is-theme strong { color: #f4dfae; }
+.search-theme-badge {
+  display: inline-block; margin-right: 3px; padding: 1px 4px;
+  border: 1px solid rgba(242, 200, 121, .4); border-radius: 3px;
+  color: var(--gold); font-size: 8px; font-style: normal; letter-spacing: .08em;
+}
 
 .section-label { margin: 22px 1px 11px; display: flex; align-items: center; justify-content: space-between; }
 .section-label span { color: #bdccd4; font-size: 10px; font-weight: 600; letter-spacing: .13em; }
@@ -428,8 +444,10 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
   background: transparent; color: inherit; text-align: left; cursor: pointer;
 }
 .atlas-page .search-result:last-child { border-bottom: 0; }
-.atlas-page .search-result:hover, .atlas-page .search-result:focus-visible { background: rgba(115,145,211,.12); outline: 0; }
+.atlas-page .search-result:hover, .atlas-page .search-result:focus-visible, .atlas-page .search-result.is-active { background: rgba(115,145,211,.12); outline: 0; }
 .atlas-page .search-result::after { content: "定位"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #f3ca7d; font-size: 8px; }
+.atlas-page .search-result.is-theme::after { content: "查看"; color: #f0c879; }
+.atlas-page .search-result.is-theme { background: rgba(242,200,121,.06); border-left: 2px solid rgba(242,200,121,.65); }
 .atlas-page .search-result strong { font-size: 11px; }
 .atlas-page .search-result span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8px; }
 .country-toggle {

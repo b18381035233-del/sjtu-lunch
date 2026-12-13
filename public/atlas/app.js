@@ -30,14 +30,128 @@
     "新加坡": { map: "city-singapore", radius: 0.02 },
   };
   const COUNTRY_SEARCH_ALIASES = {
-    china: ["中国", "china", "prc"],
-    usa: ["美国", "usa", "us", "united states", "america"],
-    uk: ["英国", "uk", "united kingdom", "britain"],
+    china: ["中国", "china", "prc", "中华人民共和国", "中国大陆"],
+    usa: ["美国", "usa", "us", "u.s.", "united states", "united states of america", "america", "美利坚"],
+    uk: ["英国", "uk", "u.k.", "united kingdom", "britain", "great britain", "england"],
     germany: ["德国", "germany", "deutschland"],
-    singapore: ["新加坡", "singapore"],
-    australia: ["澳大利亚", "australia"],
+    singapore: ["新加坡", "singapore", "sg"],
+    australia: ["澳大利亚", "australia", "澳洲", "au"],
     canada: ["加拿大", "canada"],
-    switzerland: ["瑞士", "switzerland"],
+    switzerland: ["瑞士", "switzerland", "schweiz", "suisse"],
+  };
+
+  const CITY_SEARCH_ALIASES = {
+    "上海": ["Shanghai", "沪"],
+    "北京": ["Beijing", "Peking", "京"],
+    "深圳": ["Shenzhen", "鹏城"],
+    "杭州": ["Hangzhou"],
+    "香港": ["Hong Kong", "HK", "港"],
+    "新加坡": ["Singapore", "SG"],
+    "西雅图": ["Seattle"],
+    "洛杉矶": ["Los Angeles", "LA"],
+    "纽约": ["New York", "NYC"],
+    "剑桥市": ["Cambridge", "Cambridge MA", "Cambridge, Massachusetts"],
+    "剑桥": ["Cambridge"],
+    "伦敦": ["London"],
+    "兰卡斯特": ["Lancaster"],
+    "巴尔的摩": ["Baltimore"],
+    "哥伦布": ["Columbus"],
+    "锡拉丘兹": ["Syracuse"],
+    "奥本": ["Auburn"],
+    "圣马特奥": ["San Mateo"],
+    "山景城": ["Mountain View"],
+    "圣克拉拉": ["Santa Clara"],
+    "多伦多": ["Toronto"],
+    "洛桑": ["Lausanne"],
+    "波鸿": ["Bochum"],
+    "萨尔布吕肯": ["Saarbrücken", "Saarbrucken"],
+    "墨尔本": ["Melbourne"],
+    "悉尼": ["Sydney"],
+    "郑州": ["Zhengzhou"],
+    "武汉": ["Wuhan"],
+    "成都": ["Chengdu"],
+  };
+
+  const PROVINCE_SEARCH_ALIASES = {
+    "上海": ["沪", "Shanghai"],
+    "北京": ["京", "Beijing"],
+    "广东": ["粤", "Guangdong"],
+    "浙江": ["浙", "Zhejiang"],
+    "四川": ["川", "蜀", "Sichuan"],
+    "河南": ["豫", "Henan"],
+    "湖北": ["鄂", "Hubei"],
+    "香港": ["港", "Hong Kong"],
+  };
+
+  const UNIT_SEARCH_ALIASES = {
+    "上海交通大学": ["上海交大", "交大", "上交", "SJTU", "Shanghai Jiao Tong University", "Shanghai Jiaotong University"],
+    "复旦大学": ["复旦", "Fudan", "Fudan University"],
+    "上海人工智能实验室": ["上海AI实验室", "上海AI Lab", "Shanghai AI Lab", "Shanghai AI Laboratory", "Shanghai Artificial Intelligence Laboratory", "SHLAB", "AI Lab", "AI 实验室"],
+    "中兴通讯": ["中兴", "ZTE", "ZTE Corporation"],
+    "沐曦集成电路": ["沐曦", "MetaX", "MetaX Integrated Circuits"],
+    "阿里云": ["阿里", "Aliyun", "Alibaba Cloud"],
+    "阿里巴巴": ["阿里", "Alibaba"],
+    "XYZ Robotics（星猿哲科技）": ["XYZ Robotics", "星猿哲", "星猿哲科技", "XYZ"],
+    "上海交通大学医学院松江研究院": ["松江研究院", "上海交大医学院松江研究院", "SJTU Medicine Songjiang", "SJTU School of Medicine"],
+    "上海人工智能实验室 Shark-NLP": ["Shark-NLP", "SharkNLP", "上海AI Lab Shark-NLP", "上海人工智能实验室Shark-NLP", "AI Lab Shark-NLP", "AI 实验室 Shark-NLP"],
+    "上海科学智能研究院": ["科学智能研究院", "上海科学智能研究院"],
+    "中国科学院微小卫星创新研究院": ["微小卫星", "中科院微小卫星", "微小卫星创新研究院", "CAS Micro-satellite", "Innovation Academy for Microsatellites"],
+    "信息工程大学": ["信工大", "解放军信息工程大学", "Information Engineering University", "PLA Information Engineering University"],
+    "华东师范大学": ["华东师大", "华师大", "ECNU", "East China Normal University"],
+    "华中农业大学": ["华中农大", "HZAU", "Huazhong Agricultural University"],
+    "华为终端": ["华为", "Huawei", "Huawei Device"],
+    "华为（ICT）": ["华为", "Huawei", "华为ICT", "Huawei ICT"],
+    "华为（无线网络研究部）": ["华为", "Huawei", "无线网络研究部", "Huawei Wireless"],
+    "华为（昇腾 CANN）": ["华为", "Huawei", "昇腾", "Ascend", "CANN", "昇腾CANN"],
+    "南方科技大学": ["南科大", "SUSTech", "SUSTC", "Southern University of Science and Technology"],
+    "同济大学": ["同济", "Tongji", "Tongji University"],
+    "商汤": ["商汤科技", "SenseTime"],
+    "字节跳动 ByteDance Research": ["字节", "字节跳动", "ByteDance", "ByteDance Research"],
+    "微软亚洲研究院 MSRA": ["微软亚研", "微软亚洲研究院", "MSRA", "Microsoft Research Asia"],
+    "沐曦北京 AI 研究院": ["沐曦", "MetaX", "沐曦北京", "MetaX Beijing"],
+    "沐曦股份": ["沐曦", "MetaX", "沐曦股份"],
+    "浙江大学": ["浙大", "ZJU", "Zhejiang University"],
+    "深圳计算科学研究院": ["深圳计算院", "SICS", "Shenzhen Institute of Computing Sciences"],
+    "点点互动": ["点点", "DianDian", "DianDian Interactive"],
+    "电子科技大学": ["电子科大", "成电", "UESTC", "University of Electronic Science and Technology of China"],
+    "蚂蚁技术研究院": ["蚂蚁", "蚂蚁集团", "Ant Group", "Ant Research"],
+    "香港大学 HKU": ["港大", "HKU", "University of Hong Kong", "The University of Hong Kong"],
+    "Amazon": ["亚马逊", "Amazon"],
+    "Google": ["谷歌", "Google"],
+    "Pokee AI": ["Pokee"],
+    "QuarkChain": ["夸克链", "QuarkChain"],
+    "TXYZ（AI 学术网站）": ["TXYZ", "txyz.ai", "Path Integral Technology", "Path Integral"],
+    "俄亥俄州立大学": ["俄亥俄州立", "OSU", "Ohio State University", "The Ohio State University"],
+    "加州大学洛杉矶分校 UCLA": ["UCLA", "加州大学洛杉矶分校", "University of California Los Angeles", "UC Los Angeles"],
+    "哥伦比亚大学": ["哥大", "Columbia", "Columbia University"],
+    "奥本大学": ["奥本", "Auburn", "Auburn University"],
+    "约翰·霍普金斯大学": ["霍普金斯", "JHU", "Johns Hopkins", "Johns Hopkins University"],
+    "雪城大学": ["雪城", "Syracuse", "Syracuse University"],
+    "麻省理工学院 MIT": ["麻省理工", "MIT", "Massachusetts Institute of Technology"],
+    "新加坡国立大学 NUS": ["新国大", "NUS", "National University of Singapore"],
+    "Duke-NUS": ["Duke-NUS", "杜克NUS", "杜克-新加坡国立大学医学院", "Duke-NUS Medical School"],
+    "南洋理工大学 NTU": ["南洋理工", "NTU", "Nanyang Technological University"],
+    "新加坡管理大学 SMU": ["新管大", "SMU", "Singapore Management University"],
+    "CISPA 亥姆霍兹信息安全中心": ["CISPA", "亥姆霍兹信息安全中心", "Helmholtz Center for Information Security", "CISPA Helmholtz Center"],
+    "萨尔大学": ["萨大", "Saarland", "Saarland University", "UdS", "萨尔兰大学"],
+    "马克斯·普朗克安全与隐私研究所 MPI-SP": ["MPI-SP", "马普安全与隐私研究所", "Max Planck Institute for Security and Privacy", "Max Planck"],
+    "University of Cambridge": ["Cambridge", "University of Cambridge", "剑桥大学", "剑桥"],
+    "伦敦大学学院 UCL": ["UCL", "伦敦大学学院", "University College London"],
+    "兰卡斯特大学": ["兰卡斯特", "兰卡", "Lancaster", "Lancaster University"],
+    "剑桥大学": ["剑桥", "Cambridge", "University of Cambridge"],
+    "墨尔本大学": ["墨大", "墨尔本", "Melbourne", "University of Melbourne"],
+    "新南威尔士大学 UNSW": ["新南威尔士", "UNSW", "University of New South Wales"],
+    "Viggle AI": ["Viggle"],
+    "EPFL": ["洛桑联邦理工学院", "EPFL", "Swiss Federal Institute of Technology Lausanne", "École Polytechnique Fédérale de Lausanne"],
+  };
+  const THEME_SEARCH_ALIASES = {
+    "安全与可信": ["安全", "可信", "security", "trust"],
+    "系统与算力": ["系统", "算力", "systems", "computing"],
+    "视觉与生成": ["视觉", "生成", "vision", "generative"],
+    "大模型与语言": ["大模型", "语言", "LLM", "language"],
+    "智能体与决策": ["智能体", "决策", "agent", "decision"],
+    "科学与生命": ["科学", "生命", "science", "life"],
+    "理论计算": ["理论", "计算", "theory"],
   };
   const TALK_TIERS = [
     { id: "low", label: "1 场", min: 1, max: 1, color: "#fac858", glow: "rgba(250,200,88,.72)" },
@@ -60,6 +174,10 @@
     searchMatches: [],
     searchCountries: [],
     searchLectures: [],
+    searchExpanded: false,
+    searchActiveIndex: -1,
+    searchResultElements: [],
+    searchQuery: "",
     rotationPreferred: false,
     rotating: false,
   };
@@ -77,6 +195,13 @@
     state.rotating = Boolean(returnView.rotating);
     state.rotationPreferred = state.rotating;
   }
+
+  const pinyinFn = window.pinyinPro && window.pinyinPro.pinyin ? window.pinyinPro.pinyin : null;
+  let institutionSearchIndex = null;
+  let countrySearchIndex = null;
+  let lectureSearchIndex = null;
+  let themeSearchIndex = null;
+  let citySearchCache = null;
 
   let globeChart;
   let mapChart;
@@ -1420,7 +1545,7 @@
   function locateInstitution(institutionId) {
     const institution = institutionById.get(institutionId);
     if (!institution) return;
-    document.getElementById("search-results").hidden = true;
+    clearSearchResults();
     document.getElementById("unit-search").value = institution.name;
     selectCountry(institution.countryId, { focusUnitId: institution.id });
   }
@@ -1651,78 +1776,466 @@
     state.searchMatches = [];
     state.searchCountries = [];
     state.searchLectures = [];
+    state.searchExpanded = false;
+    state.searchActiveIndex = -1;
+    state.searchResultElements = [];
+    state.searchQuery = "";
     const results = document.getElementById("search-results");
-    if (results) results.hidden = true;
+    if (results) {
+      results.hidden = true;
+      results.replaceChildren();
+    }
+    const input = document.getElementById("unit-search");
+    if (input) {
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+    const status = document.getElementById("search-status");
+    if (status) status.textContent = "";
   }
 
-  function searchResultMeta(institution, normalized) {
-    const matchedSpeakers = institution.speakerNames.filter((name) => name.toLocaleLowerCase().includes(normalized));
-    if (matchedSpeakers.length) {
-      return `讲者：${matchedSpeakers.slice(0, 2).join("、")} · ${institution.region} · ${institution.city}`;
+  function normalizeSearchText(value) {
+    return String(value || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      // Join dotted abbreviations such as U.S. / U.K. before punctuation is
+      // converted to spaces.
+      .replace(/([a-z])\.([a-z])/g, "$1$2")
+      .replace(/([a-z])\.([a-z])/g, "$1$2")
+      .replace(/[【】\[\]（）()：:，,。.!！?？—\-_/、·'"“”‘’]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function compactSearchText(value) {
+    return normalizeSearchText(value).replace(/\s+/g, "");
+  }
+
+  const pinyinCache = new Map();
+
+  function toPinyinText(value) {
+    if (!pinyinFn) return "";
+    const key = String(value || "");
+    if (!key) return "";
+    if (pinyinCache.has(key)) return pinyinCache.get(key);
+    try {
+      const result = compactSearchText(
+        pinyinFn(key, { toneType: "none", type: "array" }).join(""),
+      );
+      pinyinCache.set(key, result);
+      return result;
+    } catch (error) {
+      pinyinCache.set(key, "");
+      return "";
+    }
+  }
+
+  function editDistance(left, right) {
+    const a = Array.from(left);
+    const b = Array.from(right);
+    let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 0; i < a.length; i += 1) {
+      const current = [i + 1];
+      for (let j = 0; j < b.length; j += 1) {
+        current[j + 1] = Math.min(
+          previous[j + 1] + 1,
+          current[j] + 1,
+          previous[j] + (a[i] === b[j] ? 0 : 1),
+        );
+      }
+      previous = current;
+    }
+    return previous[b.length];
+  }
+
+  function fuzzyMatch(token, candidate) {
+    if (!token || !candidate || token.length < 3 || candidate.length < 3) return false;
+    const maxDistance = token.length <= 4 ? 1 : 2;
+    const words = candidate.split(" ").filter((word) => word.length >= 3);
+    return [candidate, ...words].some((word) => {
+      if (word[0] !== token[0]) return false;
+      if (Math.abs(word.length - token.length) > maxDistance) return false;
+      const distance = editDistance(token, word);
+      if (distance <= 1) return true;
+      // Two edits are only accepted when the first three characters still
+      // match; this keeps googel → Google while rejecting hubei → Huawei.
+      return distance === 2 && token.slice(0, 3) === word.slice(0, 3);
+    });
+  }
+
+  function cleanTalkTitle(raw) {
+    let title = String(raw || "").replace(/^【[^】]*】\s*/u, "").trim();
+    title = title.replace(/[_\s]*【[^】]*】[\s\S]*$/u, "").trim();
+    return title || String(raw || "").trim();
+  }
+
+  function addSearchField(fields, raw, weight, type) {
+    const text = String(raw || "").trim();
+    if (!text) return;
+    const norm = normalizeSearchText(text);
+    if (!norm) return;
+    fields.push({
+      raw: text,
+      norm,
+      compact: norm.replace(/\s+/g, ""),
+      py: toPinyinText(text),
+      weight,
+      type,
+    });
+  }
+
+  function buildSearchIndexes() {
+    if (institutionSearchIndex && countrySearchIndex && lectureSearchIndex && themeSearchIndex) return;
+    const catalog = window.CATALOG || {};
+    const catalogEvents = Array.isArray(catalog.events)
+      ? catalog.events.filter((row) => row && row.status === "linked")
+      : [];
+    const themesByTalk = new Map();
+    catalogEvents.forEach((row) => {
+      const categories = Array.isArray(row.categories)
+        ? row.categories.filter(Boolean)
+        : [];
+      if (categories.length) themesByTalk.set(row.id, categories);
+    });
+
+    const talkToUnits = new Map();
+    institutions.forEach((institution) => {
+      (institution.talks || []).forEach((talk) => {
+        let entry = talkToUnits.get(talk.id);
+        if (!entry) {
+          entry = { talk, units: [] };
+          talkToUnits.set(talk.id, entry);
+        }
+        if (!entry.units.some((unit) => unit.id === institution.id)) {
+          entry.units.push(institution);
+        }
+      });
+    });
+
+    institutionSearchIndex = institutions.map((institution) => {
+      const province = institutionProvince(institution);
+      const fields = [];
+      const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
+      add(institution.name, 130, "name");
+      (UNIT_SEARCH_ALIASES[institution.name] || []).forEach((alias) => add(alias, 120, "alias"));
+      (institution.speakerNames || []).forEach((speaker) => add(speaker, 80, "speaker"));
+      add(institution.city, 70, "city");
+      (CITY_SEARCH_ALIASES[institution.city] || []).forEach((alias) => add(alias, 65, "city"));
+      if (province) {
+        add(province, 60, "province");
+        (PROVINCE_SEARCH_ALIASES[province] || []).forEach((alias) => add(alias, 55, "province"));
+      }
+      add(institution.region, 50, "country");
+      add(institution.country, 50, "country");
+      (COUNTRY_SEARCH_ALIASES[institution.countryId] || []).forEach((alias) => add(alias, 45, "country"));
+      const themeNames = new Set();
+      (institution.talks || []).forEach((talk) => {
+        (themesByTalk.get(talk.id) || []).forEach((name) => themeNames.add(name));
+      });
+      themeNames.forEach((name) => add(name, 60, "theme"));
+      (institution.talks || []).forEach((talk) => add(cleanTalkTitle(talk.title), 40, "title"));
+      return { institution, fields };
+    });
+
+    countrySearchIndex = countries.map((country) => {
+      const fields = [];
+      const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
+      add(country.name, 140, "country");
+      add(country.mapName, 130, "country");
+      (COUNTRY_SEARCH_ALIASES[country.id] || []).forEach((alias) => add(alias, 120, "country"));
+      return { country, fields };
+    });
+
+    lectureSearchIndex = [];
+    const lectureSeen = new Set();
+    institutions.forEach((institution) => {
+      (institution.talks || []).forEach((talk) => {
+        if (lectureSeen.has(talk.id)) return;
+        lectureSeen.add(talk.id);
+        const fields = [];
+        const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
+        add(cleanTalkTitle(talk.title), 110, "title");
+        add(talk.speakers, 75, "speaker");
+        add(talk.term, 45, "term");
+        add(institution.name, 40, "unit");
+        add(institution.city, 30, "city");
+        (themesByTalk.get(talk.id) || []).forEach((name) => add(name, 58, "theme"));
+        lectureSearchIndex.push({ talk, institution, fields });
+      });
+    });
+
+    const themeColors = catalog.topicColors && typeof catalog.topicColors === "object"
+      ? catalog.topicColors
+      : {};
+    const themeNames = new Set(Object.keys(themeColors));
+    catalogEvents.forEach((row) => {
+      (row.categories || []).forEach((name) => {
+        if (name) themeNames.add(name);
+      });
+    });
+    if (!themeNames.size) Object.keys(THEME_SEARCH_ALIASES).forEach((name) => themeNames.add(name));
+    const themeMap = new Map();
+    themeNames.forEach((name) => {
+      const fields = [];
+      addSearchField(fields, name, 190, "theme");
+      (THEME_SEARCH_ALIASES[name] || []).forEach((alias) => addSearchField(fields, alias, 180, "theme"));
+      themeMap.set(name, {
+        name,
+        color: themeColors[name] || "#f2c879",
+        fields,
+        unitIds: new Set(),
+        talks: [],
+        talkIds: new Set(),
+      });
+    });
+    catalogEvents.forEach((row) => {
+      (row.categories || []).forEach((name) => {
+        const theme = themeMap.get(name);
+        const talkEntry = talkToUnits.get(row.id);
+        if (!theme || !talkEntry) return;
+        talkEntry.units.forEach((unit) => theme.unitIds.add(unit.id));
+        if (!theme.talkIds.has(row.id)) {
+          theme.talkIds.add(row.id);
+          theme.talks.push(talkEntry);
+        }
+      });
+    });
+    themeSearchIndex = Array.from(themeMap.values()).map((theme) => {
+      theme.talks.sort((a, b) =>
+        String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+        || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+      return theme;
+    });
+  }
+
+  function exactCitySet(normalized, compactQuery) {
+    if (!citySearchCache) {
+      citySearchCache = Array.from(new Set(institutions.map((institution) => institution.city)))
+        .map((city) => ({
+          city,
+          values: [city, ...(CITY_SEARCH_ALIASES[city] || [])].map((value) => ({
+            norm: normalizeSearchText(value),
+            compact: compactSearchText(value),
+          })),
+        }));
+    }
+    const matches = new Set();
+    citySearchCache.forEach((entry) => {
+      if (entry.values.some((value) =>
+        value.norm === normalized || value.compact === compactQuery)) {
+        matches.add(entry.city);
+      }
+    });
+    return matches;
+  }
+
+  function scoreSearchRecord(record, tokens, compactQuery) {
+    let total = 0;
+    let matchedTitle = "";
+    let matchedSpeaker = "";
+    let matchedTheme = "";
+    for (const token of tokens) {
+      let best = 0;
+      let bestField = null;
+      const shortLatin = token.length <= 2 && !/[\u4e00-\u9fff]/.test(token);
+      for (const field of record.fields) {
+        let score = 0;
+        const shortWordStart = shortLatin
+          && field.norm.startsWith(token)
+          && (field.norm.length === token.length || !/[a-z0-9]/.test(field.norm[token.length]));
+        if (field.norm === token || field.compact === token) score = field.weight + 360;
+        else if (shortWordStart) score = field.weight + 220;
+        else if (!shortLatin && (field.norm.startsWith(token) || field.compact.startsWith(token))) score = field.weight + 240;
+        else if (!shortLatin && (field.norm.includes(token) || field.compact.includes(token))) score = field.weight + 130;
+        else if (!shortLatin && field.py && (field.py === token || field.py.startsWith(token))) score = field.weight + 90;
+        else if (!shortLatin && fuzzyMatch(token, field.compact)) score = field.weight + 25;
+        if (score > best) {
+          best = score;
+          bestField = field;
+        }
+      }
+      if (!best) return null;
+      total += best;
+      if (bestField && bestField.type === "title" && !matchedTitle) matchedTitle = bestField.raw;
+      if (bestField && bestField.type === "speaker" && !matchedSpeaker) matchedSpeaker = bestField.raw;
+      if (bestField && bestField.type === "theme" && !matchedTheme) matchedTheme = bestField.raw;
+    }
+    if (record.fields.some((field) => field.compact === compactQuery)) total += 2000;
+    return { score: total, matchedTitle, matchedSpeaker, matchedTheme };
+  }
+
+  function searchResultMeta(match) {
+    const institution = match.institution;
+    if (match.matchedSpeaker) {
+      return `讲者：${match.matchedSpeaker} · ${institution.region} · ${institution.city}`;
+    }
+    if (match.matchedTitle) {
+      const title = match.matchedTitle.replace(/^【[^】]*】/, "").trim();
+      const shortTitle = title.length > 30 ? `${title.slice(0, 29)}…` : title;
+      return `讲题：${shortTitle} · ${institution.talkCount} 场`;
+    }
+    if (match.matchedTheme) {
+      return `主题：${match.matchedTheme} · ${institution.region} · ${institution.talkCount} 场讲座`;
     }
     return `${institution.region} · ${institution.city} · ${institution.talkCount} 场讲座`;
   }
 
-  function countrySearchValues(country) {
-    return [country.name, country.mapName, ...(COUNTRY_SEARCH_ALIASES[country.id] || [])]
-      .map((value) => value.toLocaleLowerCase());
+  function lectureResultMeta(result) {
+    const talk = result.talk;
+    const institution = result.institution;
+    const speaker = talk.speakers || "讲者未公开";
+    const themeText = result.matchedTheme ? `主题：${result.matchedTheme} · ` : "";
+    return `${themeText}${speaker} · ${talk.term || "期次未公开"} · ${institution ? institution.name : ""}`;
   }
 
-  function countryMatchesQuery(country, normalized) {
-    const isCjk = /[\u4e00-\u9fff]/.test(normalized);
-    return countrySearchValues(country).some((value) =>
-      value === normalized
-      || value.startsWith(normalized)
-      || (normalized.length >= 3 && value.includes(normalized))
-      || (isCjk && value.includes(normalized)));
+  function setActiveSearchIndex(index) {
+    state.searchActiveIndex = index;
+    const input = document.getElementById("unit-search");
+    state.searchResultElements.forEach((element, elementIndex) => {
+      const active = elementIndex === index;
+      element.classList.toggle("is-active", active);
+      element.setAttribute("aria-selected", String(active));
+    });
+    const activeElement = state.searchResultElements[index];
+    if (activeElement) {
+      input.setAttribute("aria-activedescendant", activeElement.id);
+      activeElement.scrollIntoView({ block: "nearest" });
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
   }
 
   function renderSearchResults(query) {
+    const input = document.getElementById("unit-search");
     const container = document.getElementById("search-results");
-    const normalized = query.trim().toLocaleLowerCase();
+    const status = document.getElementById("search-status");
+    const normalized = normalizeSearchText(query);
     if (!normalized) {
-      state.searchMatches = [];
-      state.searchCountries = [];
-      container.hidden = true;
-      container.replaceChildren();
+      clearSearchResults();
       return;
     }
-    const countryMatches = countries
-      .filter((country) => countryMatchesQuery(country, normalized))
-      .slice(0, 4);
-    state.searchCountries = countryMatches;
-    // An exact country query (for example "德国" or "United States") is a
-    // country-level search: Enter and the first result zoom the country itself
-    // instead of listing its units.
-    const exactCountry = countryMatches.some((country) =>
-      countrySearchValues(country).includes(normalized));
-    const matches = exactCountry ? [] : institutions.filter((institution) => {
-      const haystack = [institution.name, institution.city, institution.region, institution.country]
-        .concat(institution.speakerNames)
-        .join(" ")
-        .toLocaleLowerCase();
-      return haystack.includes(normalized);
-    }).slice(0, Math.max(0, 8 - countryMatches.length));
-    state.searchMatches = matches;
-    const lectureMatches = exactCountry ? [] : (() => {
-      const seen = new Set();
-      const found = [];
-      institutions.forEach((institution) => {
-        institution.talks.forEach((talk) => {
-          if (seen.has(talk.id)) return;
-          const haystack = [talk.title, talk.speakers, talk.term, institution.name, institution.city]
-            .join(" ").toLocaleLowerCase();
-          if (!haystack.includes(normalized)) return;
-          seen.add(talk.id);
-          found.push({ talk, institution });
+    buildSearchIndexes();
+    const tokens = normalized.split(" ").filter(Boolean);
+    const compactQuery = tokens.join("");
+    if (normalized !== state.searchQuery) {
+      state.searchQuery = normalized;
+      state.searchExpanded = false;
+      state.searchActiveIndex = -1;
+    }
+
+    const countryResults = countrySearchIndex
+      .map((record) => {
+        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        if (!scored) return null;
+        const exact = record.fields.some((field) =>
+          field.compact === compactQuery || field.norm === normalized);
+        return { country: record.country, score: scored.score, exact };
+      })
+      .filter(Boolean)
+      .sort((a, b) =>
+        Number(b.exact) - Number(a.exact)
+        || b.score - a.score
+        || b.country.unitCount - a.country.unitCount);
+    const exactCountry = countryResults.some((result) => result.exact);
+    const exactCities = exactCountry ? new Set() : exactCitySet(normalized, compactQuery);
+
+    const themeResults = exactCountry ? [] : themeSearchIndex
+      .map((theme) => {
+        const scored = scoreSearchRecord(theme, tokens, compactQuery);
+        if (!scored) return null;
+        const exact = theme.fields.some((field) =>
+          field.compact === compactQuery || field.norm === normalized);
+        return { theme, score: scored.score, exact };
+      })
+      .filter(Boolean)
+      .sort((a, b) =>
+        Number(b.exact) - Number(a.exact)
+        || b.score - a.score
+        || b.theme.unitIds.size - a.theme.unitIds.size);
+
+    const institutionResults = exactCountry ? [] : institutionSearchIndex
+      .map((record) => {
+        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        if (!scored) return null;
+        return { institution: record.institution, ...scored };
+      })
+      .filter((match) => match && (!exactCities.size || exactCities.has(match.institution.city)))
+      .sort((a, b) =>
+        b.score - a.score
+        || b.institution.talkCount - a.institution.talkCount
+        || a.institution.name.localeCompare(b.institution.name, "zh-CN"));
+
+    const themeUnitScores = new Map();
+    themeResults.forEach((result) => {
+      result.theme.unitIds.forEach((id) => {
+        const institution = institutionById.get(id);
+        if (!institution) return;
+        const previous = themeUnitScores.get(id);
+        if (!previous || result.score > previous.score) {
+          themeUnitScores.set(id, {
+            institution,
+            score: result.score,
+            matchedTitle: "",
+            matchedSpeaker: "",
+            matchedTheme: result.theme.name,
+          });
+        }
+      });
+    });
+    const institutionMap = new Map();
+    institutionResults.forEach((match) => institutionMap.set(match.institution.id, match));
+    themeUnitScores.forEach((match, id) => {
+      const existing = institutionMap.get(id);
+      if (!existing) institutionMap.set(id, match);
+      else if (!existing.matchedTheme) existing.matchedTheme = match.matchedTheme;
+    });
+    const mergedInstitutions = Array.from(institutionMap.values()).sort((a, b) =>
+      b.score - a.score
+      || b.institution.talkCount - a.institution.talkCount
+      || a.institution.name.localeCompare(b.institution.name, "zh-CN"));
+
+    const lectureResults = exactCountry ? [] : lectureSearchIndex
+      .map((record) => {
+        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        if (!scored) return null;
+        return {
+          talk: record.talk,
+          institution: record.institution,
+          score: scored.score,
+          matchedTheme: scored.matchedTheme,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) =>
+        b.score - a.score
+        || String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+        || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+    const lectureMap = new Map();
+    lectureResults.forEach((result) => lectureMap.set(result.talk.id, result));
+    themeResults.forEach((result) => {
+      result.theme.talks.forEach((entry) => {
+        if (lectureMap.has(entry.talk.id)) return;
+        lectureMap.set(entry.talk.id, {
+          talk: entry.talk,
+          institution: entry.units[0],
+          score: result.score,
+          matchedTheme: result.theme.name,
         });
       });
-      return found.slice(0, 5);
-    })();
-    state.searchLectures = lectureMatches;
+    });
+    const mergedLectures = Array.from(lectureMap.values()).sort((a, b) =>
+      b.score - a.score
+      || String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+      || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+
+    state.searchCountries = countryResults.map((result) => result.country);
+    state.searchMatches = mergedInstitutions.map((result) => result.institution);
+    state.searchLectures = mergedLectures;
 
     container.replaceChildren();
-    countryMatches.forEach((country) => {
+    countryResults.forEach((result) => {
+      const country = result.country;
       const button = createElement("button", "search-result is-country");
       button.type = "button";
       button.title = `放大${country.name}，查看该国单位`;
@@ -1735,35 +2248,112 @@
       button.addEventListener("click", () => selectCountry(country.id));
       container.append(button);
     });
-    matches.forEach((institution) => {
+
+    const themeLimit = state.searchExpanded ? themeResults.length : Math.min(2, themeResults.length);
+    const visibleThemes = themeResults.slice(0, themeLimit);
+    visibleThemes.forEach((result) => {
+      const theme = result.theme;
+      const button = createElement("button", "search-result is-theme");
+      button.type = "button";
+      button.style.setProperty("--theme-color", theme.color);
+      button.title = `查看${theme.name}主题下的单位与讲座`;
+      button.setAttribute("aria-label", `查看${theme.name}主题，${theme.unitIds.size}家单位，${theme.talks.length}场讲座`);
+      button.append(createElement("strong", "", theme.name));
+      const meta = createElement("span");
+      meta.append(createElement("em", "search-theme-badge", "主题"));
+      meta.append(document.createTextNode(` ${theme.unitIds.size} 家单位 · ${theme.talks.length} 场讲座 · 点击查看全部`));
+      button.append(meta);
+      button.addEventListener("click", (event) => {
+        // Re-rendering replaces this button before the document click handler
+        // runs; stop propagation so the expanded theme list is not closed.
+        event.stopPropagation();
+        state.searchExpanded = true;
+        state.searchActiveIndex = -1;
+        state.searchQuery = normalizeSearchText(theme.name);
+        input.value = theme.name;
+        renderSearchResults(theme.name);
+        input.focus();
+      });
+      container.append(button);
+    });
+
+    const unitLimit = state.searchExpanded
+      ? mergedInstitutions.length
+      : Math.max(0, 8 - countryResults.length - visibleThemes.length);
+    const visibleInstitutions = mergedInstitutions.slice(0, unitLimit);
+    visibleInstitutions.forEach((match) => {
+      const institution = match.institution;
       const button = createElement("button", "search-result");
       button.type = "button";
       button.title = `定位到${institution.name}，不会打开新页面`;
       button.setAttribute("aria-label", `在地球上定位${institution.name}，${displayLocation(institution)}`);
       button.append(createElement("strong", "", institution.name));
-      button.append(createElement("span", "", searchResultMeta(institution, normalized)));
+      button.append(createElement("span", "", searchResultMeta(match)));
       button.addEventListener("click", () => locateInstitution(institution.id));
       container.append(button);
     });
-    lectureMatches.forEach(({ talk, institution }) => {
+
+    const lectureLimit = state.searchExpanded ? 24 : 5;
+    const visibleLectures = mergedLectures.slice(0, lectureLimit);
+    visibleLectures.forEach((result) => {
+      const { talk, institution } = result;
       const button = createElement("button", "search-result is-lecture");
       button.type = "button";
       button.title = `打开这场讲座的介绍：${talk.title}`;
       button.setAttribute("aria-label", `打开讲座${talk.title}，${talk.speakers}，${talk.term}`);
-      button.append(createElement("strong", "", talk.title));
+      button.append(createElement("strong", "", cleanTalkTitle(talk.title)));
       const meta = createElement("span");
       meta.append(createElement("em", "search-country-badge", "讲座"));
-      meta.append(document.createTextNode(` ${talk.speakers} · ${talk.term} · ${institution.name}`));
+      meta.append(document.createTextNode(` ${lectureResultMeta(result)}`));
       button.append(meta);
       button.addEventListener("click", () => {
         window.location.href = `../../dashboard-v3.html?talk=${encodeURIComponent(talk.id)}`;
       });
       container.append(button);
     });
-    if (!countryMatches.length && !matches.length && !lectureMatches.length) {
-      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、单位、讲者或讲座"));
+
+    const totalCount = countryResults.length + themeResults.length
+      + mergedInstitutions.length + mergedLectures.length;
+    const shownCount = countryResults.length + visibleThemes.length
+      + visibleInstitutions.length + visibleLectures.length;
+    if (!state.searchExpanded && totalCount > shownCount) {
+      const more = createElement(
+        "button",
+        "search-more",
+        `查看全部 ${totalCount} 条结果`,
+      );
+      more.type = "button";
+      more.addEventListener("click", (event) => {
+        // Re-rendering replaces this button before the document click handler
+        // runs; stop propagation so the fresh result list is not closed.
+        event.stopPropagation();
+        state.searchExpanded = true;
+        renderSearchResults(input.value);
+      });
+      container.append(more);
     }
+
+    if (!countryResults.length && !themeResults.length && !mergedInstitutions.length && !mergedLectures.length) {
+      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、主题、单位、城市、讲者或讲题"));
+    }
+
+    state.searchResultElements = Array.from(container.querySelectorAll(".search-result"));
+    state.searchResultElements.forEach((button, index) => {
+      button.id = `search-option-${index}`;
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-selected", "false");
+      button.addEventListener("mouseenter", () => setActiveSearchIndex(index));
+    });
+    if (state.searchActiveIndex >= state.searchResultElements.length) state.searchActiveIndex = -1;
+
     container.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    setActiveSearchIndex(state.searchActiveIndex);
+    if (status) {
+      status.textContent = totalCount
+        ? `找到 ${countryResults.length} 个国家、${themeResults.length} 个主题、${mergedInstitutions.length} 家单位、${mergedLectures.length} 场讲座`
+        : "没有找到匹配结果";
+    }
   }
 
   function bindInterface() {
@@ -1779,22 +2369,38 @@
     search.addEventListener("input", () => {
       countryList.hidden = true;
       countryToggle.setAttribute("aria-expanded", "false");
+      state.searchExpanded = false;
+      state.searchActiveIndex = -1;
       renderSearchResults(search.value);
     });
     search.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && state.searchCountries.length) {
+      const results = document.getElementById("search-results");
+      const visible = !results.hidden;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!visible || !state.searchResultElements.length) return;
         event.preventDefault();
-        selectCountry(state.searchCountries[0].id);
-      } else if (event.key === "Enter" && state.searchMatches.length) {
-        event.preventDefault();
-        locateInstitution(state.searchMatches[0].id);
-      } else if (event.key === "Enter" && state.searchLectures.length) {
-        event.preventDefault();
-        window.location.href = `../../dashboard-v3.html?talk=${encodeURIComponent(state.searchLectures[0].talk.id)}`;
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        const length = state.searchResultElements.length;
+        const current = state.searchActiveIndex;
+        const next = current < 0
+          ? (direction > 0 ? 0 : length - 1)
+          : (current + direction + length) % length;
+        setActiveSearchIndex(next);
+        return;
+      }
+      if (event.key === "Enter") {
+        if (visible && state.searchResultElements.length) {
+          event.preventDefault();
+          const index = state.searchActiveIndex >= 0
+            ? state.searchActiveIndex
+            : 0;
+          state.searchResultElements[index].click();
+        }
+        return;
       }
       if (event.key === "Escape") {
         search.value = "";
-        renderSearchResults("");
+        clearSearchResults();
         search.blur();
       }
     });
@@ -1803,11 +2409,15 @@
       countryList.hidden = !willOpen;
       countryToggle.setAttribute("aria-expanded", String(willOpen));
       document.getElementById("search-results").hidden = true;
+      search.setAttribute("aria-expanded", "false");
+      search.removeAttribute("aria-activedescendant");
     });
     document.addEventListener("click", (event) => {
       const results = document.getElementById("search-results");
       if (!results.hidden && !results.contains(event.target) && event.target !== search) {
         results.hidden = true;
+        search.setAttribute("aria-expanded", "false");
+        search.removeAttribute("aria-activedescendant");
       }
       if (!countryList.hidden && !countryList.contains(event.target) && !countryToggle.contains(event.target)) {
         countryList.hidden = true;

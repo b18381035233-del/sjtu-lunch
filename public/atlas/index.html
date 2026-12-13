@@ -45,10 +45,11 @@
 
     <label class="search-box" for="unit-search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input id="unit-search" type="search" autocomplete="off" placeholder="国家 / 单位 / 城市 / 讲者 / 讲座题目" aria-label="搜索并定位国家、单位、城市、讲者或讲座">
+      <input id="unit-search" type="search" autocomplete="off" placeholder="主题 / 国家 / 单位 / 城市 / 讲者 / 讲题" aria-label="搜索并定位主题、国家、单位、城市、讲者或讲题" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
       <kbd>ESC</kbd>
     </label>
-    <div id="search-results" class="search-results" hidden></div>
+    <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果" hidden></div>
+    <div id="search-status" class="sr-only" aria-live="polite"></div>
 
     <button id="country-toggle" class="country-toggle" type="button" aria-expanded="false" aria-controls="country-list">
       <span>国家 / 地区</span><small>选择后放大</small>
@@ -183,6 +184,7 @@
 
   <script src="assets/echarts-5.6.0.min.js"></script>
   <script src="assets/echarts-gl-2.0.9.min.js"></script>
+  <script src="assets/pinyin-pro-3.27.0.min.js"></script>
   <script src="assets/world.js"></script>
   <script src="assets/china.js"></script>
   <script src="assets/city-shanghai.js"></script>
@@ -193,6 +195,6 @@
   <script src="../catalog.js"></script>
   <script src="locations.js"></script>
   <script src="catalog-adapter.js"></script>
-  <script src="app.js?v=20261217b"></script>
+  <script src="app.js?v=20261227"></script>
 </body>
 </html>
