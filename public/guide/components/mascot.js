@@ -250,12 +250,9 @@
   }
 
   function initIntro(done = () => {}) {
-    const key = "sjtu-lunch:intro-seen-v1";
     const template = document.getElementById("introTemplate");
     if (!template) return done();
-    try {
-      if (localStorage.getItem(key)) return done();
-    } catch {}
+    /* 每次打开/刷新都放一次开场层，不再记录“看过” */
 
     function show() {
       const overlay = template.content.firstElementChild.cloneNode(true);
@@ -290,7 +287,6 @@
       function dismiss() {
         if (leaving) return;
         leaving = true;
-        try { localStorage.setItem(key, "1"); } catch {}
         clearTimeout(typing);
         clearTimeout(autoClose);
         document.removeEventListener("keydown", onKey);
