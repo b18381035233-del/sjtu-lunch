@@ -561,6 +561,7 @@
       submitButton.disabled=true;
       submitButton.textContent='检索中…';
       $('#guideHint').textContent=`正在检索“${query}”…`;
+      setMotion('search');
       const clip=$('#guideMotion video');
       if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
       if(!n){
@@ -584,17 +585,62 @@
         setView('catalog');
       },480);
     };
+    /* AI 推荐：一次三场随机午餐会，「换一批」换一组，累计第六次放看板娘彩蛋 */
+    const REC_SIZE=3;
+    const SWAP_LIMIT=6;
+    const recsBox=$('#guideRecs');
+    const swapButton=$('#guideSwap');
+    const swapCountLabel=$('#guideSwapCount');
+    let recIds=[];
+    let swapTimes=0;
+    let motionMode='';
+    const setMotion=mode=>{
+      const target=mode==='search'?'search':'bow';
+      const holder=$('#guideMotion');
+      if(motionMode===target&&holder.firstElementChild) return;
+      motionMode=target;
+      holder.innerHTML=reducedMotion.matches
+        ?'<img src="public/guide/assets/cover_mascot.png" alt="午餐会向导">'
+        :kit.mascotVideo(target);
+      const clip=holder.querySelector('video');
+      if(clip){clip.muted=true;clip.play().catch(()=>{});}
+      holder.dataset.mode=target;
+      holder.setAttribute('aria-label',target==='search'?'看板娘正在检索':'看板娘在推荐');
+    };
+    const pickRecs=()=>{
+      const pool=filteredRows().filter(row=>row.status==='linked');
+      const fresh=pool.filter(row=>!recIds.includes(row.id));
+      const source=fresh.length>=REC_SIZE?fresh:pool;
+      const shuffled=source.slice();
+      for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+      return shuffled.slice(0,REC_SIZE);
+    };
+    const renderRecs=rows=>{
+      recIds=rows.map(row=>row.id);
+      recsBox.innerHTML=rows.map(row=>`<button type="button" class="guide-rec" data-guide-rec="${row.id}">
+        <span class="guide-rec-face">${speakerMarkup(row,true)}</span>
+        <span class="guide-rec-text"><b>${esc(row.title)}</b><small>${esc(row.speaker||'旧记录未提供姓名')} · ${esc(row.term)}${row.bvid?' · 有回放':''}</small></span>
+        <span class="guide-rec-go" aria-hidden="true">↗</span></button>`).join('');
+      $$('#guideRecs [data-guide-rec]').forEach(button=>{
+        button.onclick=()=>{guide.close();openLecture(button.dataset.guideRec);};
+      });
+    };
+    const rollRecs=()=>{
+      const rows=pickRecs();
+      if(!rows.length){
+        recsBox.innerHTML='<p class="guide-rec-empty">当前筛选里没有可推荐的场次。</p>';
+        return;
+      }
+      renderRecs(rows);
+    };
     const launch=()=>{
       resetSearchButton();
       $('#guideHint').textContent=baseHint();
       searchInput.value=state.query||'';
       $('#guidePick').disabled=!filteredRows().some(row=>row.bvid);
-      $('#guideMotion').innerHTML=reducedMotion.matches?'<img src="public/guide/assets/cover_mascot.png" alt="">':kit.mascotVideo('think');
-      const clip=$('#guideMotion video');
-      if(clip) {
-        clip.muted=true;
-        clip.play().catch(()=>{});
-      }
+      // AI 推荐态也用搜索动画（推荐者鞠躬动画在小尺寸下不好看）
+      setMotion('search');
+      rollRecs();
       guide.showModal();
       if(innerWidth>800)setTimeout(()=>{if(guide.open)searchInput.focus({preventScroll:true});},60);
     };
@@ -610,11 +656,24 @@
     // 单击打开向导，连点六下触发飞行彩蛋。
     kit.bindRepeatTrigger(avatar,{times:6,onSingle:launch});
     avatar.setAttribute('aria-label','打开午餐会向导');
-    // 向导里的看板娘：单击重放检索动画，不再承担六连击。
+    // 向导里的看板娘：单击重放当前动画（推荐 / 检索），不再承担六连击。
     $('#guideMotion').addEventListener('click',()=>{
       const clip=$('#guideMotion video');
       if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
-      $('#guideHint').textContent=baseHint();
+    });
+    // 换一批：每组三场，累计第六次触发飞行彩蛋并从头计数
+    swapButton.addEventListener('click',()=>{
+      swapTimes+=1;
+      swapCountLabel.textContent=String((swapTimes%SWAP_LIMIT)||SWAP_LIMIT);
+      rollRecs();
+      recsBox.classList.remove('pop');void recsBox.offsetWidth;recsBox.classList.add('pop');
+      if(swapTimes>=SWAP_LIMIT){
+        swapTimes=0;
+        swapCountLabel.textContent='1';
+        // 彩蛋层在 <dialog> 的 top layer 之下，先收掉向导再放飞行彩蛋，避免被遮住
+        guide.close();
+        setTimeout(()=>kit.flyMascot(),260);
+      }
     });
     const video=avatar.querySelector('video');
     const motion=()=>{
@@ -646,7 +705,8 @@
     $('#guideSearchForm').onsubmit=event=>{event.preventDefault();applySearch();};
     searchInput.addEventListener('input',()=>{
       const query=searchInput.value.trim();
-      if(!query){$('#guideHint').textContent=baseHint();return;}
+      if(!query){$('#guideHint').textContent=baseHint();setMotion('search');return;}
+      setMotion('search');
       const n=countSearch(query);
       $('#guideHint').textContent=n?`找到 ${n} 场。按「搜索」进入目录。`:'没有相关记录。换个词试试。';
     });
@@ -660,7 +720,7 @@
       $('.notebook').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
     };
     $('#guideSeries').onclick=()=>{guide.close();openInfo('series');};
-    guide.addEventListener('close',()=>{$('#guideMotion').replaceChildren();$('#guideSearch').value='';resetSearchButton();});
+    guide.addEventListener('close',()=>{$('#guideMotion').replaceChildren();motionMode='';$('#guideSearch').value='';resetSearchButton();});
   }
 
   // Share public routes only. Personal search text and saved lectures stay on this device.
