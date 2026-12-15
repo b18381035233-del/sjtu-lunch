@@ -667,8 +667,14 @@
       // 第一次点就把飞行帧和爆字丢进缓存，第六次触发时不用现下载
       if(!warmedFrames){
         warmedFrames=true;
-        for(let n=1;n<=15;n++) new Image().src='public/guide/assets/fly_'+n+'.png';
-        new Image().src='public/guide/assets/burst_text.png?v=20261215e';
+        for(let n=1;n<=15;n++){
+          const im=new Image();
+          im.src='public/guide/assets/fly_'+n+'.png';
+          if(im.decode) im.decode().catch(()=>{});
+        }
+        const bt=new Image();
+        bt.src='public/guide/assets/burst_text.png?v=20261215e';
+        if(bt.decode) bt.decode().catch(()=>{});
       }
       swapTimes+=1;
       swapCountLabel.textContent=String((swapTimes%SWAP_LIMIT)||SWAP_LIMIT);
