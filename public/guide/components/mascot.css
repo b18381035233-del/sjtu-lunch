@@ -87,22 +87,22 @@ body.intro-open{overflow:hidden}
 .fly-mascot::before{content:"";position:absolute;inset:-16%;pointer-events:none;
   background:radial-gradient(circle at 50% 55%,rgba(56,189,248,.34),transparent 62%)}
 .fly-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.fly-mascot .fr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:0;will-change:opacity;}
-.fly-mascot .fr.f1{animation:fr1 .8s steps(1) infinite}
-.fly-mascot .fr.f2{animation:fr2 .8s steps(1) infinite}
-.fly-mascot .fr.f3{animation:fr3 .8s steps(1) infinite}
-.fly-mascot .fr.f4{animation:fr4 .8s steps(1) infinite}
-.fly-mascot .fr.f5{animation:fr5 .8s steps(1) infinite}
-.fly-mascot .fr.f6{animation:fr6 .8s steps(1) infinite}
-.fly-mascot .fr.f7{animation:fr7 .8s steps(1) infinite}
-.fly-mascot .fr.f8{animation:fr8 .8s steps(1) infinite}
-.fly-mascot .fr.f9{animation:fr9 .8s steps(1) infinite}
-.fly-mascot .fr.f10{animation:fr10 .8s steps(1) infinite}
-.fly-mascot .fr.f11{animation:fr11 .8s steps(1) infinite}
-.fly-mascot .fr.f12{animation:fr12 .8s steps(1) infinite}
-.fly-mascot .fr.f13{animation:fr13 .8s steps(1) infinite}
-.fly-mascot .fr.f14{animation:fr14 .8s steps(1) infinite}
-.fly-mascot .fr.f15{animation:fr15 .8s steps(1) infinite}
+.fly-mascot .fr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:0;}
+.fly-mascot .fr.f1{animation:fr1 .55s steps(1) infinite}
+.fly-mascot .fr.f2{animation:fr2 .55s steps(1) infinite}
+.fly-mascot .fr.f3{animation:fr3 .55s steps(1) infinite}
+.fly-mascot .fr.f4{animation:fr4 .55s steps(1) infinite}
+.fly-mascot .fr.f5{animation:fr5 .55s steps(1) infinite}
+.fly-mascot .fr.f6{animation:fr6 .55s steps(1) infinite}
+.fly-mascot .fr.f7{animation:fr7 .55s steps(1) infinite}
+.fly-mascot .fr.f8{animation:fr8 .55s steps(1) infinite}
+.fly-mascot .fr.f9{animation:fr9 .55s steps(1) infinite}
+.fly-mascot .fr.f10{animation:fr10 .55s steps(1) infinite}
+.fly-mascot .fr.f11{animation:fr11 .55s steps(1) infinite}
+.fly-mascot .fr.f12{animation:fr12 .55s steps(1) infinite}
+.fly-mascot .fr.f13{animation:fr13 .55s steps(1) infinite}
+.fly-mascot .fr.f14{animation:fr14 .55s steps(1) infinite}
+.fly-mascot .fr.f15{animation:fr15 .55s steps(1) infinite}
 @keyframes fr1{0%,6.6%{opacity:1}7%,100%{opacity:0}}
 @keyframes fr2{0%,6.6%{opacity:0}7%,13.3%{opacity:1}14%,100%{opacity:0}}
 @keyframes fr3{0%,13.3%{opacity:0}14%,20%{opacity:1}21%,100%{opacity:0}}
