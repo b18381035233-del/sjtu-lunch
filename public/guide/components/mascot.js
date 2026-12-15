@@ -353,14 +353,53 @@
           enterBoard();
         }
       }
-      /* 退场：看板娘向左平移、对话框下沉淡出，整层在语音播完的同一刻透明 → 直接落到看板 */
+      /* 退场：看板娘平移交给 Web Animations（合成器驱动，不受 CSS 类动画冲突），
+         对话框与整层用内联 transition，三者共用同一个时长 = 语音时长 */
+      function runOut(total) {
+        const dialog = overlay.querySelector(".intro-dialog");
+        const dur = Math.max(300, total || FALLBACK_MS);
+        overlay.style.transition = "opacity 600ms ease " + Math.round(dur * 0.72) + "ms";
+        overlay.style.opacity = "0";
+        if (hero) {
+          const w = hero.getBoundingClientRect().width || 320;
+          hero.style.animation = "none";
+          hero.style.willChange = "transform,opacity";
+          const keys = [
+            { transform: "translateX(0px) rotate(0deg)", opacity: 1 },
+            { transform: "translateX(" + Math.round(-1.3 * w) + "px) rotate(-3deg)", opacity: 0.85 }
+          ];
+          const opt = { duration: dur, easing: "cubic-bezier(.42,0,.58,1)", fill: "forwards" };
+          if (hero.animate) { try { hero.animate(keys, opt); } catch (e) {} }
+          else {
+            /* 老内核兜底：逐帧推 */
+            const t0 = performance.now();
+            (function step() {
+              const p = Math.min(1, (performance.now() - t0) / dur);
+              const e = p * p * (3 - 2 * p);
+              hero.style.transform = "translateX(" + (-1.3 * w * e).toFixed(1) + "px) rotate(" + (-3 * e).toFixed(2) + "deg)";
+              if (p < 1) requestAnimationFrame(step);
+            })();
+          }
+        }
+        if (dialog) {
+          dialog.style.transition =
+            "transform " + dur + "ms ease, opacity " + Math.round(dur * 0.45) + "ms ease " + Math.round(dur * 0.5) + "ms";
+          dialog.style.transform = "translateY(22px) scale(.985)";
+          dialog.style.opacity = "0";
+        }
+      }
+      /* 唯一的出口：点「进入看板」→ 语音起播 + 看板娘同时平移，语音播完就落到看板 */
+      function enterBoard() {
+        if (leaving) return;
+        dismiss(beginVoice());
+      }
       function dismiss(dur) {
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
         document.removeEventListener("keydown", onKey);
         const total = reduce ? 0 : Math.max(700, Math.min(dur || FALLBACK_MS, 8000));
-        overlay.style.setProperty("--intro-out", total + "ms");
+        if (!reduce) runOut(total);
         overlay.classList.add("leaving");
         let finished = false;
         let timer = 0;
@@ -368,21 +407,18 @@
           if (finished) return;
           finished = true;
           clearTimeout(timer);
+          overlay.style.transition = reduce ? "none" : "opacity .12s ease";
+          overlay.style.opacity = "0";
           overlay.classList.add("away");
           document.body.classList.remove("intro-open");
           setTimeout(function () {
             overlay.remove();
             done();
-          }, reduce ? 0 : 200);
+          }, reduce ? 0 : 130);
         }
-        timer = setTimeout(finish, total + 80);
+        timer = setTimeout(finish, total + 90);
         /* 语音真的播完就立刻收尾，比定时更准 */
         if (voice) voice.addEventListener("ended", finish, { once: true });
-      }
-      /* 唯一的出口：点「进入看板」→ 语音起播 + 同时开始退场动画 */
-      function enterBoard() {
-        if (leaving) return;
-        dismiss(beginVoice());
       }
       /* 遮罩上随便点、拖、滑都不再关闭，只把没打完的字补全 */
       let downX = null, downY = null;
