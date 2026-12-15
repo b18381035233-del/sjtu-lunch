@@ -30,9 +30,27 @@
   }
 
   /* ---------------- 组件 3：抽屉 / 弹层视频位 ---------------- */
+  /* mode: "bow"（推荐、无回放致歉）| "search" / "think"（检索中） */
   function mascotVideo(mode) {
     const src = asset(mode === "bow" ? "anim_bow.mp4" : "anim_search.mp4");
     return '<video src="' + src + '" autoplay loop muted playsinline></video>';
+  }
+
+  /* 图片预加载：先确认能拿到再上屏，失败时换一次带时间戳的地址，仍失败就退回无图布局 */
+  function loadImage(src, timeout) {
+    return new Promise(function (resolve) {
+      let done = false;
+      const img = new Image();
+      const finish = function (ok) {
+        if (done) return;
+        done = true;
+        resolve(ok);
+      };
+      img.onload = function () { finish(img.naturalWidth > 0); };
+      img.onerror = function () { finish(false); };
+      img.src = src;
+      setTimeout(function () { finish(false); }, timeout || 2600);
+    });
   }
 
   /* ---------------- 组件 2：举牌动画按钮 ---------------- */
@@ -246,16 +264,18 @@
       const button = overlay.querySelector(".intro-skip");
       const line = cfg.intro.text;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const heroSrc = asset(cfg.intro.hero);
+      let i = 0, typing, autoClose, leaving = false, typed = false, mounted = false;
       overlay.setAttribute("aria-label", line);
       if (hero) {
-        hero.src = asset(cfg.intro.hero);
+        hero.src = heroSrc;
         hero.alt = cfg.intro.name || "";
+        hero.decoding = "async";
+        hero.width = 128;
+        hero.height = 160;
       }
       overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
       button.textContent = cfg.intro.skip || "进入看板";
-      document.body.appendChild(overlay);
-      document.body.classList.add("intro-open");
-      let i = 0, typing, autoClose, leaving = false, typed = false;
       function type() {
         text.textContent = line.slice(0, ++i);
         if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
@@ -299,14 +319,45 @@
         dismiss();
       });
       document.addEventListener("keydown", onKey);
-      if (reduce) {
-        text.textContent = line;
-        typed = true;
-      } else {
-        typing = setTimeout(type, 240);
+
+      /* 图片先就绪再上屏：拿不到封面就不放遮罩，改放无立绘的版式，绝不留空白封面 */
+      function mount() {
+        if (mounted) return;
+        mounted = true;
+        document.body.appendChild(overlay);
+        document.body.classList.add("intro-open");
+        if (reduce) {
+          text.textContent = line;
+          typed = true;
+        } else {
+          typing = setTimeout(type, 240);
+        }
+        autoClose = setTimeout(dismiss, 4600);
+        button.focus({ preventScroll: true });
       }
-      autoClose = setTimeout(dismiss, 4600);
-      button.focus({ preventScroll: true });
+      function failHero() {
+        if (!hero) return;
+        hero.remove();
+        overlay.classList.add("intro-no-hero");
+      }
+      // 背景图只是底纹，加载失败不影响文字层
+      loadImage(asset("intro_bg.jpg"), 2000);
+      if (!hero) {
+        mount();
+        return;
+      }
+      loadImage(heroSrc, 2600).then(function (ok) {
+        if (ok) return mount();
+        // 可能是缓存里存了一次失败响应，换时间戳再试一次
+        const bust = heroSrc + (heroSrc.indexOf("?") > -1 ? "&" : "?") + "r=" + Date.now();
+        return loadImage(bust, 2600).then(function (ok2) {
+          if (ok2) hero.src = bust;
+          else failHero();
+          mount();
+        });
+      });
+      // 兜底：网络再慢也不能把开场层吞掉
+      setTimeout(mount, 3400);
     }
 
     // 后台标签页或预渲染里不算“看过”，等真正可见再放，避免时有时无。

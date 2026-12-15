@@ -19,7 +19,7 @@
 body.intro-open{overflow:hidden}
 #introOverlay{
   position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
-  background:#0B2A5B url("../assets/intro_bg.jpg") center/cover no-repeat;
+  background:#0B2A5B url("../assets/intro_bg.jpg") center top/cover no-repeat;
   transition:opacity .5s ease;
 }
 #introOverlay.away{opacity:0;pointer-events:none}
@@ -32,6 +32,11 @@ body.intro-open{overflow:hidden}
   transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .8s ease;
   animation:heroIn .7s cubic-bezier(.2,.8,.3,1) both}
 .intro-hero.leave{transform:translateX(-140%) rotate(-6deg);opacity:0}
+/* 封面图取不到时的退路：不留空白区域，对话框居中铺开 */
+#introOverlay.intro-no-hero .intro-dialog{left:9%;right:9%;bottom:12%;max-width:none}
+#introOverlay.intro-no-hero .intro-text{min-height:4.2em}
+#introOverlay.intro-no-hero::after{content:"";position:absolute;left:-8%;bottom:-10%;width:46%;height:70%;pointer-events:none;
+  background:radial-gradient(circle at 40% 60%,rgba(103,190,249,.22),transparent 62%)}
 @keyframes heroIn{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
 .intro-dialog{position:absolute;left:34%;right:4%;bottom:6%;max-width:820px;z-index:2;
   padding:22px 28px 20px;border-radius:18px;border:1.5px solid rgba(42,120,214,.45);
@@ -48,18 +53,12 @@ body.intro-open{overflow:hidden}
   background:rgba(42,120,214,.06);color:#1E5FBF;font:inherit;font-size:12px;cursor:pointer}
 .intro-skip:hover,.intro-skip:focus-visible{background:rgba(42,120,214,.14);outline-color:#2A78D6}
 @media (max-width:768px){
-  #introOverlay{background:
-    linear-gradient(180deg,rgba(11,42,91,0) 0,rgba(11,42,91,0) 24vh,#0B2A5B 42vh),
-    url("../assets/intro_bg.jpg") center top / auto 44vh no-repeat #0B2A5B}
   .intro-hero{left:1%;bottom:15%;height:48%;max-height:none}
   .intro-dialog{left:5%;right:5%;bottom:4%;padding:18px 19px 17px}
   .intro-text{font-size:15px;min-height:3.2em}
   .intro-skip{position:static;display:block;margin:12px 0 0 auto}
 }
 @media(max-aspect-ratio:1/1){
-  #introOverlay{background:
-    linear-gradient(180deg,rgba(11,42,91,0) 0,rgba(11,42,91,0) 22vh,#0B2A5B 38vh),
-    url("../assets/intro_bg.jpg") center top / auto 40vh no-repeat #0B2A5B}
   .intro-hero{bottom:18%;height:44%}
 }
 @media(max-height:540px) and (orientation:landscape){
