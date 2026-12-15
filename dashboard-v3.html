@@ -139,6 +139,8 @@
 <dialog id="guideDialog" class="notes-dialog" aria-label="午餐会向导">
   <div class="dialog-top"><strong>午餐会向导</strong><button class="icon-button close-dialog" aria-label="关闭向导">×</button></div>
   <div class="guide-body"><div class="guide-welcome"><button type="button" id="guideMotion" aria-label="午餐会向导"></button><div><h2>找一场讲座</h2><p id="guideHint"></p></div></div>
+  <div class="guide-recs-head"><span>AI 推荐 · 随机几场</span><button type="button" id="guideSwap">换一批 <b id="guideSwapCount">1</b></button></div>
+  <div class="guide-recs" id="guideRecs" aria-live="polite" aria-label="AI 随机推荐的午餐会"></div>
   <form class="guide-search" id="guideSearchForm" role="search">
     <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目，或一个具体的词" aria-label="搜索讲座"></label>
     <button type="submit" class="outline-button">搜索</button>
