@@ -20,7 +20,8 @@
       skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒
       hero: "cover_mascot.png",
-      bg: "intro_bg.jpg"
+      bg: "intro_bg.jpg",
+      voice: "intro_voice.wav"    // 开场白配音，可留空
     }
   };
 
@@ -316,6 +317,38 @@
       }
       overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
       button.textContent = cfg.intro.skip || "进入看板";
+
+      /* 开场白语音：能自动播就自动播，被浏览器拦下就露出按钮让用户点一下 */
+      const voiceBtn = overlay.querySelector(".intro-voice");
+      const voiceSrc = cfg.intro.voice ? asset(cfg.intro.voice) + "?v=20261215g" : "";
+      let voice = null;
+      function stopVoice() {
+        if (voice && !voice.paused) { try { voice.pause(); } catch (e) {} }
+      }
+      function playVoice() {
+        if (!voiceSrc) return;
+        if (!voice) {
+          voice = new Audio();
+          voice.preload = "auto";
+          voice.src = voiceSrc;
+          voice.addEventListener("ended", function () {
+            if (voiceBtn) { voiceBtn.hidden = false; voiceBtn.textContent = "🔊 重听开场白"; }
+          });
+        }
+        try { voice.currentTime = 0; } catch (e) {}
+        const p = voice.play();
+        if (p && p.then) {
+          p.then(function () { if (voiceBtn) voiceBtn.hidden = true; })
+            .catch(function () { if (voiceBtn) voiceBtn.hidden = false; });
+        }
+      }
+      if (voiceBtn) {
+        voiceBtn.hidden = true;
+        voiceBtn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          playVoice();
+        });
+      }
       function type() {
         text.textContent = line.slice(0, ++i);
         if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
@@ -331,6 +364,7 @@
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
+        stopVoice();
         document.removeEventListener("keydown", onKey);
         if (hero) hero.classList.add("leave");
         setTimeout(() => {
@@ -350,6 +384,7 @@
       }, { passive: true });
       overlay.addEventListener("pointerup", (event) => {
         if (event.target.closest(".intro-skip")) return;
+        if (event.target.closest(".intro-voice")) return;
         if (downX === null) return;
         const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
         downX = null;
@@ -381,6 +416,7 @@
           typing = setTimeout(type, 240);
         }
         button.focus({ preventScroll: true });
+        playVoice();
         /* 空闲时先把彩蛋里的爆字图拉进缓存，免得真触发时现下载 */
         const warm = function () { new Image().src = asset("burst_text.png") + "?v=20261215e"; };
         if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 });
