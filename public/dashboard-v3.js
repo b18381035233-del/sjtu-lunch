@@ -662,7 +662,14 @@
       if(clip){clip.currentTime=0;clip.play().catch(()=>{});}
     });
     // 换一批：每组三场，累计第六次触发飞行彩蛋并从头计数
+    let warmedFrames=false;
     swapButton.addEventListener('click',()=>{
+      // 第一次点就把飞行帧和爆字丢进缓存，第六次触发时不用现下载
+      if(!warmedFrames){
+        warmedFrames=true;
+        for(let n=1;n<=15;n++) new Image().src='public/guide/assets/fly_'+n+'.png';
+        new Image().src='public/guide/assets/burst_text.png?v=20261215e';
+      }
       swapTimes+=1;
       swapCountLabel.textContent=String((swapTimes%SWAP_LIMIT)||SWAP_LIMIT);
       rollRecs();
