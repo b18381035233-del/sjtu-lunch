@@ -320,19 +320,27 @@
       button.innerHTML = (cfg.intro.voice ? '<span class="intro-skip-ico" aria-hidden="true">🔊</span>' : "") +
         (cfg.intro.skip || "进入看板");
 
-      /* 开场白语音：能自动播就自动播；被浏览器拦下就等点「进入看板」时一起播 */
+      /* 开场白语音：只在点「进入看板」那一刻播放，播放多久，看板娘就平移多久 */
       const voiceSrc = cfg.intro.voice ? asset(cfg.intro.voice) + "?v=20261215g" : "";
+      const FALLBACK_MS = 2300;
       let voice = null;
-      function playVoice() {
-        if (!voiceSrc) return;
-        if (voice && !voice.paused) return;
+      function ensureVoice() {
+        if (!voiceSrc) return null;
         if (!voice) {
           voice = new Audio();
           voice.preload = "auto";
           voice.src = voiceSrc;
         }
-        try { voice.currentTime = 0; } catch (e) {}
-        try { const p = voice.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        return voice;
+      }
+      /* 起播，并返回这次退场动画该用的时长（毫秒） */
+      function beginVoice() {
+        const v = ensureVoice();
+        if (!v) return FALLBACK_MS;
+        const known = (v.duration && isFinite(v.duration) && v.duration > 0.4) ? Math.round(v.duration * 1000) : 0;
+        try { v.currentTime = 0; } catch (e) {}
+        try { const p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        return known || FALLBACK_MS;
       }
       function type() {
         text.textContent = line.slice(0, ++i);
@@ -345,25 +353,36 @@
           enterBoard();
         }
       }
-      function dismiss() {
+      /* 退场：看板娘向左平移、对话框下沉淡出，整层在语音播完的同一刻透明 → 直接落到看板 */
+      function dismiss(dur) {
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
         document.removeEventListener("keydown", onKey);
-        if (hero) hero.classList.add("leave");
-        setTimeout(() => {
+        const total = reduce ? 0 : Math.max(700, Math.min(dur || FALLBACK_MS, 8000));
+        overlay.style.setProperty("--intro-out", total + "ms");
+        overlay.classList.add("leaving");
+        let finished = false;
+        let timer = 0;
+        function finish() {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
           overlay.classList.add("away");
           document.body.classList.remove("intro-open");
-        }, reduce ? 0 : 380);
-        setTimeout(() => {
-          overlay.remove();
-          done();
-        }, reduce ? 0 : 980);
+          setTimeout(function () {
+            overlay.remove();
+            done();
+          }, reduce ? 0 : 200);
+        }
+        timer = setTimeout(finish, total + 80);
+        /* 语音真的播完就立刻收尾，比定时更准 */
+        if (voice) voice.addEventListener("ended", finish, { once: true });
       }
-      /* 唯一的出口：点「进入看板」。顺带把开场白语音放出来（晚一点也照样能听完） */
+      /* 唯一的出口：点「进入看板」→ 语音起播 + 同时开始退场动画 */
       function enterBoard() {
-        playVoice();
-        dismiss();
+        if (leaving) return;
+        dismiss(beginVoice());
       }
       /* 遮罩上随便点、拖、滑都不再关闭，只把没打完的字补全 */
       let downX = null, downY = null;
@@ -403,7 +422,7 @@
           typing = setTimeout(type, 240);
         }
         button.focus({ preventScroll: true });
-        playVoice();
+        ensureVoice(); /* 只加载不播：等点「进入看板」才出声，时长也靠它算 */
         /* 空闲时先把彩蛋里的爆字图拉进缓存，免得真触发时现下载 */
         const warm = function () { new Image().src = asset("burst_text.png") + "?v=20261215e"; };
         if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 });
