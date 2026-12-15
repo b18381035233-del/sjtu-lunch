@@ -262,7 +262,7 @@
       const line = cfg.intro.text;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const heroSrc = asset(cfg.intro.hero);
-      let i = 0, typing, autoClose, leaving = false, typed = false, mounted = false;
+      let i = 0, typing, leaving = false, typed = false, mounted = false;
       overlay.setAttribute("aria-label", line);
       if (hero) {
         hero.src = heroSrc;
@@ -288,7 +288,6 @@
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
-        clearTimeout(autoClose);
         document.removeEventListener("keydown", onKey);
         if (hero) hero.classList.add("leave");
         setTimeout(() => {
@@ -328,7 +327,6 @@
         } else {
           typing = setTimeout(type, 240);
         }
-        autoClose = setTimeout(dismiss, 4600);
         button.focus({ preventScroll: true });
       }
       function failHero() {
