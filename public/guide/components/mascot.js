@@ -316,38 +316,23 @@
         hero.height = 160;
       }
       overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
-      button.textContent = cfg.intro.skip || "进入看板";
+      /* 语音不再单独占一个按钮，合进「进入看板」里：按钮带喇叭图标 */
+      button.innerHTML = (cfg.intro.voice ? '<span class="intro-skip-ico" aria-hidden="true">🔊</span>' : "") +
+        (cfg.intro.skip || "进入看板");
 
-      /* 开场白语音：能自动播就自动播，被浏览器拦下就露出按钮让用户点一下 */
-      const voiceBtn = overlay.querySelector(".intro-voice");
+      /* 开场白语音：能自动播就自动播；被浏览器拦下就等点「进入看板」时一起播 */
       const voiceSrc = cfg.intro.voice ? asset(cfg.intro.voice) + "?v=20261215g" : "";
       let voice = null;
-      function stopVoice() {
-        if (voice && !voice.paused) { try { voice.pause(); } catch (e) {} }
-      }
       function playVoice() {
         if (!voiceSrc) return;
+        if (voice && !voice.paused) return;
         if (!voice) {
           voice = new Audio();
           voice.preload = "auto";
           voice.src = voiceSrc;
-          voice.addEventListener("ended", function () {
-            if (voiceBtn) { voiceBtn.hidden = false; voiceBtn.textContent = "🔊 重听开场白"; }
-          });
         }
         try { voice.currentTime = 0; } catch (e) {}
-        const p = voice.play();
-        if (p && p.then) {
-          p.then(function () { if (voiceBtn) voiceBtn.hidden = true; })
-            .catch(function () { if (voiceBtn) voiceBtn.hidden = false; });
-        }
-      }
-      if (voiceBtn) {
-        voiceBtn.hidden = true;
-        voiceBtn.addEventListener("click", function (event) {
-          event.stopPropagation();
-          playVoice();
-        });
+        try { const p = voice.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
       }
       function type() {
         text.textContent = line.slice(0, ++i);
@@ -355,16 +340,15 @@
         else typed = true;
       }
       function onKey(event) {
-        if (event.key === "Escape") {
+        if (event.key === "Enter" && event.target === button) {
           event.preventDefault();
-          dismiss();
+          enterBoard();
         }
       }
       function dismiss() {
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
-        stopVoice();
         document.removeEventListener("keydown", onKey);
         if (hero) hero.classList.add("leave");
         setTimeout(() => {
@@ -376,7 +360,12 @@
           done();
         }, reduce ? 0 : 980);
       }
-      /* 只有“点一下”才算数：滑动/拖动（触屏滚动、选中文字）不会误关开场层 */
+      /* 唯一的出口：点「进入看板」。顺带把开场白语音放出来（晚一点也照样能听完） */
+      function enterBoard() {
+        playVoice();
+        dismiss();
+      }
+      /* 遮罩上随便点、拖、滑都不再关闭，只把没打完的字补全 */
       let downX = null, downY = null;
       overlay.addEventListener("pointerdown", (event) => {
         downX = event.clientX;
@@ -384,7 +373,6 @@
       }, { passive: true });
       overlay.addEventListener("pointerup", (event) => {
         if (event.target.closest(".intro-skip")) return;
-        if (event.target.closest(".intro-voice")) return;
         if (downX === null) return;
         const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
         downX = null;
@@ -393,13 +381,12 @@
           clearTimeout(typing);
           text.textContent = line;
           typed = true;
-          return;
         }
-        dismiss();
       });
       button.addEventListener("click", (event) => {
+        event.preventDefault();
         event.stopPropagation();
-        dismiss();
+        enterBoard();
       });
       document.addEventListener("keydown", onKey);
 
