@@ -92,10 +92,11 @@
       ck.setAttribute("aria-hidden", "true");
       document.body.appendChild(ck);
     }
-    el.innerHTML = '<img src="' + asset("burst_text.png") + '" alt="' + (altText || "必杀 数据洪流") + '">';
-    buildCracks(ck);
+    el.innerHTML = '<img src="' + asset("burst_text.png") + "?v=20261215e" + '" alt="' + (altText || "必杀 数据洪流") + '">';
     document.body.classList.add("shake");
     el.classList.add("show");
+    /* 裂纹有 78 条路径，放到下一帧再建，别挡住爆字出场 */
+    requestAnimationFrame(function () { buildCracks(ck); });
     clearTimeout(showEaster._t);
     showEaster._t = setTimeout(function () {
       el.classList.remove("show");
@@ -161,6 +162,8 @@
 
   function flyMascot() {
     if (document.getElementById("flyMascot")) return;
+    /* 爆字先上屏，再建图层与画布，别让重活拖慢出场 */
+    showEaster("必杀 数据洪流");
     const layer = document.createElement("div");
     layer.id = "flyMascot";
     layer.className = "fly-layer";
@@ -240,7 +243,6 @@
       requestAnimationFrame(draw);
     };
     if (!reduce) requestAnimationFrame(draw);
-    showEaster("必杀 数据洪流");
     setTimeout(function () { layer.remove(); }, 3200);
   }
 
@@ -273,7 +275,7 @@
       if (count === 2) {
         // Warm up these images only after the visitor interacts with the portrait.
         for (let i = 1; i <= 15; i++) new Image().src = asset("fly_" + i + ".png");
-        new Image().src = asset("burst_text.png");
+        new Image().src = asset("burst_text.png") + "?v=20261215e";
       }
       if (count === (opts.times || 6)) {
         reset();
@@ -333,8 +335,18 @@
           done();
         }, reduce ? 0 : 980);
       }
-      overlay.addEventListener("click", (event) => {
+      /* 只有“点一下”才算数：滑动/拖动（触屏滚动、选中文字）不会误关开场层 */
+      let downX = null, downY = null;
+      overlay.addEventListener("pointerdown", (event) => {
+        downX = event.clientX;
+        downY = event.clientY;
+      }, { passive: true });
+      overlay.addEventListener("pointerup", (event) => {
         if (event.target.closest(".intro-skip")) return;
+        if (downX === null) return;
+        const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
+        downX = null;
+        if (moved > 12) return;
         if (!typed) {
           clearTimeout(typing);
           text.textContent = line;
@@ -362,6 +374,10 @@
           typing = setTimeout(type, 240);
         }
         button.focus({ preventScroll: true });
+        /* 空闲时先把彩蛋里的爆字图拉进缓存，免得真触发时现下载 */
+        const warm = function () { new Image().src = asset("burst_text.png") + "?v=20261215e"; };
+        if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 });
+        else setTimeout(warm, 1200);
       }
       function failHero() {
         if (!hero) return;
