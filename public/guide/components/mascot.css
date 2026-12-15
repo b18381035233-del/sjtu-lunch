@@ -19,10 +19,24 @@
 body.intro-open{overflow:hidden}
 #introOverlay{
   position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
+  --intro-out:2300ms;
   background:#0B2A5B url("../assets/intro_bg.jpg") center top/cover no-repeat;
   transition:opacity .5s ease;
 }
 #introOverlay.away{opacity:0;pointer-events:none}
+/* 退场全过程：前 62% 保持不透明（只看板娘平移），末段整层淡开，语音结束正好露出看板 */
+#introOverlay.leaving{animation:introSweep var(--intro-out) cubic-bezier(.5,0,.85,.3) forwards}
+@keyframes introSweep{0%{opacity:1}62%{opacity:1}100%{opacity:0}}
+#introOverlay.leaving .intro-hero{
+  animation:none;will-change:transform;
+  transition:transform var(--intro-out) cubic-bezier(.42,0,.58,1),opacity var(--intro-out) linear;
+  transform:translateX(-124%) rotate(-3deg);opacity:.88}
+#introOverlay.leaving .intro-dialog{
+  transition:transform var(--intro-out) cubic-bezier(.4,0,.7,1),
+             opacity calc(var(--intro-out) * .45) ease calc(var(--intro-out) * .5);
+  transform:translateY(24px) scale(.985);opacity:0}
+#introOverlay.leaving .intro-skip{opacity:0;transition:opacity 240ms ease;pointer-events:none}
+#introOverlay.leaving{cursor:default}
 #introOverlay::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,28,66,.18) 0%,rgba(7,28,66,0) 38%,rgba(7,28,66,.55) 100%)}
 .intro-deco{position:absolute;inset:0;pointer-events:none;
@@ -71,6 +85,8 @@ body.intro-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .intro-hero,.intro-text::after,body.shake main,body.shake footer,#easterToast.show,#crackLayer.show .crack-svg{animation:none!important}
   #introOverlay,#easterToast,#crackLayer{transition:none!important}
+  #introOverlay.leaving{animation:none!important}
+  #introOverlay.leaving .intro-hero,#introOverlay.leaving .intro-dialog{transition:none!important}
 }
 /* ---------- 组件 2：举牌动画按钮 ---------- */
 .mascot-btn{padding:0;border:none;background:transparent;border-radius:16px;width:100%;height:118px;min-width:0;flex:none;cursor:pointer}
