@@ -189,11 +189,16 @@
 
     const ctx = cv.getContext("2d");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const srcX = W * 0.5, srcY = H * 0.16 + 55;
     const parts = [];
-    const MAXP = 110;
+    const MAXP = 150;
     const born = performance.now();
-    let lastSpawn = born, lastPaint = 0;
+    const LIFE = 3000;
+    let mx = W * 0.5, my = H * 0.16 + 55, lastSpawn = born, tick = 0;
+
+    /* 帧图提前解码，避免首轮播放出现空白帧（看起来像小人闪） */
+    layer.querySelectorAll(".fr").forEach(function (img) {
+      if (img.decode) img.decode().catch(function () {});
+    });
 
     const rnd = function (a, b) { return a + Math.random() * (b - a); };
     const add = function (now) {
@@ -201,8 +206,8 @@
       parts.push({
         ch: Math.random() > 0.5 ? "1" : "0",
         size: Math.round(rnd(10, 22)),
-        x: srcX + rnd(-150, -20),
-        y: srcY + rnd(-70, 150),
+        x: mx - rnd(30, 150),
+        y: my + rnd(-70, 110),
         back: rnd(120, 300),
         drop: rnd(300, 560),
         rot: rnd(-30, 30),
@@ -213,32 +218,34 @@
 
     const draw = function (now) {
       if (!layer.isConnected) return;
-      if (now - born > 2600) {
+      if (now - born > LIFE) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);
         return;
       }
-      if (now - lastSpawn > 36) { add(now); add(now); lastSpawn = now; }
-      if (now - lastPaint >= 24) {
-        lastPaint = now;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, W, H);
-        ctx.textBaseline = "top";
-        ctx.fillStyle = "#4EA8FF";
-        for (let i = parts.length - 1; i >= 0; i--) {
-          const p = parts[i];
-          const k = Math.min(1, (now - p.t0) / p.dur);
-          if (k >= 1) { parts.splice(i, 1); continue; }
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, k < 0.12 ? k / 0.12 : 1 - k * 0.85);
-          ctx.translate(p.x - p.back * k, p.y + p.drop * k * k);
-          ctx.rotate(p.rot * k * Math.PI / 180);
-          const s = 1 - k * 0.5;
-          ctx.scale(s, s);
-          ctx.font = "700 " + p.size + "px Consolas, Menlo, monospace";
-          ctx.fillText(p.ch, 0, 0);
-          ctx.restore();
-        }
+      /* 每三帧跟一次小人的真实位置，数字从它身后散开 */
+      if (++tick % 3 === 0) {
+        const r = mascot.getBoundingClientRect();
+        if (r.width) { mx = r.left + r.width * 0.45; my = r.top + r.height * 0.5; }
+      }
+      if (now - lastSpawn > 30) { add(now); add(now); lastSpawn = now; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#4EA8FF";
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        const k = Math.min(1, (now - p.t0) / p.dur);
+        if (k >= 1) { parts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, k < 0.12 ? k / 0.12 : 1 - k * 0.85);
+        ctx.translate(p.x - p.back * k, p.y + p.drop * k * k);
+        ctx.rotate(p.rot * k * Math.PI / 180);
+        const s = 1 - k * 0.5;
+        ctx.scale(s, s);
+        ctx.font = "700 " + p.size + "px Consolas, Menlo, monospace";
+        ctx.fillText(p.ch, 0, 0);
+        ctx.restore();
       }
       requestAnimationFrame(draw);
     };
