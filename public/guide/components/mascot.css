@@ -83,8 +83,11 @@ body.intro-open{overflow:hidden}
 
 /* ---------- 组件 4：飞行彩蛋（15 帧精灵 + 数据流尾焰 + 爆字裂纹） ---------- */
 .fly-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
-.fly-mascot{position:absolute;top:16%;left:0;width:168px;aspect-ratio:128/160;animation:flyAcross 1.9s linear forwards}
-.fly-mascot .fr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(56,189,248,.75));opacity:0;}
+.fly-mascot{position:absolute;top:16%;left:0;width:168px;aspect-ratio:128/160;animation:flyAcross 1.9s linear forwards;will-change:transform}
+.fly-mascot::before{content:"";position:absolute;inset:-16%;pointer-events:none;
+  background:radial-gradient(circle at 50% 55%,rgba(56,189,248,.34),transparent 62%)}
+.fly-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.fly-mascot .fr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:0;will-change:opacity;}
 .fly-mascot .fr.f1{animation:fr1 .8s steps(1) infinite}
 .fly-mascot .fr.f2{animation:fr2 .8s steps(1) infinite}
 .fly-mascot .fr.f3{animation:fr3 .8s steps(1) infinite}

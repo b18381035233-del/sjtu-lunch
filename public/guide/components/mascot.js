@@ -172,40 +172,74 @@
     }
     mascot.innerHTML = frames.join("");
     layer.appendChild(mascot);
+
+    /* 数字粒子改成同一张 canvas 上绘制：一个绘制循环、一个图层，
+       不再生成成百个 DOM 节点逐帧改样式，避免掉帧 */
+    const W = window.innerWidth, H = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cv = document.createElement("canvas");
+    cv.className = "fly-canvas";
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    layer.appendChild(cv);
     document.body.appendChild(layer);
 
-    const releaseOne = function () {
-      const p = document.createElement("span");
-      p.className = "fly-bin";
-      p.textContent = Math.random() > 0.5 ? "1" : "0";
-      p.style.fontSize = (10 + Math.random() * 14).toFixed(0) + "px";
-      const r = mascot.getBoundingClientRect();
-      p.style.left = (r.left - Math.random() * 40) + "px";
-      p.style.top = (r.top - 40 + Math.random() * (r.height + 80)) + "px";
-      layer.appendChild(p);
-      const back = 120 + Math.random() * 180;
-      const drop = 300 + Math.random() * 260;
-      const rot = Math.random() * 60 - 30;
-      const dur = 1400 + Math.random() * 800;
-      const t0 = performance.now();
-      const animate = function (now) {
-        if (!layer.isConnected) return;
-        const k = Math.min(1, (now - t0) / dur);
-        const ease = k * k;
-        p.style.transform = "translate(" + (-back * k).toFixed(1) + "px," + (drop * ease).toFixed(1) + "px) rotate(" + (rot * k).toFixed(1) + "deg) scale(" + (1 - k * 0.5).toFixed(2) + ")";
-        p.style.opacity = Math.max(0, k < 0.12 ? k / 0.12 : (1 - k * 0.85)).toFixed(2);
-        p.style.filter = "blur(" + (k * 3).toFixed(1) + "px)";
-        if (k < 1) requestAnimationFrame(animate); else p.remove();
-      };
-      requestAnimationFrame(animate);
+    const ctx = cv.getContext("2d");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const srcX = W * 0.5, srcY = H * 0.16 + 55;
+    const parts = [];
+    const MAXP = 110;
+    const born = performance.now();
+    let lastSpawn = born, lastPaint = 0;
+
+    const rnd = function (a, b) { return a + Math.random() * (b - a); };
+    const add = function (now) {
+      if (parts.length >= MAXP) return;
+      parts.push({
+        ch: Math.random() > 0.5 ? "1" : "0",
+        size: Math.round(rnd(10, 22)),
+        x: srcX + rnd(-150, -20),
+        y: srcY + rnd(-70, 150),
+        back: rnd(120, 300),
+        drop: rnd(300, 560),
+        rot: rnd(-30, 30),
+        dur: rnd(1300, 2100),
+        t0: now
+      });
     };
 
-    const spawn = function () {
+    const draw = function (now) {
       if (!layer.isConnected) return;
-      for (let i = 0; i < 2; i++) releaseOne();
-      requestAnimationFrame(spawn);
+      if (now - born > 2600) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        return;
+      }
+      if (now - lastSpawn > 36) { add(now); add(now); lastSpawn = now; }
+      if (now - lastPaint >= 24) {
+        lastPaint = now;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#4EA8FF";
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          const k = Math.min(1, (now - p.t0) / p.dur);
+          if (k >= 1) { parts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, k < 0.12 ? k / 0.12 : 1 - k * 0.85);
+          ctx.translate(p.x - p.back * k, p.y + p.drop * k * k);
+          ctx.rotate(p.rot * k * Math.PI / 180);
+          const s = 1 - k * 0.5;
+          ctx.scale(s, s);
+          ctx.font = "700 " + p.size + "px Consolas, Menlo, monospace";
+          ctx.fillText(p.ch, 0, 0);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(draw);
     };
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) spawn();
+    if (!reduce) requestAnimationFrame(draw);
     showEaster("必杀 数据洪流");
     setTimeout(function () { layer.remove(); }, 3200);
   }
