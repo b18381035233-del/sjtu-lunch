@@ -444,7 +444,7 @@
     panel.innerHTML = `<div class="note-plot"><span>${esc(noteTopic)} · 各学期场次</span>
       <div class="note-number"><strong>${selected.n}</strong> / ${selected.total} 场</div>
       <div class="note-bars">${bars}</div><small>示例讲座在 ${selected.term} · 每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
-      <article><span class="note-kicker">一句话判断</span><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
+      <article><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
       <div class="note-links">
         <small>对应讲座</small>
         <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
