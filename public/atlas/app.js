@@ -170,13 +170,34 @@
     "EPFL": ["洛桑联邦理工学院", "EPFL", "Swiss Federal Institute of Technology Lausanne", "École Polytechnique Fédérale de Lausanne"],
   };
   const THEME_SEARCH_ALIASES = {
-    "安全与可信": ["安全", "可信", "security", "trust"],
-    "系统与算力": ["系统", "算力", "systems", "computing"],
-    "视觉与生成": ["视觉", "生成", "vision", "generative"],
-    "大模型与语言": ["大模型", "语言", "LLM", "language"],
-    "智能体与决策": ["智能体", "决策", "agent", "decision"],
-    "科学与生命": ["科学", "生命", "science", "life"],
-    "理论计算": ["理论", "计算", "theory"],
+    "安全与可信": ["安全", "可信", "隐私", "security", "trust", "privacy"],
+    "系统与算力": ["系统", "算力", "芯片", "硬件", "GPU", "FPGA", "systems", "computing"],
+    "视觉与生成": ["视觉", "生成", "视频", "图像", "vision", "generative", "video"],
+    "大模型与语言": ["大模型", "语言", "LLM", "语言模型", "大语言模型", "AI", "language"],
+    "智能体与决策": ["智能体", "决策", "自动驾驶", "机器人", "agent", "decision"],
+    "科学与生命": ["科学", "生命", "医学", "医疗", "影像", "健康", "生物", "science", "life", "medical"],
+    "理论计算": ["理论", "计算", "算法", "图", "theory"],
+  };
+  // 查询扩展与看板搜索保持一致；地图自身的单位/城市/省份别名仍保存在各自的表里。
+  const QUERY_SEARCH_ALIASES = {
+    "午餐会": [""], "午餐": [""], "午间": [""], "讲座": [""], "报告": [""], "讲者": [""],
+    "音乐": ["语音", "音频", "声音", "声学", "语音编辑"],
+    "声音": ["语音", "音频", "声学"],
+    "视频": ["回放", "视觉", "生成", "video"],
+    "电影": ["视觉", "生成"],
+    "机器人": ["具身", "操作", "3D感知", "自动驾驶", "机械臂", "robot"],
+    "医疗": ["医学", "影像", "健康", "生物", "medical"],
+    "农业": ["智慧农业", "强化学习"],
+    "芯片": ["算力", "硬件", "FPGA", "GPU", "chip"],
+    "隐私": ["安全", "可信", "对抗", "privacy"],
+    "自动驾驶": ["驾驶", "BEV", "感知", "智能体", "autonomous driving"],
+    "推荐": ["推荐系统", "个性化"],
+    "大模型": ["大语言模型", "LLM", "语言模型", "foundation model", "large language model"],
+    "人工智能": ["AI", "大模型", "机器学习", "artificial intelligence"],
+    "安全": ["可信", "隐私", "对抗", "security"],
+    "联邦学习": ["联邦", "federated learning", "federated"],
+    "量子": ["量子计算", "量子性质", "quantum"],
+    "图": ["图神经网络", "图论", "图表示"],
   };
   const TALK_TIERS = [
     { id: "low", label: "1 场", min: 1, max: 1, color: "#fac858", glow: "rgba(250,200,88,.72)" },
@@ -2006,9 +2027,9 @@
       const province = institutionProvince(institution);
       const fields = [];
       const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
-      add(institution.name, 130, "name");
+      add(institution.name, 140, "name");
       (UNIT_SEARCH_ALIASES[institution.name] || []).forEach((alias) => add(alias, 120, "alias"));
-      (institution.speakerNames || []).forEach((speaker) => add(speaker, 80, "speaker"));
+      (institution.speakerNames || []).forEach((speaker) => add(speaker, 120, "speaker"));
       add(institution.city, 70, "city");
       (CITY_SEARCH_ALIASES[institution.city] || []).forEach((alias) => add(alias, 65, "city"));
       if (province) {
@@ -2022,8 +2043,8 @@
       (institution.talks || []).forEach((talk) => {
         (themesByTalk.get(talk.id) || []).forEach((name) => themeNames.add(name));
       });
-      themeNames.forEach((name) => add(name, 60, "theme"));
-      (institution.talks || []).forEach((talk) => add(cleanTalkTitle(talk.title), 40, "title"));
+      themeNames.forEach((name) => add(name, 72, "theme"));
+      (institution.talks || []).forEach((talk) => add(cleanTalkTitle(talk.title), 140, "title"));
       return { institution, fields };
     });
 
@@ -2044,12 +2065,12 @@
         lectureSeen.add(talk.id);
         const fields = [];
         const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
-        add(cleanTalkTitle(talk.title), 110, "title");
-        add(talk.speakers, 75, "speaker");
+        add(cleanTalkTitle(talk.title), 140, "title");
+        add(talk.speakers, 120, "speaker");
         add(talk.term, 45, "term");
         add(institution.name, 40, "unit");
         add(institution.city, 30, "city");
-        (themesByTalk.get(talk.id) || []).forEach((name) => add(name, 58, "theme"));
+        (themesByTalk.get(talk.id) || []).forEach((name) => add(name, 72, "theme"));
         lectureSearchIndex.push({ talk, institution, fields });
       });
     });
@@ -2067,8 +2088,8 @@
     const themeMap = new Map();
     themeNames.forEach((name) => {
       const fields = [];
-      addSearchField(fields, name, 190, "theme");
-      (THEME_SEARCH_ALIASES[name] || []).forEach((alias) => addSearchField(fields, alias, 180, "theme"));
+      addSearchField(fields, name, 72, "theme");
+      (THEME_SEARCH_ALIASES[name] || []).forEach((alias) => addSearchField(fields, alias, 72, "theme"));
       themeMap.set(name, {
         name,
         color: themeColors[name] || "#f2c879",
@@ -2119,38 +2140,127 @@
     return matches;
   }
 
-  function scoreSearchRecord(record, tokens, compactQuery) {
+  const ATLAS_CJK_RE = /[\u4e00-\u9fff]/;
+  const ATLAS_ALIAS_KEYS = Object.keys(QUERY_SEARCH_ALIASES)
+    .filter((key) => key.length > 1)
+    .sort((a, b) => b.length - a.length);
+  const atlasTermRegexCache = new Map();
+  const escapeAtlasRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function normalizeQueryForGroups(query) {
+    return normalizeSearchText(query)
+      .replace(/([\u4e00-\u9fff])[与和及或](?=[\u4e00-\u9fff])/g, "$1 ")
+      .replace(/([\u4e00-\u9fff])的(?=[\u4e00-\u9fff])/g, "$1 ")
+      .replace(/\s*[与和及或]\s+/g, " ");
+  }
+
+  function segmentAtlasToken(token) {
+    if (!ATLAS_CJK_RE.test(token) || QUERY_SEARCH_ALIASES[token]) return [token];
+    let rest = token;
+    const parts = [];
+    while (rest) {
+      const key = ATLAS_ALIAS_KEYS.find((candidate) => rest.startsWith(candidate));
+      if (!key) return [token];
+      parts.push(key);
+      rest = rest.slice(key.length);
+    }
+    return parts.length > 1 ? parts : [token];
+  }
+
+  const atlasQueryGroupCache = new Map();
+  function searchQueryGroups(query) {
+    const normalized = normalizeQueryForGroups(query);
+    if (!normalized) return [];
+    if (atlasQueryGroupCache.has(normalized)) return atlasQueryGroupCache.get(normalized);
+    const tokens = [...new Set(
+      normalized.split(/\s+/).filter(Boolean).flatMap(segmentAtlasToken),
+    )].filter((token) => !["与", "和", "及", "或", "的"].includes(token));
+    if (!tokens.length) {
+      atlasQueryGroupCache.set(normalized, []);
+      return [];
+    }
+    const directTokens = new Set(tokens);
+    const groups = tokens.map((term) => {
+      const aliases = (QUERY_SEARCH_ALIASES[term] || [])
+        .map((alias) => normalizeSearchText(alias))
+        .filter((alias) => alias && alias !== term && !directTokens.has(alias));
+      return [term, ...new Set(aliases)];
+    });
+    const result = groups.length > 1
+      ? groups.map((group) => {
+        const aliasCount = new Map();
+        groups.forEach((other) => other.slice(1).forEach((alias) => {
+          aliasCount.set(alias, (aliasCount.get(alias) || 0) + 1);
+        }));
+        return [group[0], ...group.slice(1).filter((alias) => aliasCount.get(alias) === 1)];
+      })
+      : groups;
+    atlasQueryGroupCache.set(normalized, result);
+    return result;
+  }
+
+  function atlasTermMatches(field, term) {
+    if (!field || !term) return false;
+    if (!ATLAS_CJK_RE.test(term) && /[a-z0-9]/.test(term)) {
+      let pattern = atlasTermRegexCache.get(term);
+      if (!pattern) {
+        pattern = new RegExp(`(^|[^a-z0-9])${escapeAtlasRegex(term)}(?=$|[^a-z0-9])`, "i");
+        atlasTermRegexCache.set(term, pattern);
+      }
+      return pattern.test(field.norm);
+    }
+    return field.norm.includes(term) || field.compact.includes(term);
+  }
+
+  function atlasFieldScore(field, term, direct) {
+    const compactTerm = compactSearchText(term);
+    if (atlasTermMatches(field, term)) {
+      let score = field.weight * (direct ? 1 : 0.45);
+      if (direct && (field.norm === term || field.compact === compactTerm)) {
+        if (["title", "name", "theme", "country"].includes(field.type)) score += 60;
+        else if (field.type === "speaker") score += 50;
+        else score += 10;
+      }
+      return score;
+    }
+    if (!direct) return 0;
+    const shortLatin = compactTerm.length <= 2 && !ATLAS_CJK_RE.test(compactTerm);
+    if (shortLatin) return 0;
+    if (field.py && (field.py === compactTerm || field.py.startsWith(compactTerm))) {
+      return field.weight * 0.6;
+    }
+    if (fuzzyMatch(compactTerm, field.compact)) return field.weight * 0.2;
+    return 0;
+  }
+
+  function scoreSearchRecord(record, groups, compactQuery) {
     let total = 0;
     let matchedTitle = "";
     let matchedSpeaker = "";
     let matchedTheme = "";
-    for (const token of tokens) {
+    for (const group of groups) {
       let best = 0;
       let bestField = null;
-      const shortLatin = token.length <= 2 && !/[\u4e00-\u9fff]/.test(token);
-      for (const field of record.fields) {
-        let score = 0;
-        const shortWordStart = shortLatin
-          && field.norm.startsWith(token)
-          && (field.norm.length === token.length || !/[a-z0-9]/.test(field.norm[token.length]));
-        if (field.norm === token || field.compact === token) score = field.weight + 360;
-        else if (shortWordStart) score = field.weight + 220;
-        else if (!shortLatin && (field.norm.startsWith(token) || field.compact.startsWith(token))) score = field.weight + 240;
-        else if (!shortLatin && (field.norm.includes(token) || field.compact.includes(token))) score = field.weight + 130;
-        else if (!shortLatin && field.py && (field.py === token || field.py.startsWith(token))) score = field.weight + 90;
-        else if (!shortLatin && fuzzyMatch(token, field.compact)) score = field.weight + 25;
-        if (score > best) {
-          best = score;
-          bestField = field;
+      let directHit = false;
+      for (let index = 0; index < group.length; index += 1) {
+        const term = group[index];
+        const direct = index === 0;
+        for (const field of record.fields) {
+          const score = atlasFieldScore(field, term, direct);
+          if (!score) continue;
+          if (direct) directHit = true;
+          if (score > best) {
+            best = score;
+            bestField = field;
+          }
         }
       }
       if (!best) return null;
-      total += best;
+      total += best + (directHit ? 20 : 0);
       if (bestField && bestField.type === "title" && !matchedTitle) matchedTitle = bestField.raw;
       if (bestField && bestField.type === "speaker" && !matchedSpeaker) matchedSpeaker = bestField.raw;
       if (bestField && bestField.type === "theme" && !matchedTheme) matchedTheme = bestField.raw;
     }
-    if (record.fields.some((field) => field.compact === compactQuery)) total += 2000;
     return { score: total, matchedTitle, matchedSpeaker, matchedTheme };
   }
 
@@ -2207,6 +2317,11 @@
     buildSearchIndexes();
     const tokens = normalized.split(" ").filter(Boolean);
     const compactQuery = tokens.join("");
+    const groups = searchQueryGroups(query);
+    if (!groups.length) {
+      clearSearchResults();
+      return;
+    }
     if (normalized !== state.searchQuery) {
       state.searchQuery = normalized;
       state.searchExpanded = false;
@@ -2215,7 +2330,7 @@
 
     const countryResults = countrySearchIndex
       .map((record) => {
-        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        const scored = scoreSearchRecord(record, groups, compactQuery);
         if (!scored) return null;
         const exact = record.fields.some((field) =>
           field.compact === compactQuery || field.norm === normalized);
@@ -2231,7 +2346,7 @@
 
     const themeResults = exactCountry ? [] : themeSearchIndex
       .map((theme) => {
-        const scored = scoreSearchRecord(theme, tokens, compactQuery);
+        const scored = scoreSearchRecord(theme, groups, compactQuery);
         if (!scored) return null;
         const exact = theme.fields.some((field) =>
           field.compact === compactQuery || field.norm === normalized);
@@ -2245,7 +2360,7 @@
 
     const institutionResults = exactCountry ? [] : institutionSearchIndex
       .map((record) => {
-        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        const scored = scoreSearchRecord(record, groups, compactQuery);
         if (!scored) return null;
         return { institution: record.institution, ...scored };
       })
@@ -2286,7 +2401,7 @@
 
     const lectureResults = exactCountry ? [] : lectureSearchIndex
       .map((record) => {
-        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        const scored = scoreSearchRecord(record, groups, compactQuery);
         if (!scored) return null;
         return {
           talk: record.talk,
@@ -2460,6 +2575,7 @@
       countryToggle.setAttribute("aria-expanded", "false");
       state.searchExpanded = false;
       state.searchActiveIndex = -1;
+      if (search.value && !search.value.trim()) search.value = "";
       renderSearchResults(search.value);
     });
     search.addEventListener("keydown", (event) => {

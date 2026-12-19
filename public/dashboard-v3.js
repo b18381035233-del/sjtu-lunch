@@ -17,37 +17,131 @@
   const labels = {overview:['RESEARCH AT A GLANCE','研究总览'],distribution:['TOPICS & TIME','主题与时间'],catalog:['THE LECTURE COLLECTION','讲座目录']};
   let hoverTimer, statusTimer, searchTimer, spotlightHover = false, playerTimer;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const searchText = new Map(events.map(e=>[e.id,[e.title,e.videoTitle,e.speaker,e.summary,e.speakerBio,...e.categories].join(' ').toLocaleLowerCase()]));
-  // 同一件事常有好几种说法。先给常见换说法，再按原来的字面匹配。
+  // 同一件事常有好几种说法。先给常见换说法，再按字段权重做相关度排序。
   const SEARCH_ALIASES = {
     '午餐会':[''], '午餐':[''], '午间':[''], '讲座':[''], '报告':[''], '讲者':[''],
     '音乐':['语音','音频','声音','声学','语音编辑'],
     '声音':['语音','音频','声学'],
-    '视频':['回放','视觉','生成'],
+    '视频':['回放','视觉','生成','video'],
     '电影':['视觉','生成'],
-    '机器人':['具身','操作','3D感知','自动驾驶','机械臂'],
-    '医疗':['医学','影像','健康','生物'],
+    '机器人':['具身','操作','3D感知','自动驾驶','机械臂','robot'],
+    '医疗':['医学','影像','健康','生物','medical'],
     '农业':['智慧农业','强化学习'],
-    '芯片':['算力','硬件','FPGA','GPU'],
-    '隐私':['安全','可信','联邦','对抗'],
-    '自动驾驶':['驾驶','BEV','感知','智能体'],
+    '芯片':['算力','硬件','FPGA','GPU','chip'],
+    '隐私':['安全','可信','对抗','privacy'],
+    '自动驾驶':['驾驶','BEV','感知','智能体','autonomous driving'],
     '推荐':['推荐系统','个性化'],
-    '大模型':['大语言模型','LLM','语言模型'],
-    '人工智能':['AI','大模型','机器学习'],
-    '安全':['可信','隐私','对抗'],
-    '联邦学习':['联邦','分布式','隐私'],
-    '量子':['量子计算','量子性质'],
+    '大模型':['大语言模型','LLM','语言模型','foundation model','large language model'],
+    '人工智能':['AI','大模型','机器学习','artificial intelligence'],
+    '安全':['可信','隐私','对抗','security'],
+    '联邦学习':['联邦','federated learning','federated'],
+    '量子':['量子计算','量子性质','quantum'],
     '图':['图神经网络','图论','图表示'],
   };
+  const SEARCH_FIELD_WEIGHTS = {
+    title: 140,
+    speaker: 120,
+    categories: 72,
+    summary: 42,
+    videoTitle: 36,
+    speakerBio: 8,
+    speakerRole: 6,
+  };
+  const searchFields = new Map(events.map(e => [e.id, [
+    { type: 'title', weight: SEARCH_FIELD_WEIGHTS.title, text: String(e.title || '').toLocaleLowerCase() },
+    { type: 'speaker', weight: SEARCH_FIELD_WEIGHTS.speaker, text: String(e.speaker || '').toLocaleLowerCase() },
+    { type: 'categories', weight: SEARCH_FIELD_WEIGHTS.categories, text: (e.categories || []).join(' ').toLocaleLowerCase() },
+    { type: 'summary', weight: SEARCH_FIELD_WEIGHTS.summary, text: String(e.summary || '').toLocaleLowerCase() },
+    { type: 'videoTitle', weight: SEARCH_FIELD_WEIGHTS.videoTitle, text: String(e.videoTitle || '').toLocaleLowerCase() },
+    { type: 'speakerBio', weight: SEARCH_FIELD_WEIGHTS.speakerBio, text: String(e.speakerBio || '').toLocaleLowerCase() },
+    { type: 'speakerRole', weight: SEARCH_FIELD_WEIGHTS.speakerRole, text: String(e.speakerRole || '').toLocaleLowerCase() },
+  ].filter(field => field.text)]));
+  const CJK_RE = /[\u4e00-\u9fff]/;
+  const ALIAS_KEYS = Object.keys(SEARCH_ALIASES)
+    .filter(key => key.length > 1)
+    .sort((a, b) => b.length - a.length);
+  const latinTermRegex = new Map();
+  const regexEscape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function termMatches(text, term) {
+    if (!text || !term) return false;
+    if (!CJK_RE.test(term) && /[a-z0-9]/.test(term)) {
+      let pattern = latinTermRegex.get(term);
+      if (!pattern) {
+        pattern = new RegExp(`(^|[^a-z0-9])${regexEscape(term)}(?=$|[^a-z0-9])`, 'i');
+        latinTermRegex.set(term, pattern);
+      }
+      return pattern.test(text);
+    }
+    return text.includes(term);
+  }
+  function segmentChineseToken(token) {
+    if (!CJK_RE.test(token) || SEARCH_ALIASES[token]) return [token];
+    let rest = token;
+    const parts = [];
+    while (rest) {
+      const key = ALIAS_KEYS.find(candidate => rest.startsWith(candidate));
+      if (!key) return [token];
+      parts.push(key);
+      rest = rest.slice(key.length);
+    }
+    return parts.length > 1 ? parts : [token];
+  }
+  function buildQueryGroups(query) {
+    const normalized = String(query || '').toLocaleLowerCase().trim()
+      .replace(/([\u4e00-\u9fff])[与和及或](?=[\u4e00-\u9fff])/g, '$1 ')
+      .replace(/([\u4e00-\u9fff])的(?=[\u4e00-\u9fff])/g, '$1 ')
+      .replace(/\s*[与和及或]\s+/g, ' ');
+    const tokens = [...new Set(
+      normalized.split(/[\s,，、/|_\-—–]+/).filter(Boolean).flatMap(segmentChineseToken),
+    )].filter(token => !['与', '和', '及', '或', '的'].includes(token));
+    if (!tokens.length) return [];
+    const directTokens = new Set(tokens);
+    const groups = tokens.map(term => {
+      const aliases = (SEARCH_ALIASES[term] || [])
+        .map(alias => String(alias).toLocaleLowerCase())
+        .filter(alias => alias && alias !== term && !directTokens.has(alias));
+      return [term, ...new Set(aliases)];
+    });
+    if (groups.length > 1) {
+      const aliasCount = new Map();
+      groups.forEach(group => group.slice(1).forEach(alias => aliasCount.set(alias, (aliasCount.get(alias) || 0) + 1)));
+      return groups.map(group => [group[0], ...group.slice(1).filter(alias => aliasCount.get(alias) === 1)]);
+    }
+    return groups;
+  }
+  const queryGroupCache = new Map();
   function queryGroups(query) {
-    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return terms.map(term => [term, ...(SEARCH_ALIASES[term] || [])].map(item => item.toLocaleLowerCase()));
+    const key = String(query || '').trim().toLocaleLowerCase();
+    if (!queryGroupCache.has(key)) queryGroupCache.set(key, key ? buildQueryGroups(key) : []);
+    return queryGroupCache.get(key);
+  }
+  function scoreRow(row, groups) {
+    const fields = searchFields.get(row.id) || [];
+    let total = 0;
+    for (const group of groups) {
+      let best = 0;
+      let directHit = false;
+      for (let index = 0; index < group.length; index++) {
+        const term = group[index];
+        const direct = index === 0;
+        for (const field of fields) {
+          if (!termMatches(field.text, term)) continue;
+          if (direct) directHit = true;
+          let score = field.weight * (direct ? 1 : 0.45);
+          if (direct && field.text === term) score += field.type === 'title' ? 60 : field.type === 'speaker' ? 50 : 10;
+          if (score > best) best = score;
+        }
+      }
+      if (!best) return null;
+      total += best + (directHit ? 20 : 0);
+    }
+    return total;
   }
   function rowMatchesQuery(row, query) {
+    if (!String(query || '').trim()) return true;
     const groups = queryGroups(query);
-    if (!groups.length) return true;
-    const haystack = searchText.get(row.id);
-    return groups.every(group => group.some(term => haystack.includes(term)));
+    if (!groups.length) return false;
+    return scoreRow(row, groups) !== null;
   }
   const SEARCH_SUGGESTIONS = ['讲座', '语音', '联邦学习', '自动驾驶', '医学影像', '量子', '大模型'];
   function renderSearchEmpty() {
@@ -96,7 +190,7 @@
   function renderSelection() {
     const chips=state.topics.map(t=>`<span class="selection-chip" style="--chip-color:${color(t)}">${esc(t)}<button data-remove-topic="${esc(t)}" aria-label="取消${esc(t)}筛选">×</button></span>`);
     if(state.term)chips.unshift(`<span class="selection-chip">${esc(state.term)}<button id="removeTerm" aria-label="取消学期筛选">×</button></span>`);
-    if(state.query)chips.push(`<span class="selection-chip">${esc(state.query)}<button id="removeQuery" aria-label="清除搜索">×</button></span>`);
+    if(state.query.trim())chips.push(`<span class="selection-chip">${esc(state.query.trim())}<button id="removeQuery" aria-label="清除搜索">×</button></span>`);
     if(state.videoOnly)chips.push('<span class="selection-chip">已收录回放<button id="removeVideo" aria-label="取消回放筛选">×</button></span>');
     $('#selectionChips').innerHTML=chips.length?chips.join('')+(state.topics.length>1?'<span class="scope-note">同时包含所选主题</span>':''):`<span class="scope-note">${state.scope==='linked'?'默认按附出处的记录统计':state.scope==='all'?'全部记录 · 图表仅统计已核实讲座':'出处不足的旧记录 · 不纳入图表'} · 图表与目录同步筛选</span>`;
     $$('[data-remove-topic]').forEach(b=>b.onclick=()=>toggleTopic(b.dataset.removeTopic));
@@ -186,7 +280,13 @@
   }
   function orderedRows() {
     const priority = row => row.bvid ? 0 : row.status === 'linked' ? 1 : 2;
-    return filteredRows().sort((a,b) => priority(a) - priority(b));
+    const rows = filteredRows();
+    const groups = queryGroups(state.query);
+    if (!groups.length) return rows.sort((a, b) => priority(a) - priority(b));
+    return rows
+      .map((row, index) => ({ row, index, score: scoreRow(row, groups) || 0 }))
+      .sort((a, b) => b.score - a.score || priority(a.row) - priority(b.row) || a.index - b.index)
+      .map(item => item.row);
   }
   function spotlightRows(){return orderedRows().filter(e=>e.status==='linked');}
   function renderSpeakerRibbon(){
@@ -255,9 +355,11 @@
     $('#pairList').innerHTML=pp.length?pp.map(p=>`<button class="pair-row" data-pair-a="${p.a}" data-pair-b="${p.b}" style="--pair-a:${color(p.a)};--pair-b:${color(p.b)}"><div class="pair-label"><span><i></i>${p.a}<span>×</span><i></i>${p.b}</span><strong>${p.count}</strong></div><div class="pair-track"><span style="width:${p.count/max*100}%"></span></div></button>`).join(''):'<p class="chart-intro">当前条件下没有共现记录。</p>';
     bindPairs($('#pairList'));
   }
-  function renderMatched(){const rows=filteredRows().filter(e=>e.status==='linked');$('#matchedTitle').textContent=(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'从图表进入讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>当前组合没有匹配记录</h3><p>可重置筛选或选择其他格子。</p></div>';bindEvents($('#matchedTalks'));}
+  function renderMatched(){const rows=orderedRows().filter(e=>e.status==='linked');const hasQuery=Boolean(state.query.trim());$('#matchedTitle').textContent=hasQuery?`搜索结果 · ${rows.length} 场讲座`:(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'从图表进入讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>当前组合没有匹配记录</h3><p>可重置筛选或选择其他格子。</p></div>';bindEvents($('#matchedTalks'));}
   function renderCatalog(){
-    const rows=orderedRows();$('#catalogCount').textContent=`${rows.length} 条记录 · ${rows.filter(e=>e.bvid).length} 条附回放 · 回放优先，同组按学期倒序`;
+    const rows=orderedRows();
+    const sortLabel=state.query.trim()?'按相关度排序，同分按回放与学期倒序':'回放优先，同组按学期倒序';
+    $('#catalogCount').textContent=`${rows.length} 条记录 · ${rows.filter(e=>e.bvid).length} 条附回放 · ${sortLabel}`;
     $('#catalogTopics').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" data-topic="${t}" style="--topic:${color(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${t}</button>`).join('');bindTopics($('#catalogTopics'));
     const empty = `<div class="empty-state"><h3>没有找到匹配讲座</h3><p>换一个更短的关键词，或从这些词开始。</p><div class="empty-suggestions">${['语音','联邦学习','自动驾驶','医学影像','量子','大模型'].map(word=>`<button type="button" data-suggest="${esc(word)}">${esc(word)}</button>`).join('')}</div></div>`;
     $('#talkList').innerHTML=rows.slice(0,state.limit).map(r=>`<article class="talk-row glass" data-event="${r.id}"><span class="talk-avatar">${speakerMarkup(r,true)}</span><div><button class="talk-title talk-title-button">${esc(r.title==='待补'?'仅有期号的旧占位':r.title)}</button><div class="talk-meta"><span>${r.term} · ${issueLabel(r)}</span><span>${esc(r.speaker||'旧记录未提供姓名')}</span>${r.date?`<span>${r.date}</span>`:''}</div><p class="talk-summary">${esc(r.summary||r.notes[0]||'旧记录没有可核实的摘要，详情内列明原因。')}</p><div class="tags" style="margin-top:9px">${tags(r)}</div></div><div class="talk-tail">${r.status!=='linked'?'<span class="pending-badge">'+(r.status==='placeholder'?'未证实期号占位':'出处不足')+'</span>':''}${r.bvid?'<button class="watch-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>站内观看</button>':'<span>查阅范围内未找到回放</span>'}<span>介绍与原始出处</span></div></article>`).join('')||empty;
@@ -304,7 +406,7 @@
   function render(){renderSelection();if(state.view==='overview'){renderMetrics();renderSpeakerRibbon();renderNetwork();renderRidge('#ridgeOverview');renderInsights();renderSpotlight();}if(state.view==='distribution'){$('#analysisScope').textContent=`${chartRows().length} 场 · ${terms.length} 个已收录学期`;renderHeatmap();renderNotebook();renderRidge('#ridgeAnalysis');renderPairs();renderMatched();}if(state.view==='catalog')renderCatalog();renderSearchEmpty();}
   terms.slice().reverse().forEach(t=>$('#term').add(new Option(t,t)));
   $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-  $('#search').oninput=e=>{clearTimeout(searchTimer);const q=e.target.value;searchTimer=setTimeout(()=>update({query:q}),180);};
+  $('#search').oninput=e=>{clearTimeout(searchTimer);const q=e.target.value;searchTimer=setTimeout(()=>update({query:q.trim()?q:''}),180);};
   $('#term').onchange=e=>update({term:e.target.value});$('#scope').onchange=e=>update({scope:e.target.value});$('#videoOnly').onchange=e=>update({videoOnly:e.target.checked});
   $('#resetFilters').onclick=reset;
   $('#allRecords').onclick=()=>{update({scope:'all',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
@@ -444,7 +546,7 @@
     panel.innerHTML = `<div class="note-plot"><span>${esc(noteTopic)} · 各学期场次</span>
       <div class="note-number"><strong>${selected.n}</strong> / ${selected.total} 场</div>
       <div class="note-bars">${bars}</div><small>示例讲座在 ${selected.term} · 每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
-      <article><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
+      <article><span class="note-kicker">一句话判断</span><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
       <div class="note-links">
         <small>对应讲座</small>
         <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
@@ -545,8 +647,8 @@
     const baseHint=()=>{
       const n=filteredRows().filter(row=>row.bvid).length;
       return n
-        ? `现在有 ${n} 场能回放。搜讲者、题目，或一个词。`
-        : '现在没有能回放的场次。搜讲者、题目，或一个词。';
+        ? `现在有 ${n} 场能回放。搜讲者、题目、主题，或用空格分隔多个关键词。`
+        : '现在没有能回放的场次。搜讲者、题目、主题，或用空格分隔多个关键词。';
     };
     const countSearch=query=>{
       if(!query.trim())return 0;
