@@ -42,7 +42,15 @@ for (const [id,photo] of Object.entries(site.SPEAKER_PHOTOS)) {
 }
 for (const topic of Object.keys(topicColors)) {
   const note=site.LECTURE_NOTES[topic];
+  for (const key of ['intro','definition','question','example','reading']) {
+    assert(note?.[key]?.trim(),topic+' missing '+key);
+  }
   assert(linked.some(row=>row.id===note.event&&row.categories.includes(topic)),topic);
+  assert(note.source && /^https:\/\//.test(note.url),topic+' missing further reading');
+  if (note.related) {
+    assert(note.relatedText?.trim(),topic+' missing related lecture description');
+    assert(linked.some(row=>row.id===note.related&&row.categories.includes(topic)),topic+' related lecture');
+  }
 }
 const units=site.ATLAS_LOCATIONS.institutions;
 const mapped=new Set(units.flatMap(unit=>unit.lectureIds));
@@ -82,15 +90,25 @@ for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','
 }
 
 
-// Guide video loops stay video-only; the guide intro voice lives next to them as a separate file.
+// The opening animation is silent. Music has a separate, opt-in player.
 const guideDir='public/guide/assets/';
-asset('guide/assets/intro_voice.wav');
+assert(!/new Audio\(|<audio|\bvoice\b|intro_voice|speechSynthesis/i.test(file('public/guide/components/mascot.js')));
+assert(!/intro_voice/.test(file('dashboard-v3.html')+file('public/dashboard-v3.js')));
 for (const name of ['mascot_btn.mp4','anim_bow.mp4','anim_search.mp4']) {
   const media=fs.readFileSync(guideDir+name);
   assert(media.includes('vide') && !media.includes('soun'),name+' must contain video only');
 }
 
 const board = file('dashboard-v3.html');
+assert(!board.includes('data-view="distribution"') && !board.includes('id="view-distribution"'));
+for (const id of ['metrics','speakerRibbon','topicMap','topicLegend','spotlight','semesterPanel','heatmap','ridgeAnalysis','topicGuide','pairList','matchedTalks','petToggle']) {
+  assert.equal(board.split('id="'+id+'"').length,2,id+' must occur exactly once');
+}
+assert(board.indexOf('id="topicMap"')<board.indexOf('id="semesterPanel"'));
+assert(board.indexOf('id="semesterPanel"')<board.indexOf('id="topicGuide"'));
+for (const mode of ['count','share','trend']) assert(board.includes('data-heat="'+mode+'"'));
+assert(!board.includes('data-atlas=') && board.includes('id="showNetworkMatches"'));
+
 assert(!/guideEaster|彩蛋|连点.{0,3}[六6]/.test(board), 'Unexpected guide shortcut');
 assert(board.includes('id="introTemplate"') && board.includes('id="shareDialog"'));
 assert(board.includes('id="guideSearch"') && board.includes('id="guideSuggestions"'), 'Guide search is missing');
@@ -99,6 +117,19 @@ for (const name of ['public/guide/components/bgm.js','public/guide/components/bg
   assert(fs.statSync(name).isFile(),name);
 }
 assert(file('public/atlas/index.html').includes('id="dense-insets"'), 'Dense-city mini maps are missing');
+const atlasPage=file('public/atlas/index.html');
+const previewFile='atlas/assets/globe-preview.js';
+assert(atlasPage.includes('assets/globe-preview.js') && atlasPage.indexOf('assets/globe-preview.js')<atlasPage.indexOf('src="app.js'));
+vm.runInNewContext(file('public/'+previewFile),browser,{filename:previewFile,timeout:3000});
+for (const key of ['earth','height','stars']) {
+  const src=site.ATLAS_PREVIEW[key];
+  assert(src.startsWith('data:image/webp;base64,'),key);
+  const bytes=Buffer.from(src.split(',')[1],'base64');
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length,key+' image truncated');
+}
+for (const name of ['earth-day-graded-seamless.jpg','lake.hdr']) asset('atlas/assets/'+name);
 for (const resource of ['intro_bg.jpg','cover_mascot.png','burst_text.png',...Array.from({length:15},(_,i)=>'fly_'+(i+1)+'.png')]) {
   asset('guide/assets/'+resource);
 }

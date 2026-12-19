@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261219county">
+  <link rel="stylesheet" href="styles.css?v=20261219globe1">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -189,29 +189,38 @@
 
   <div id="loading" class="loading-screen" role="status">
     <div class="loading-orbit" aria-hidden="true"><i></i></div>
-    <strong>正在构建讲者星图</strong>
-    <span>载入 3D 地球与讲座数据…</span>
+    <strong>正在打开讲者地图</strong>
+    <span id="loading-stage">读取讲座和单位信息…</span>
+    <div class="loading-links"><a href="../../dashboard-v3.html">返回看板</a><a href="">重新加载</a></div>
   </div>
   <div id="fatal-error" class="fatal-error" hidden role="alert">
     <strong>3D 地球暂时无法启动</strong>
-    <p>请使用支持 WebGL 的新版 Chrome 或 Edge，并确认浏览器已开启硬件加速。</p>
+    <p id="error-message">地图资源没有加载完整，请重试或返回看板。</p>
+    <div class="loading-links"><a href="../../dashboard-v3.html">返回看板</a><a href="">重新加载</a></div>
     <div id="atlasFallback"></div><pre id="error-detail" hidden></pre>
   </div>
 
-  <script src="assets/echarts-5.6.0.min.js"></script>
-  <script src="assets/echarts-gl-2.0.9.min.js"></script>
-  <script src="assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="assets/world.js"></script>
-  <script src="assets/china.js"></script>
-  <script src="assets/admin1.js?v=20261219county"></script>
-  <script src="assets/city-shanghai.js"></script>
-  <script src="assets/city-beijing.js"></script>
-  <script src="assets/city-shenzhen.js"></script>
-  <script src="assets/city-hangzhou.js"></script>
-  <script src="assets/city-singapore.js?v=20261208"></script>
-  <script src="../catalog.js"></script>
-  <script src="locations.js?v=20261219county"></script>
-  <script src="catalog-adapter.js?v=20261219county"></script>
-  <script src="app.js?v=20261219county"></script>
+  <script>
+    function atlasScriptFailed() {
+      document.getElementById("loading").classList.add("is-loaded");
+      document.getElementById("fatal-error").hidden = false;
+    }
+  </script>
+  <script defer src="assets/globe-preview.js?v=1"></script>
+  <script defer src="assets/echarts-5.6.0.min.js"></script>
+  <script defer src="assets/echarts-gl-2.0.9.min.js"></script>
+  <script defer src="assets/pinyin-pro-3.27.0.min.js"></script>
+  <script defer src="assets/world.js"></script>
+  <script defer src="assets/china.js"></script>
+  <script defer src="assets/admin1.js?v=20261219county"></script>
+  <script defer src="assets/city-shanghai.js"></script>
+  <script defer src="assets/city-beijing.js"></script>
+  <script defer src="assets/city-shenzhen.js"></script>
+  <script defer src="assets/city-hangzhou.js"></script>
+  <script defer src="assets/city-singapore.js?v=20261208"></script>
+  <script defer src="../catalog.js"></script>
+  <script defer src="locations.js?v=20261219county"></script>
+  <script defer src="catalog-adapter.js?v=20261219globe1"></script>
+  <script defer src="app.js?v=20261219globe1" onerror="atlasScriptFailed()"></script>
 </body>
 </html>

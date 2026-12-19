@@ -7,19 +7,19 @@
   <title>交大午餐会 · 研究导航</title>
   <link rel="stylesheet" href="public/fonts/fonts.css">
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
-  <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261215k">
+  <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261219combined">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219e">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219b">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219local1">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
   <script defer src="public/guide/components/pet.js?v=20261219e"></script>
-  <script defer src="public/guide/components/mascot.js?v=20261215k"></script>
+  <script defer src="public/guide/components/mascot.js?v=20261219combined"></script>
   <script src="public/catalog.js?v=20261213g" defer></script>
-  <script src="public/atlas/locations.js" defer></script>
-  <script src="public/lecture-notes.js?v=20261219a" defer></script>
+  <script src="public/atlas/locations.js?v=20261219county" defer></script>
+  <script src="public/lecture-notes.js?v=20261219combined" defer></script>
   <script src="public/speaker-photos.js?v=20261213g" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
   <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="public/dashboard-v3.js?v=20261219b" defer></script>
+  <script src="public/dashboard-v3.js?v=20261219globe1" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -29,7 +29,7 @@
   <a class="brand" href="dashboard-v3.html" aria-label="交大午餐会首页"><span class="brand-mark">午</span><span><strong>交大午餐会</strong><small>学生整理的研究导航</small></span></a>
   <div class="nav-caption">按主题、讲者、学期找报告</div>
   <nav class="main-nav" aria-label="看板板块">
-    <button class="nav-item active" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>主题、讲者与场次</small></span></button>
+    <button class="nav-item active" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>讲者、主题与学期</small></span></button>
     <button class="nav-item" data-view="catalog"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>讲座目录<small>介绍、讲者与回放</small></span></button>
     <a class="nav-item atlas-nav" href="public/atlas/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3C6 8 6 16 12 21 18 16 18 8 12 3Z"/></svg><span>讲者地图<small>按单位看讲者</small></span></a>
   </nav>
@@ -39,7 +39,7 @@
     <span class="eyebrow">关于午餐会</span>
     <h2>全球午餐会</h2>
     <p>上海交通大学计算机学院自 2019 年起，一般在周五午间举办全球午餐会：12:00 开始，每场约一小时，由学者、校友和博士生分享自己的研究。</p>
-    <details><summary>为什么做这份导航</summary><p>有人记得讲者，有人只记得题目里的一个词，也有人只想找一段能听懂的回放。我们把题目、简介和出处放在一起，让三种找法都能落到同一场讲座。</p></details>
+    <details><summary>为什么做这份导航</summary><p>刚接触一个方向时，连该搜什么词都很难说。我们把讲座分成七个主题，每个主题配了一个例子。记得讲者或题目，也可以直接搜索。</p></details>
     <button class="aside-link" data-info="series">学校怎样介绍午餐会 <span>↗</span></button>
   </div>
   <div class="source-health">
@@ -53,7 +53,7 @@
   <footer class="sidebar-footer"><span id="catalogDate"></span><button class="icon-button" id="themeToggle" aria-label="切换深色主题" title="切换明暗主题"><svg viewBox="0 0 24 24"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg></button></footer>
 </aside>
 <main id="main" class="workspace">
-  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">一眼看懂午餐会</div><h1 id="viewTitle">研究总览</h1></div><div class="topbar-actions">
+  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">交大全球午餐会</div><h1 id="viewTitle">研究总览</h1></div><div class="topbar-actions">
       <button class="theme-switch" id="guideMobile">向导</button>
       <button class="theme-switch tool pet-btn" id="petToggle" aria-pressed="false" title="叫看板娘出来陪你" aria-label="陪伴桌宠开关"><span>陪伴💕</span></button>
       <button class="theme-switch tool" id="randomTalk" title="在当前筛选中随机选一场有回放的讲座" aria-label="随机听一场"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 3 4 4-4 4M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4 6 4 4-4 4"/></svg><span>随机听</span></button>
@@ -62,60 +62,66 @@
       <button class="theme-switch tool" id="musicToggle" title="开关背景音乐" aria-pressed="false">音乐 关</button>
       <button class="theme-switch" id="topThemeToggle" aria-label="切换深色主题" title="切换深色主题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg><span>深色</span></button><button class="text-button top-watch" id="topWatch">观看回放</button><button class="outline-button" id="allRecords">全部记录</button></div></header>
   <div class="filterbar glass">
-    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索标题、讲者、主题、摘要；支持拼音、模糊与多关键词" aria-label="搜索标题、讲者、主题或摘要，支持多关键词、别名、拼音和模糊匹配"><kbd>/</kbd></label>
+    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜讲者或关键词，回车查看" aria-label="搜索标题、讲者、主题或摘要，支持多关键词、别名、拼音和模糊匹配"><kbd>/</kbd></label>
     <label class="select-field"><span>学期</span><select id="term" aria-label="筛选学期"><option value="">全部学期</option></select></label>
-    <label class="select-field scope-field"><span>范围</span><select id="scope" aria-label="选择数据范围"><option value="linked">附出处的记录</option><option value="all">全部记录（含旧记录）</option><option value="pending">出处不足及占位</option></select></label>
+    <label class="select-field scope-field"><span>范围</span><select id="scope" aria-label="选择数据范围"><option value="linked">有公告或回放</option><option value="all">全部记录（含旧记录）</option><option value="pending">资料待补</option></select></label>
   </div>
   <div class="selection-bar"><div id="selectionChips" aria-live="polite"></div><button class="text-button" id="resetFilters">重置筛选</button></div>
   <div id="searchEmpty" class="search-empty" role="status" hidden></div>
 
   <section class="view active" id="view-overview" aria-label="研究总览">
     <div class="metrics" id="metrics"></div>
-    <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">讲者群像</span><h2>讲者</h2><p id="ribbonCount">点击画像，右侧讲者卡同步显示</p></div><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="查看更多讲者">›</button></section>
+    <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">PEOPLE BEHIND IDEAS</span><h2>讲者</h2><p id="ribbonCount">点击画像阅读讲座</p></div><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="查看更多讲者">›</button></section>
     <div class="overview-grid">
-      <section class="panel glass atlas-panel" id="atlasPanel" aria-label="主题与时间整合图表">
-        <div class="panel-heading atlas-heading">
-          <div><span class="eyebrow">主题与时间</span><h2>七个主题的交叉与走势</h2></div>
-          <div class="atlas-tools">
-            <div class="segmented atlas-sub" id="atlasSub" role="group" aria-label="时间表统计方式" hidden>
-              <button class="active" data-heat="count" aria-pressed="true">场次</button>
-              <button data-heat="share" aria-pressed="false">学期内占比</button>
-            </div>
-            <div class="segmented atlas-tabs" id="atlasTabs" role="tablist" aria-label="切换图表类型">
-              <button class="active" data-atlas="network" role="tab" aria-selected="true" aria-controls="atlasStage">交叉网络</button>
-              <button data-atlas="heat" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">时间表</button>
-              <button data-atlas="line" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">折线图</button>
-            </div>
-          </div>
-        </div>
-        <p class="chart-intro" id="atlasIntro"></p>
-        <div class="atlas-stage" id="atlasStage" role="tabpanel"></div>
-        <div id="atlasFocus" class="heat-focus atlas-focus" aria-live="polite"></div>
-        <div class="chart-footnote"><span id="atlasFootnote"></span><button class="text-button" id="atlasJumpAll">进入讲座目录 →</button></div>
+      <section class="panel glass topic-panel" id="networkPanel">
+        <div class="panel-heading"><div><span class="eyebrow">CONNECTED IDEAS</span><h2>哪些讲座同时涉及两个主题？</h2></div><span class="panel-index" id="networkCount"></span></div>
+        <p class="chart-intro">一个小圆点代表一场讲座。连线越粗，两个主题共有的讲座越多。 <button type="button" id="readTopics" class="text-button" aria-controls="topicsGuide">七个主题介绍 ↓</button></p>
+        <div class="topic-map" id="topicMap" role="group" aria-label="主题交叉与讲座关系图"></div>
+        <div id="topicLegend" class="topic-legend"></div>
+        <div class="chart-footnote"><span>点圆点看讲座，点连线选两个主题。</span><button class="text-button" id="showNetworkMatches">查看匹配讲座</button></div>
+        <details class="topic-pairs" id="topicPairs">
+          <summary>按主题组合查找</summary>
+          <div id="pairList" class="pair-list"></div>
+        </details>
       </section>
       <section class="panel glass spotlight" id="spotlight" aria-label="讲者与讲座预览">
-        <div class="panel-heading"><span class="eyebrow">认识讲者</span><button class="icon-button" id="tourToggle" aria-label="开始轮播讲者" title="轮播讲者">▷</button></div>
+        <div class="panel-heading"><span class="eyebrow">MEET THE SPEAKER</span><button class="icon-button" id="tourToggle" aria-label="开始轮播讲者" title="轮播讲者">▷</button></div>
         <div class="media-switch" role="group" aria-label="讲者资料展示"><button data-media="portrait" class="active" aria-pressed="true">讲者形象</button><button data-media="poster" aria-pressed="false">原始资料</button></div>
         <div id="spotlightContent"></div>
         <div class="spotlight-controls"><button class="icon-button" id="previousSpeaker" aria-label="上一位讲者">‹</button><span id="spotlightIndex"></span><button class="icon-button" id="nextSpeaker" aria-label="下一位讲者">›</button></div>
       </section>
-      <section class="panel glass notebook" id="notebook" aria-label="七个主题的时间手记">
-        <div class="panel-heading"><div><span class="eyebrow">主题手记</span><h2>七个主题的时间手记</h2></div><button class="help-dot" data-info="method" aria-label="手记采用什么口径">?</button></div>
-        <p class="chart-intro" id="noteIntro">七个主题是编辑根据标题和简介给讲座贴的标签，一场讲座可以同时属于多个主题。每个主题配有一段简介、一条看板观察、一场代表讲座和一份延伸阅读资料；左侧柱子显示该主题在各学期的收录场次，点击柱子可查看对应学期的讲座。</p>
-        <div id="noteTopics" class="catalog-topics" role="group" aria-label="切换手记主题"></div>
-        <div id="noteContent"></div>
-      </section>
-      <section class="panel glass pair-panel" aria-label="主题共现排行">
-        <div class="panel-heading"><div><span class="eyebrow">主题共现</span><h2>哪些主题常被标在一起</h2></div></div>
-        <p class="chart-intro">同一场讲座带两个主题标签，就计一次共现。点击一组主题，同时筛选这两个方向。</p>
-        <div id="pairList" class="pair-list"></div>
-        <p class="chart-footnote">反映编辑标签的重叠，不代表讲者合作或学科影响力。</p>
-      </section>
     </div>
-    <section class="panel glass matched-panel" aria-label="从图表进入讲座">
-      <div class="panel-heading"><div><span class="eyebrow">从图表到讲座</span><h2 id="matchedTitle">从图表进入讲座</h2></div><button class="outline-button" id="seeAllMatches">进入讲座目录</button></div>
+
+    <section class="panel glass heat-panel" id="semesterPanel">
+      <div class="panel-heading">
+        <div><h2>每个学期都讲了什么？</h2><p id="analysisScope"></p></div>
+        <div class="segmented" role="group" aria-label="选择学期图表">
+          <button class="active" data-heat="count" aria-pressed="true">场次</button>
+          <button data-heat="share" aria-pressed="false">学期内占比</button>
+          <button data-heat="trend" aria-pressed="false">变化曲线</button>
+        </div>
+      </div>
+      <div class="heat-reading">
+        <p class="chart-intro" id="heatDescription"></p>
+        <div id="heatScale" class="heat-scale" aria-label="颜色对应的数值"></div>
+      </div>
+      <div id="heatmap" class="heatmap"></div>
+      <div id="ridgeAnalysis" class="ridge-chart" hidden></div>
+      <div id="heatFocus" class="heat-focus" aria-live="polite"></div>
+      <p class="chart-footnote" id="heatFootnote"></p>
+    </section>
+    <section class="panel glass matched-panel" aria-label="讲座列表">
+      <div class="panel-heading"><h2 id="matchedTitle">最近收录的讲座</h2><button class="outline-button" id="seeAllMatches">进入讲座目录</button></div>
       <div id="matchedTalks" class="matched-talks"></div>
     </section>
+
+    <details class="topic-guide glass" id="topicsGuide" open>
+      <summary><h2>七个主题都在研究什么？</h2><span></span></summary>
+      <div class="topic-guide-grid">
+        <div id="topicGuide" role="group" aria-label="选一个主题看介绍"></div>
+        <article id="topicExample" aria-live="polite" aria-atomic="true"></article>
+      </div>
+    </details>
   </section>
 
   <section class="view" id="view-catalog" aria-label="讲座目录">
@@ -156,16 +162,16 @@
 <dialog id="guideDialog" class="notes-dialog" aria-label="午餐会向导">
   <div class="dialog-top"><strong>午餐会向导</strong><button class="icon-button close-dialog" aria-label="关闭向导">×</button></div>
   <div class="guide-body"><div class="guide-welcome"><button type="button" id="guideMotion" aria-label="午餐会向导"></button><div><h2>找一场讲座</h2><p id="guideHint"></p></div></div>
-  <div class="guide-recs-head"><span>AI 推荐 · 随机几场</span><button type="button" id="guideSwap">换一批 <b id="guideSwapCount">1</b></button></div>
-  <div class="guide-recs" id="guideRecs" aria-live="polite" aria-label="AI 随机推荐的午餐会"></div>
+  <div class="guide-recs-head"><span>随机选几场</span><button type="button" id="guideSwap">换一批 <b id="guideSwapCount">1</b></button></div>
+  <div class="guide-recs" id="guideRecs" aria-live="polite" aria-label="随机选出的讲座"></div>
   <form class="guide-search" id="guideSearchForm" role="search">
-    <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目或主题；支持拼音、模糊与多关键词" aria-label="搜索讲座，支持多关键词、拼音和模糊匹配"></label>
+    <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目或主题" aria-label="搜索讲座，支持多关键词、拼音和模糊匹配"></label>
     <button type="submit" class="outline-button">搜索</button>
   </form>
   <div class="guide-suggestions" id="guideSuggestions" aria-label="可以试这些词"></div>
   <div class="guide-actions">
     <button id="guidePick">随机听一场 <span>↗</span></button>
-    <button id="guideNotes">看七个主题的时间手记 <span>↗</span></button>
+    <button id="guideNotes">了解七个研究主题 <span>↗</span></button>
     <a href="public/atlas/index.html">在讲者地图上找单位 <span>↗</span></a>
     <button id="guideSeries">午餐会是什么 <span>↗</span></button>
   </div></div>
