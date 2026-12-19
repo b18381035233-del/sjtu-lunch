@@ -1,13 +1,13 @@
 window.CATALOG = {
-  "version": "2026-12-13-source-review-4",
-  "checkedAt": "2026-12-13",
+  "version": "2026-12-19-source-review-5",
+  "checkedAt": "2026-12-19",
   "scopeNote": "收录范围为当前可核实的 2021—2026 年的 11 个学期。2022 年仅核到春季第 1 期，2019、2020 年和 2022 秋缺少逐场资料。缺档不能解释为停办。",
   "counts": {
     "records": 151,
     "linked": 145,
     "sourcePending": 3,
     "placeholders": 3,
-    "video": 136,
+    "video": 141,
     "official": 64,
     "summary": 145,
     "speakerMissing": 0,
@@ -7801,10 +7801,10 @@ window.CATALOG = {
       ],
       "summary": "We develop a unified framework for analyzing the complexity of quantum property testing through functionals of the form Lϕ(ρ) = tr(ϕ(dρ))/d, where ρ is an unknown d-dimensional quantum state and ϕ is a given function. A master theorem is established that derives sample complexity lower bounds for estimating Lϕ(ρ) from properties of ϕ, combining Haar-random moment encoding with moment matching and best polynomial approximation. Corresponding query complexity lower bounds follow from quantum sample-to-query lifting.The framework yields (nearly) tight bounds for a broad class of problems, including entropy estimation (von Neumann, Rényi, and Tsallis), closeness estimation (trace distance and Uhlmann fidelity), spectrum estimation, rank testing (operator rank, Schmidt rank, and matrix product states). Our results resolve several open problems and establish the optimality of 37 quantum algorithms since 2015, up to constant or polylogarithmic factors.",
       "speakerRole": "Qisheng Wang received the B.Sc. and Ph.D. degrees from the Department of Computer Science and Techno",
-      "bvid": "",
-      "video": "",
+      "bvid": "BV12wUuzkEZ7",
+      "video": "https://www.bilibili.com/video/BV12wUuzkEZ7/",
       "portrait": "media/portraits/2026-autumn-06.webp",
-      "videoTitle": "",
+      "videoTitle": "【2026秋季全球午餐会第6期】A unified complexity framework for quantum property testing",
       "speakers": [
         "王启圣"
       ],
@@ -7821,6 +7821,10 @@ window.CATALOG = {
           "url": "https://www.cs.sjtu.edu.cn/xshd/2034.html"
         },
         {
+          "label": "B站回放",
+          "url": "https://www.bilibili.com/video/BV12wUuzkEZ7/"
+        },
+        {
           "label": "官方海报",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109155649.png"
         },
@@ -7834,12 +7838,13 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "issueLabel": "第6期",
       "summaryBasis": "saved_official_notice",
-      "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
-      }
+      "availability": {},
+      "videoDurationSeconds": 2986,
+      "videoPublishedAt": "2026-12-15T23:11:21+08:00",
+      "videoCover": "media/video-covers/2026-autumn-06.webp"
     },
     {
       "id": "2026-autumn-07",
@@ -7858,10 +7863,10 @@ window.CATALOG = {
       ],
       "summary": "在同一个路口，如果车辆选择不同的行驶轨迹，沿途会看到怎样的场景？如何依据这些预测来评价规划器给出的驾驶决策？本报告将结合 OccScene 和 UniScene 系列工作，介绍如何用三维语义占据描述驾驶场景，并在同一空间结构的约束下生成多视角视频和激光雷达点云。随后，以驾驶世界模型 OmniNWM 为例，介绍模型如何根据规划器给出的轨迹预测后续场景，并利用预测的三维占据估计碰撞、驶出道路等风险。最后，结合长时序生成和不同规划器的轨迹对比，讨论世界模型如何用于驾驶策略的闭环评估。",
       "speakerRole": "上海交通大学计算机科学与技术专业博士生",
-      "bvid": "",
-      "video": "",
+      "bvid": "BV1KwUuzCEt3",
+      "video": "https://www.bilibili.com/video/BV1KwUuzCEt3/",
       "portrait": "media/portraits/2026-autumn-07.webp",
-      "videoTitle": "",
+      "videoTitle": "【2026秋季全球午餐会第7期】自动驾驶世界模型的场景生成与闭环评估",
       "speakers": [
         "李博涵"
       ],
@@ -7878,6 +7883,10 @@ window.CATALOG = {
           "url": "https://www.cs.sjtu.edu.cn/xshd/2054.html"
         },
         {
+          "label": "B站回放",
+          "url": "https://www.bilibili.com/video/BV1KwUuzCEt3/"
+        },
+        {
           "label": "官方海报",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261116/20261116094750.png"
         },
@@ -7891,12 +7900,13 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "issueLabel": "第7期",
       "summaryBasis": "saved_official_notice",
-      "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
-      }
+      "availability": {},
+      "videoDurationSeconds": 2814,
+      "videoPublishedAt": "2026-12-15T23:13:59+08:00",
+      "videoCover": "media/video-covers/2026-autumn-07.webp"
     },
     {
       "id": "2026-autumn-08",
@@ -7915,10 +7925,10 @@ window.CATALOG = {
       ],
       "summary": "近两年大模型能力的跃升，很大一部分来自\"推理时多花算力\"：让模型想得更久、多试几次，或借助工具反复操作。这些做法确实有效，但代价一致：更慢、更贵。本报告围绕一个问题展开：这些\"慢功夫\"，能否被内化为模型一次前向就具备的\"真本事\"？我们把经典知识蒸馏推广为一个更一般的框架：老师不必是更大的模型，而可以是任何比\"学生单次前向\"更强的系统：其优势可以来自更多的采样、更好的输入（特权信息），或更长的计算。在这一视角下，蒸馏的本质是摊销：训练时付一次代价，之后每一次推理都受益。报告以三项代表性工作为例进行讲解：1. MM-UPT（NeurIPS 2025）将同一模型的多数投票作为自奖励信号，把 maj@k 的收益蒸馏进 pass@1。在完全不使用标注的条件下，其提升与使用标注的监督 GRPO 相当；进一步地，题目也可由模型自行合成，使数据上限不再由标注决定。2. ZwZ（ICML 2026）提出 Region-to-Image Distillation：让教师模型在放大后的局部视图上合成高置信监督，再将其映射回整张图训练学生，从而把\"Thinking with Images\"在推理时放大的收益转化为训练时的数据合成。4B/8B 规模的模型在多个细粒度感知基准上达到甚至超过千亿级开源模型的水平，同时保持单次前向的速度（较智能体方法快约 10 倍）。3. ZwZ2（arXiv 2026）把蒸馏对象从一个具体工具，进一步抽象为\"连接证据\"这一原子能力：定位视觉事实、绑定到正确对象、恢复关系并整合成答案。仅使用单图合成数据，即在 25 个评测基准、三个模型规模上全面提升，且收益迁移至多模态智能体和具身空间推理等任务。报告最后讨论这一范式的边界：哪些\"慢\"可以被内化，哪些不能，以及蒸馏成立所需的条件。",
       "speakerRole": "上海交通大学计算机学院直博生",
-      "bvid": "",
-      "video": "",
+      "bvid": "BV12cUuzVEvL",
+      "video": "https://www.bilibili.com/video/BV12cUuzVEvL/",
       "portrait": "media/portraits/2026-autumn-08.webp",
-      "videoTitle": "",
+      "videoTitle": "【2026秋季全球午餐会第8期】把“慢而强”蒸馏成“快而强”  —— 广义蒸馏视角下的多模态大模型后训练",
       "speakers": [
         "魏来"
       ],
@@ -7935,6 +7945,10 @@ window.CATALOG = {
           "url": "https://www.cs.sjtu.edu.cn/xshd/2063.html"
         },
         {
+          "label": "B站回放",
+          "url": "https://www.bilibili.com/video/BV12cUuzVEvL/"
+        },
+        {
           "label": "官方海报",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261118/20261118104641.png"
         },
@@ -7948,12 +7962,13 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "issueLabel": "第8期",
       "summaryBasis": "saved_official_notice",
-      "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
-      }
+      "availability": {},
+      "videoDurationSeconds": 4113,
+      "videoPublishedAt": "2026-12-15T23:29:01+08:00",
+      "videoCover": "media/video-covers/2026-autumn-08.webp"
     },
     {
       "id": "2026-autumn-09",
@@ -7972,10 +7987,10 @@ window.CATALOG = {
       ],
       "summary": "当具身智能模型走向物理世界，推理系统的优化目标也从首 token 延迟与生成吞吐，延伸至机器人的实时响应、动作质量与任务完成能力。如何在有限端侧算力与成本预算下，让视觉—语言—动作（VLA）模型高效、可靠地运行，准确评估其在物理交互中的实际表现，成为具身智能基础设施面临的重要问题。本报告围绕 VLA 推理的计算特征、系统加速与可信评测，介绍我们在具身智能推理系统方面的探索。首先，分析 VLA 不同计算阶段在异构硬件上的性能瓶颈，讨论面向机器人端侧部署的优化方法与资源权衡；随后，介绍受人类“肌肉记忆”启发的机器人记忆机制，提升机器人在日常任务中的推理效率与实时响应能力；最后，审视现有评测机制能否真实反映机器人能力、有效指导从仿真到现实的部署，揭示基准中的实现缺陷与设计局限如何影响对加速效果和任务表现的判断。在此基础上，探讨从模型计算到物理执行的系统协同，以及兼顾推理效率、部署成本与评测可信性的具身智能基础设施设计。",
       "speakerRole": "上海交通大学计算机学院博士研究生",
-      "bvid": "",
-      "video": "",
+      "bvid": "BV11NUuz6EKE",
+      "video": "https://www.bilibili.com/video/BV11NUuz6EKE/",
       "portrait": "media/portraits/2026-autumn-09.webp",
-      "videoTitle": "",
+      "videoTitle": "【2026秋季全球午餐会第9期】从模型到行动：具身智能推理系统的设计与优化",
       "speakers": [
         "周楷竣"
       ],
@@ -7992,6 +8007,10 @@ window.CATALOG = {
           "url": "https://www.cs.sjtu.edu.cn/xshd/2084.html"
         },
         {
+          "label": "B站回放",
+          "url": "https://www.bilibili.com/video/BV11NUuz6EKE/"
+        },
+        {
           "label": "官方海报",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261125/20261125154027.png"
         },
@@ -8005,12 +8024,13 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "issueLabel": "第9期",
       "summaryBasis": "saved_official_notice",
-      "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
-      }
+      "availability": {},
+      "videoDurationSeconds": 3228,
+      "videoPublishedAt": "2026-12-15T23:24:06+08:00",
+      "videoCover": "media/video-covers/2026-autumn-09.webp"
     },
     {
       "id": "2026-autumn-10",
@@ -8029,10 +8049,10 @@ window.CATALOG = {
       ],
       "summary": "大模型驱动的软件智能体正从单次代码生成走向涉及多轮决策与环境交互的长程软件开发。然而，长程任务探索成本高且成功轨迹稀缺，使强化学习面临训练开销过大和有效学习信号不足的挑战。本报告围绕“如何拓展模型探索能力，并高效地从长程交互中学习”这一问题，介绍相关研究进展。首先，结合混合策略优化方法RL-PLUS，讨论强化学习中的能力边界收缩现象，以及融合外部示例与自主探索、拓展模型推理能力的方法。随后，重点介绍面向长程软件开发的强化学习框架SPROUT：通过同步保存和恢复智能体上下文与执行环境，复用失败尝试中已有的有效进展；利用验证反馈驱动失败分析、回溯位置选择与分支探索，获得更多可用于学习的成功轨迹；进一步通过策略优化，将纠错探索经验转化为模型自身任务执行能力。报告将结合代码库问题修复与终端交互任务的实验，展示SPROUT在任务解决率与训练效率方面的改进，讨论面向复杂软件开发的软件智能体训练方法与未来研究方向。",
       "speakerRole": "上海交通大学计算机学院长聘教轨助理教授",
-      "bvid": "",
-      "video": "",
+      "bvid": "BV11PUuz3E6C",
+      "video": "https://www.bilibili.com/video/BV11PUuz3E6C/",
       "portrait": "media/portraits/2026-autumn-10.webp",
-      "videoTitle": "",
+      "videoTitle": "【2026秋季全球午餐会第10期】面向长程软件开发任务的智能体强化学习方法",
       "speakers": [
         "董益宏"
       ],
@@ -8049,6 +8069,10 @@ window.CATALOG = {
           "url": "https://www.cs.sjtu.edu.cn/xshd/2107.html"
         },
         {
+          "label": "B站回放",
+          "url": "https://www.bilibili.com/video/BV11PUuz3E6C/"
+        },
+        {
           "label": "官方海报",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261203/20261203140543.png"
         },
@@ -8062,12 +8086,13 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "issueLabel": "第10期",
       "summaryBasis": "saved_official_notice",
-      "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
-      }
+      "availability": {},
+      "videoDurationSeconds": 2260,
+      "videoPublishedAt": "2026-12-15T23:29:22+08:00",
+      "videoCover": "media/video-covers/2026-autumn-10.webp"
     },
     {
       "speaker": "贾琪",
@@ -8245,9 +8270,8 @@ window.CATALOG = {
       "time": "",
       "timeText": "",
       "language": "",
-      "portrait": "",
-      "id": "2022-spring-01",
       "portrait": "media/portraits/2022-spring-01.webp",
+      "id": "2022-spring-01",
       "classificationNote": "按学院官方简介标注研究主题。",
       "term": "2022春",
       "issue": 1,
@@ -8349,7 +8373,7 @@ window.CATALOG = {
     {
       "term": "2026秋",
       "lectures": 11,
-      "videos": 4
+      "videos": 9
     }
   ]
 };
