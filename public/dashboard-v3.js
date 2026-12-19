@@ -13,8 +13,8 @@
   const terms = [...new Set(data.events.map(e => e.term))].sort((a,b) => termNumber(a)-termNumber(b));
   const events = data.events.slice().sort((a,b) => termNumber(b.term)-termNumber(a.term) || b.issue-a.issue);
   const byId = new Map(events.map(e => [e.id,e]));
-  const state = {view:'overview',query:'',term:'',topics:[],scope:'linked',videoOnly:false,limit:24,heat:'count',spotlight:0,tour:false,media:'portrait'};
-  const labels = {overview:['RESEARCH AT A GLANCE','研究总览'],distribution:['TOPICS & TIME','主题与时间'],catalog:['THE LECTURE COLLECTION','讲座目录']};
+  const state = {view:'overview',query:'',term:'',topics:[],scope:'linked',videoOnly:false,limit:24,heat:'count',spotlight:0,tour:false,media:'portrait',atlas:'network'};
+  const labels = {overview:['一眼看懂午餐会','研究总览'],catalog:['查找一场讲座','讲座目录']};
   let hoverTimer, statusTimer, searchTimer, spotlightHover = false, playerTimer;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   // 同一件事常有好几种说法。先给常见换说法，再按字段权重做相关度排序。
@@ -326,15 +326,60 @@
     const multi=rows.filter(e=>e.categories.length>1).length, video=rows.filter(e=>e.bvid).length;
     const items=[['当前讲座',rows.length,'场',state.scope==='linked'?'均保留公告或回放链接':'仅统计可核实讲座','#536bec'],['跨主题讨论',multi,'场',rows.length?`${Math.round(multi/rows.length*100)}% 具有两个及以上标签`:'当前条件暂无记录','#9872cd'],['可看回放',video,'场','站内加载 · 附 B 站原始链接','#4c9b86'],['讲者署名',known,'个',rows.some(e=>!e.speaker)?'未证实记录的缺项见核对报告':'按姓名去重 · 合讲分别计名','#c69a5e']];
     $('#metrics').innerHTML=items.map(([label,value,unit,description,c],i)=>`<button class="metric glass" data-metric="${i}" style="--metric-color:${c}" aria-label="${label}${value}${unit}，点击查看"><span class="label">${label}</span><span class="value">${value}<small>${unit}</small></span><span class="description">${description}</span></button>`).join('');
-    $$('[data-metric]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.metric);if(i===0)setView('catalog');else if(i===1)setView('distribution');else if(i===2){update({videoOnly:true});setView('catalog');}else{$('#speakerRibbon').scrollIntoView({block:'center',behavior:reducedMotion.matches?'instant':'smooth'});announce('可从讲者画像进入对应讲座');}});
+    $$('[data-metric]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.metric);if(i===0)setView('catalog');else if(i===1){state.atlas='network';renderAtlas();$('#atlasPanel').scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});announce('已定位到七个主题的交叉图表');}else if(i===2){update({videoOnly:true});setView('catalog');}else{$('#speakerRibbon').scrollIntoView({block:'center',behavior:reducedMotion.matches?'instant':'smooth'});announce('点击讲者画像，右侧讲者卡会同步显示');}});
   }
   function pairs(rows){ const list=[];topics.forEach((a,i)=>topics.slice(i+1).forEach(b=>{const count=rows.filter(e=>e.categories.includes(a)&&e.categories.includes(b)).length;if(count)list.push({a,b,count});}));return list.sort((a,b)=>b.count-a.count||a.a.localeCompare(b.a)); }
   function hash(text){let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-  function renderNetwork(){
-    const rows=chartRows().filter(e=>(!state.term||e.term===state.term)&&(!state.videoOnly||e.bvid));
+  // ——— 主题与时间：整合图表（交叉网络 / 热力图 / 折线图 / 时间表） ———
+  const atlasModes = ['network','heat','line','table'];
+  function atlasRows(){ return chartRows().filter(e=>!state.videoOnly||e.bvid); }
+  function jumpToLectures(patch, message){
+    update({query:'',scope:'linked',videoOnly:false,...patch}, message);
+    setView('catalog');
+  }
+  let atlasJump = null;
+  function atlasFocusHtml({label,sub,value,unit,sample,sampleLabel='代表讲座',sampleHint='',jumpLabel=''}){
+    const hint = sample && sampleHint ? ` · ${sampleHint}` : '';
+    return `<div class="heat-focus-label">${esc(label)}<small>${esc(sub)}</small></div><div class="heat-focus-value">${esc(value)}<small>${esc(unit)}</small></div><div class="heat-focus-example"><small>${esc(sampleLabel)}${esc(hint)}</small>${sample?`<button data-focus-event="${sample.id}">${esc(sample.title)}</button>`:'<span>当前条件下还没有收录这个组合的讲座。</span>'}${jumpLabel?'<button class="text-button atlas-jump" data-atlas-jump="1"></button>':''}</div>`;
+  }
+  function setAtlasFocus(data, jump=null){
+    atlasJump = jump;
+    const panel = $('#atlasFocus');
+    if(!panel) return;
+    panel.innerHTML = atlasFocusHtml(data);
+    const jumpButton = panel.querySelector('[data-atlas-jump]');
+    if(jumpButton){
+      jumpButton.textContent = data.jumpLabel;
+      jumpButton.onclick = () => { if(atlasJump) jumpToLectures(atlasJump); };
+    }
+    const sampleButton = panel.querySelector('[data-focus-event]');
+    if(sampleButton) sampleButton.onclick = () => openLecture(sampleButton.dataset.focusEvent);
+  }
+  function atlasShell(mode){
+    $$('#atlasTabs [data-atlas]').forEach(b=>{const on=b.dataset.atlas===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
+    $('#atlasSub').hidden = mode!=='heat';
+    const stage=$('#atlasStage');
+    stage.className='atlas-stage mode-'+mode;
+    if(mode==='network') stage.innerHTML='<div class="topic-map" id="topicMap" role="group" aria-label="七个主题的交叉与讲座关系图"></div><div id="topicLegend" class="topic-legend"></div>';
+    else if(mode==='heat') stage.innerHTML='<div class="heat-reading"><p class="chart-intro" id="heatDescription"></p><div id="heatScale" class="heat-scale" aria-label="热力图统一色阶"></div></div><div id="heatmap" class="heatmap"></div>';
+    else if(mode==='line') stage.innerHTML='<div id="lineChart" class="line-chart"></div><div id="lineLegend" class="topic-legend line-legend"></div>';
+    else stage.innerHTML='<div id="timeTable" class="time-table-wrap"></div>';
+  }
+  function renderAtlas(){
+    const mode = atlasModes.includes(state.atlas) ? state.atlas : 'network';
+    state.atlas = mode;
+    atlasShell(mode);
+    if(mode==='network') paintNetwork();
+    else if(mode==='heat') paintHeatmap();
+    else if(mode==='line') paintLine();
+    else paintTable();
+  }
+  function paintNetwork(){
+    const rows=atlasRows().filter(e=>(!state.term||e.term===state.term));
     const positions=[{x:190,y:80},{x:470,y:56},{x:742,y:113},{x:720,y:293},{x:485,y:350},{x:215,y:326},{x:112,y:205}];
     const points=new Map(topics.map((t,i)=>[t,positions[i]]));
     const links=pairs(rows), max=Math.max(1,...links.map(l=>l.count));
+    const currentRows=spotlightRows(), activeRow=currentRows.length?currentRows[state.spotlight%currentRows.length]:null;
     let svg='<svg viewBox="0 0 900 420" role="img" aria-label="七个编辑主题与讲座的交叉关系"><defs>';
     topics.forEach((t,i)=>{svg+=`<radialGradient id="cloud-${i}"><stop offset="0" stop-color="${color(t)}" stop-opacity=".15"/><stop offset="1" stop-color="${color(t)}" stop-opacity="0"/></radialGradient>`;});
     svg+='</defs>';
@@ -345,98 +390,73 @@
       const center=pp.reduce((a,p)=>({x:a.x+p.x/pp.length,y:a.y+p.y/pp.length}),{x:0,y:0});
       const seed=hash(e.id),angle=(seed%360)*Math.PI/180,r=30+(seed%71),x=Math.max(26,Math.min(866,center.x+Math.cos(angle)*r)),y=Math.max(25,Math.min(395,center.y+Math.sin(angle)*r*.7));
       const selected=state.topics.every(t=>e.categories.includes(t));
-      svg+=`<circle class="map-lecture" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.categories.length>1?3.7:2.8}" fill="${color(e.categories[0])}" opacity="${selected?.68:.12}" data-event="${e.id}" tabindex="0" role="button" aria-label="查看${esc(e.title)}"/>`;
+      svg+=`<circle class="map-lecture${activeRow&&activeRow.id===e.id?' is-focus':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.categories.length>1?3.7:2.8}" fill="${color(e.categories[0])}" opacity="${selected?.68:.12}" data-event="${e.id}" tabindex="0" role="button" aria-label="在讲者卡查看：${esc(e.title)}"/>`;
     });
     topics.forEach(t=>{const p=points.get(t),n=countTopic(rows,t),active=state.topics.includes(t);svg+=`<g class="map-topic" data-topic="${esc(t)}" tabindex="0" role="button" aria-pressed="${active}" aria-label="筛选${t}，${n}场"><rect x="${p.x-66}" y="${p.y-16}" width="132" height="32" rx="16" fill="var(--solid)" stroke="${color(t)}" stroke-width="${active?2:1}" stroke-opacity="${active?1:.3}"/><circle cx="${p.x-52}" cy="${p.y}" r="3" fill="${color(t)}"/><text x="${p.x-42}" y="${p.y+4.3}" fill="${color(t)}" font-size="12.5" font-weight="600">${t}</text><text x="${p.x+52}" y="${p.y+4.3}" text-anchor="end" fill="var(--muted)" font-size="11">${n}</text></g>`;});
     if(!rows.length)svg+='<text x="450" y="210" text-anchor="middle" fill="var(--muted)" font-size="16">当前条件暂无讲座</text>';
-    svg+='</svg>';$('#topicMap').innerHTML=svg;$('#networkCount').textContent=`${rows.length} 场 · ${rows.filter(e=>e.categories.length>1).length} 场交叉`;
+    svg+='</svg>';
+    const map=$('#topicMap');map.innerHTML=svg;
     $('#topicLegend').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" style="--topic:${color(t)}" data-topic="${esc(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${esc(t)}<strong>${countTopic(rows,t)}</strong></button>`).join('');
-    bindTopics($('#topicMap'));bindTopics($('#topicLegend'));bindEvents($('#topicMap'));bindPairs($('#topicMap'));bindNetworkFeedback();
-  }
-  function bindNetworkFeedback(){
-    const root=$('#topicMap');
-    function clear(){root.classList.remove('network-focusing');root.querySelectorAll('.network-muted,.network-emphasis').forEach(el=>el.classList.remove('network-muted','network-emphasis'));highlightRidges([]);}
-    function focus(selected,id){
-      root.classList.add('network-focusing');
-      highlightRidges(selected);
-      root.querySelectorAll('.map-lecture').forEach(el=>{const e=byId.get(el.dataset.event),active=id?e.id===id:selected.every(t=>e.categories.includes(t));el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
-      root.querySelectorAll('.network-link').forEach(el=>{const active=selected.length===1?[el.dataset.pairA,el.dataset.pairB].includes(selected[0]):selected.includes(el.dataset.pairA)&&selected.includes(el.dataset.pairB);el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
-      root.querySelectorAll('.map-topic').forEach(el=>{const active=selected.includes(el.dataset.topic);el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
-    }
-    const targets=[...root.querySelectorAll('[data-topic],[data-event],[data-pair-a]'),...$('#topicLegend').querySelectorAll('[data-topic]')];
-    targets.forEach(el=>{
-      const enter=()=>{if(el.dataset.event){const row=byId.get(el.dataset.event);focus(row.categories,row.id);}else if(el.dataset.pairA)focus([el.dataset.pairA,el.dataset.pairB]);else focus([el.dataset.topic]);};
-      el.addEventListener('mouseenter',enter);el.addEventListener('focus',enter);el.addEventListener('mouseleave',clear);el.addEventListener('blur',clear);
+    const cross=rows.filter(e=>e.categories.length>1).length;
+    $('#atlasIntro').textContent='每一场讲座是一个小圆点，落在它所属的主题之间；连线越粗，两个主题共同出现的讲座越多。点主题筛选，点圆点在右侧讲者卡查看这场讲座，再由讲者卡打开介绍与回放。';
+    $('#atlasFootnote').textContent=`${rows.length} 场${state.term?`（${state.term}）`:''} · ${cross} 场跨主题 · 节点位置为关系示意，连线粗细表示共享讲座数`;
+    $('#atlasJumpAll').textContent=state.topics.length?'查看匹配讲座 →':'进入讲座目录 →';
+    const defaultItem=()=>{
+      if(state.topics.length){
+        const list=rows.filter(e=>state.topics.every(t=>e.categories.includes(t)));
+        return {data:{label:state.topics.join(' × '),sub:'当前选中的主题组合',value:list.length,unit:'场讲座同时带有所选标签',sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term:state.term||'',topics:state.topics}};
+      }
+      const list=rows.filter(e=>e.categories.length>1);
+      return {data:{label:'七个主题 · 交叉总览',sub:'带两个及以上主题标签的讲座',value:cross,unit:`场跨主题 · 共 ${rows.length} 场`,sample:list[0]||rows[0],jumpLabel:`查看全部 ${rows.length} 场讲座 →`},jump:{term:state.term||'',topics:[]}};
+    };
+    const showDefault=()=>{const item=defaultItem();setAtlasFocus(item.data,item.jump);};
+    showDefault();
+    const emphasis=(selected,id)=>{
+      map.classList.add('network-focusing');
+      map.querySelectorAll('.map-lecture').forEach(el=>{const e=byId.get(el.dataset.event);const active=id?e.id===id:selected.every(t=>e.categories.includes(t));el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
+      map.querySelectorAll('.network-link').forEach(el=>{const active=selected.length===1?[el.dataset.pairA,el.dataset.pairB].includes(selected[0]):selected.includes(el.dataset.pairA)&&selected.includes(el.dataset.pairB);el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
+      map.querySelectorAll('.map-topic').forEach(el=>{const active=selected.includes(el.dataset.topic);el.classList.toggle('network-muted',!active);el.classList.toggle('network-emphasis',active);});
+    };
+    const clearEmphasis=()=>{map.classList.remove('network-focusing');map.querySelectorAll('.network-muted,.network-emphasis').forEach(el=>el.classList.remove('network-muted','network-emphasis'));};
+    bindTopics(map);bindTopics($('#topicLegend'));bindPairs(map);
+    const dotItem=row=>({data:{label:row.speaker||'旧记录未提供姓名',sub:`${row.term} · ${issueLabel(row)} · ${row.categories.join(' / ')}`,value:row.categories.length,unit:'个主题标签 · 点击圆点同步讲者卡',sample:row,sampleLabel:'这场讲座',sampleHint:'点击标题打开介绍'},jump:null});
+    let px=0,py=0;
+    map.querySelectorAll('.map-lecture').forEach(el=>{
+      const row=byId.get(el.dataset.event);if(!row)return;
+      const activate=()=>{if(syncSpotlight(row.id,{scroll:true}))announce(`讲者卡已同步：${row.speaker||'该讲者'} · ${row.title}`);};
+      el.onclick=activate;
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}};
+      el.onmousemove=e=>{px=e.clientX;py=e.clientY;positionHover(px,py);};
+      el.onmouseenter=e=>{px=e.clientX;py=e.clientY;const item=dotItem(row);setAtlasFocus(item.data);hoverTimer=setTimeout(()=>showEventHover(row,px,py,'点击在右侧讲者卡查看'),140);};
+      el.onmouseleave=()=>{clearTimeout(hoverTimer);hideHover();showDefault();};
+      el.onfocus=()=>{const r=el.getBoundingClientRect();const item=dotItem(row);setAtlasFocus(item.data);showEventHover(row,r.right,r.top,'点击在右侧讲者卡查看');};
+      el.onblur=()=>{hideHover();showDefault();};
     });
-  }
-  function highlightRidges(selected,term=''){
-    $$('.ridge-band').forEach(el=>{const active=!selected.length||selected.includes(el.dataset.bandTopic);el.classList.toggle('ridge-hover-muted',!active);el.classList.toggle('ridge-hover-focus',selected.length>0&&active);});
-    $$('[data-ridge-term]').forEach(el=>el.classList.toggle('ridge-point-focus',Boolean(term)&&el.dataset.ridgeTerm===term&&selected.includes(el.dataset.ridgeTopic)));
-  }
-  function bindTopics(root){root.querySelectorAll('[data-topic]').forEach(el=>{el.onclick=()=>toggleTopic(el.dataset.topic);if(el.tagName.toLowerCase()!=='button')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTopic(el.dataset.topic);}};});}
-  function bindPairs(root){root.querySelectorAll('[data-pair-a]').forEach(el=>{const fn=()=>setPair(el.dataset.pairA,el.dataset.pairB);el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};});}
-  function bindEvents(root){root.querySelectorAll('[data-event]').forEach(el=>{const row=byId.get(el.dataset.event);if(!row)return;el.onclick=()=>openLecture(row.id);if(!['button','article'].includes(el.tagName.toLowerCase()))el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLecture(row.id);}};el.onmouseenter=e=>{hoverTimer=setTimeout(()=>showEventHover(row,e.clientX,e.clientY),120);};el.onmousemove=e=>positionHover(e.clientX,e.clientY);el.onmouseleave=hideHover;el.onfocus=()=>{const r=el.getBoundingClientRect();showEventHover(row,r.right,r.top);};el.onblur=hideHover;});}
-  function positionHover(x,y){const tip=$('#hoverCard');if(tip.hidden)return;const box=tip.getBoundingClientRect();tip.style.left=Math.max(12,Math.min(x+18,innerWidth-box.width-12))+'px';tip.style.top=Math.max(12,Math.min(y+16,innerHeight-box.height-12))+'px';}
-  function showHover(markup,x,y){const tip=$('#hoverCard');tip.innerHTML=markup;tip.hidden=false;positionHover(x,y);}
-  function showEventHover(row,x,y){if($('dialog[open]'))return;showHover(`<div class="hover-header">${speakerImage(row)?speakerMarkup(row):''}<div><strong>${esc(row.speaker||'旧记录未提供姓名')}</strong><small>${esc(row.term)} · ${issueLabel(row)}</small></div></div><h3>${esc(row.title)}</h3><p>${esc(row.summary?row.summary.slice(0,110)+(row.summary.length>110?'…':''):'旧记录缺少本场出处，点击查看具体核对情况。')}</p><div class="tags">${tags(row)}</div><div class="tip-hint">点击阅读介绍${row.bvid?' · 可加载站内回放':''}</div>`,x,y);}
-  function hideHover(){clearTimeout(hoverTimer);$('#hoverCard').hidden=true;}
-  function ridgeMarkup(id){
-    const rows=chartRows().filter(e=>!state.videoOnly||e.bvid),width=850,left=113,right=815,step=(right-left)/(terms.length-1),gap=43,first=56;
-    const values=topics.map(t=>terms.map(term=>rows.filter(e=>e.term===term&&e.categories.includes(t)).length));
-    const max=Math.max(1,...values.flat()),amp=42;
-    let svg=`<svg viewBox="0 0 ${width} 390" role="img" aria-label="七个主题逐学期场次山脊图，共用尺度最大${max}场"><defs>`;
-    topics.forEach((t,i)=>svg+=`<linearGradient id="${id}-fill-${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color(t)}" stop-opacity=".4"/><stop offset="1" stop-color="${color(t)}" stop-opacity=".035"/></linearGradient>`);svg+='</defs>';
-    svg+=`<text x="${right}" y="12" text-anchor="end" fill="var(--muted)" font-size="10">统一尺度 · 峰值 ${max} 场</text>`;
-    terms.forEach((term,j)=>{const x=left+j*step;svg+=`<line x1="${x}" y1="22" x2="${x}" y2="${first+gap*6+6}" stroke="${state.term===term?'var(--blue)':'var(--grid)'}" stroke-width="${state.term===term?1.3:.7}" stroke-dasharray="${state.term===term?'0':'2 5'}" opacity="${state.term===term?.55:.8}"/><text x="${x}" y="${first+gap*6+28}" text-anchor="middle" fill="${state.term===term?'var(--blue)':'var(--muted)'}" font-size="10.5">${term}</text>`;});
-    topics.forEach((t,i)=>{
-      const y=first+i*gap,active=!state.topics.length||state.topics.includes(t),v=values[i];let line=`M${left},${y-v[0]/max*amp}`;
-      for(let j=1;j<terms.length;j++){const x=left+j*step,prev=x-step,py=y-v[j-1]/max*amp,ny=y-v[j]/max*amp;line+=` C${prev+step/3},${py} ${x-step/3},${ny} ${x},${ny}`;}
-      svg+=`<g class="ridge-band" data-band-topic="${t}" opacity="${active?1:.24}"><text x="0" y="${y+4}" fill="${color(t)}" font-size="12" font-weight="550" data-topic="${t}" tabindex="0" role="button" style="cursor:pointer">${t}</text><line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="var(--grid)" stroke-width=".6"/><path class="ridge-fill" d="${line} L${right},${y} L${left},${y} Z" fill="url(#${id}-fill-${i})"/><path d="${line}" fill="none" stroke="${color(t)}" stroke-width="1.8"/>`;
-      v.forEach((n,j)=>{const x=left+j*step,py=y-n/max*amp;svg+=`<circle cx="${x}" cy="${py}" r="3" fill="${color(t)}" stroke="var(--solid)" stroke-width=".9" data-ridge-topic="${t}" data-ridge-term="${terms[j]}" data-value="${n}" tabindex="0" role="button" aria-label="${terms[j]}${t}${n}场"><title>${terms[j]} · ${t} · ${n} 场</title></circle>`;});svg+='</g>';
+    map.querySelectorAll('.network-link').forEach(el=>{
+      const a=el.dataset.pairA,b=el.dataset.pairB,list=rows.filter(e=>e.categories.includes(a)&&e.categories.includes(b));
+      const enter=()=>{emphasis([a,b]);setAtlasFocus({label:`${a} × ${b}`,sub:'两个主题共同出现的讲座',value:list.length,unit:'场共现 · 点击连线筛选',sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},{term:state.term||'',topics:[a,b]});};
+      const leave=()=>{clearEmphasis();showDefault();};
+      el.addEventListener('mouseenter',enter);el.addEventListener('focus',enter);el.addEventListener('mouseleave',leave);el.addEventListener('blur',leave);
     });
-    svg+='<text x="113" y="374" fill="var(--muted)" font-size="10">按已收录学期排列 · 编辑主题可以交叉</text></svg>';return svg;
+    const topicHover=(el)=>{
+      const t=el.dataset.topic,list=rows.filter(e=>e.categories.includes(t));
+      const enter=()=>{emphasis([t]);setAtlasFocus({label:t,sub:'单个主题的全部讲座',value:list.length,unit:'场关联讲座 · 点击主题筛选',sample:list[0],jumpLabel:`查看该主题 ${list.length} 场讲座 →`},{term:state.term||'',topics:[t]});};
+      const leave=()=>{clearEmphasis();showDefault();};
+      el.addEventListener('mouseenter',enter);el.addEventListener('focus',enter);el.addEventListener('mouseleave',leave);el.addEventListener('blur',leave);
+    };
+    map.querySelectorAll('.map-topic').forEach(topicHover);
+    $('#topicLegend').querySelectorAll('[data-topic]').forEach(topicHover);
   }
-  function renderRidge(target){const root=$(target);root.innerHTML=ridgeMarkup(root.id);bindTopics(root);root.querySelectorAll('[data-ridge-topic]').forEach(el=>{const fn=()=>{noteTopic=el.dataset.ridgeTopic;update({term:el.dataset.ridgeTerm,topics:[noteTopic]},'已联动到所选学期与主题');};el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};el.onmouseenter=e=>showHover(`<h3>${esc(el.dataset.ridgeTerm)} · ${esc(el.dataset.ridgeTopic)}</h3><p>已收录 <strong>${el.dataset.value}</strong> 场 · 点击筛选相关讲座</p>`,e.clientX,e.clientY);el.onmouseleave=hideHover;});}
-  function renderInsights(){
-    const rows=filteredRows().filter(e=>e.status==='linked'),pp=pairs(rows),top=pp[0],full=rows.filter(e=>e.summary).length;
-    $('#insights').innerHTML=`<div class="insight"><div class="insight-label">当前条件下，最多的主题交叉</div><div class="insight-value">${top?`${esc(top.a)}<br>× ${esc(top.b)}`:'暂无跨主题记录'}</div><p class="insight-note">${top?`有 ${top.count} 场讲座同时拥有这两个编辑标签。`:'可以放宽筛选，继续探索其他研究方向。'}</p></div><div class="insight"><div class="insight-label">每场都附介绍</div><div class="insight-value"><strong>${full}</strong>场附介绍</div><p class="insight-note">${rows.length===full?'当前讲座均附内容介绍；每场注明整理依据。':'未证实记录的摘要缺口见核对报告。'}</p></div><div class="insight"><div class="insight-label">读图注意</div><p class="insight-note">主题标签可重叠；时间变化反映已收录内容，不等同于学科热度。</p></div>`;
-  }
-  function orderedRows() {
-    const priority = row => row.bvid ? 0 : row.status === 'linked' ? 1 : 2;
-    const rows = filteredRows();
-    const groups = queryGroups(state.query);
-    if (!groups.length) return rows.sort((a, b) => priority(a) - priority(b));
-    return rows
-      .map((row, index) => ({ row, index, score: scoreRow(row, groups) || 0 }))
-      .sort((a, b) => b.score - a.score || priority(a.row) - priority(b.row) || a.index - b.index)
-      .map(item => item.row);
-  }
-  function spotlightRows(){return orderedRows().filter(e=>e.status==='linked');}
-  function renderSpeakerRibbon(){
-    const seen=new Set();
-    const rows=spotlightRows().filter(e=>{if(!speakerImage(e)||seen.has(e.speaker))return false;seen.add(e.speaker);return true;});
-    $('#ribbonCount').textContent=rows.length?`${rows.length} 张讲者卡 · 点击阅读`:'当前筛选暂无讲者照片';
-    $('#speakerRibbon').innerHTML=rows.length?rows.map((r,i)=>`<button class="ribbon-person" data-event="${r.id}" style="--portrait-tone:${color(r.categories[0])}" aria-label="查看${esc(r.speaker)}的讲座：${esc(r.title)}"><span class="ribbon-image">${speakerMarkup(r,i>=8)}</span><span>${esc(r.speaker)}</span></button>`).join(''):'<p class="ribbon-empty">该组合暂无讲者照片，可在目录中继续查看讲座资料。</p>';
-    $('#ribbonNext').hidden=rows.length<5;
-    bindEvents($('#speakerRibbon'));
-  }
-  function renderSpotlight(){
-    const rows=spotlightRows();if(!rows.length){$('#spotlightContent').innerHTML='<div class="empty-state"><h3>暂无匹配讲座</h3><p>减少一个主题筛选即可。</p></div>';$('#spotlightIndex').textContent='0 / 0';return;}
-    state.spotlight%=rows.length;const row=rows[state.spotlight],c=color(row.categories[0]);
-    const sourceImage=row.poster||row.videoCover;const usePoster=Boolean(sourceImage&&(state.media==='poster'||!speakerImage(row)));
-    $$('.media-switch button').forEach(b=>{const active=b.dataset.media===(usePoster?'poster':'portrait');b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);b.disabled=b.dataset.media==='poster'?!sourceImage:!speakerImage(row);});
-    $('#spotlightContent').innerHTML=`<div class="speaker-art ${usePoster?'poster-mode':''}" style="--speaker-color:${c}">${usePoster?`<img src="public/${sourceImage}" alt="${esc(row.title)}的官方来源图片">`:speakerMarkup(row)}</div><div class="spotlight-name"><h3>${esc(row.speaker||'旧记录未提供姓名')}</h3><span>${usePoster?(row.poster?'官方原始海报':'官方视频封面'):speakerImage(row)?.label||'文字署名'}</span></div><div class="spotlight-title">${esc(row.title)}</div><div class="spotlight-meta">${esc(row.term)} · ${issueLabel(row)}${row.date?' · '+row.date:''}</div><p class="spotlight-summary">${esc(row.summary||'旧记录缺少可核实摘要，详情中列明原因。')}</p><button class="primary-button" data-open="${row.id}">${row.bvid?'观看回放与介绍':'阅读讲座介绍'}</button>`;
-    $('#spotlightContent [data-open]').onclick=()=>openLecture(row.id);
-    $('#spotlightIndex').textContent=`${String(state.spotlight+1).padStart(2,'0')} / ${rows.length} · ${state.tour?'轮播中':'手动浏览'}`;
-  }
-  function renderHeatmap(){
-    const rows=chartRows().filter(e=>!state.videoOnly||e.bvid);
+  function paintHeatmap(){
+    const rows=atlasRows();
     const left=146,top=64,cw=69,ch=47,width=left+terms.length*cw+10,height=top+topics.length*ch+7;
     const counts=topics.map(t=>terms.map(term=>rows.filter(e=>e.term===term&&e.categories.includes(t)).length));
     const totals=terms.map(term=>rows.filter(e=>e.term===term).length);
     const peak=Math.max(1,...counts.flat()),dark=document.documentElement.dataset.theme==='dark';
     const palette=dark?['#25394a','#294757','#30586a','#3d6b80','#56869b','#7aa1b5','#b2cbdc']:['#f3f6f8','#e6eef2','#d3e3e9','#b4cedb','#91b2c8','#698da9','#426683'];
     const shade=ratio=>palette[Math.min(6,Math.max(0,Math.ceil(ratio*6)))];
+    $('#atlasSub').hidden=false;
+    $('#atlasIntro').textContent='横向读时间，纵向比主题。每格数字是该学期收录的主题场次，可切换“场次 / 学期内占比”，所有格子共用同一套色阶；悬停看示例，点击格子筛选，再用下方按钮进入讲座目录。';
     $('#heatScale').innerHTML='<span>少</span>'+palette.map(c=>`<i style="background:${c}"></i>`).join('')+`<span>${state.heat==='count'?peak+' 场':'100%'}</span>`;
     let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题与${terms.length}个学期的热力矩阵，统一${state.heat==='count'?'场次':'占比'}色阶"><rect id="crossRow" class="cross-line" x="0" y="0" width="${width}" height="${ch}" rx="7"/><rect id="crossCol" class="cross-line" x="0" y="0" width="${cw}" height="${height}" rx="7"/>`;
     svg+='<text x="7" y="23" fill="var(--muted)" font-size="10">编辑主题</text><text x="7" y="43" fill="var(--soft)" font-size="9">主题数可交叉</text>';
@@ -454,24 +474,165 @@
       });
     });
     $('#heatmap').innerHTML=svg+'</svg>';
-    $('#heatDescription').textContent=state.heat==='count'?`横向读时间，纵向比主题。所有格子共用一套色阶，颜色越${dark?'亮':'深'}，收录场次越多。`:'每格 = 该主题在该学期的场次 ÷ 该学期收录总数。所有主题共用 0—100% 色阶。';
-    $('#heatFootnote').textContent=state.heat==='count'?`统一尺度 0—${peak} 场 · 数字 0 表示当前资料未收录对应讲座`:'多标签讲座会重复计入相关主题，同一学期各主题占比之和可能超过 100%。';
-    $$('.segmented [data-heat]').forEach(b=>{b.classList.toggle('active',b.dataset.heat===state.heat);b.setAttribute('aria-pressed',b.dataset.heat===state.heat);});
+    $('#heatDescription').textContent=state.heat==='count'?`所有格子共用一套色阶，颜色越${dark?'亮':'深'}，收录场次越多。`:'每格 = 该主题在该学期的场次 ÷ 该学期收录总数，所有主题共用 0—100% 色阶。';
+    $('#atlasFootnote').textContent=(state.heat==='count'?`统一尺度 0—${peak} 场 · 数字 0 表示当前资料未收录对应讲座`:'多标签讲座会重复计入相关主题，同一学期各主题占比之和可能超过 100%')+' · 悬停看示例 · 点击格子筛选';
+    $('#atlasJumpAll').textContent='进入讲座目录 →';
+    $$('#atlasSub [data-heat]').forEach(b=>{b.classList.toggle('active',b.dataset.heat===state.heat);b.setAttribute('aria-pressed',String(b.dataset.heat===state.heat));});
     const cells=[...$('#heatmap').querySelectorAll('.heat-cell')];
-    function focusCell(el){
-      const matches=rows.filter(r=>r.term===el.dataset.heatTerm&&r.categories.includes(el.dataset.heatTopic)),sample=matches[0];
-      $('#heatFocus').innerHTML=`<div class="heat-focus-label">${el.dataset.heatTopic}<small>${el.dataset.heatTerm} · 点击格子联动筛选</small></div><div class="heat-focus-value">${el.dataset.count}<small>场 · 学期内占比 ${el.dataset.share}%</small></div><div class="heat-focus-example"><small>${sample?'从一场具体讨论开始':'当前记录'}</small>${sample?`<button data-focus-event="${sample.id}">${esc(sample.title)}</button>`:'<span>该学期当前没有收录这个主题的讲座。</span>'}</div>`;
-      const button=$('#heatFocus [data-focus-event]');if(button)button.onclick=()=>openLecture(button.dataset.focusEvent);
-    }
-    cells.forEach(el=>{
-      const apply=()=>{noteTopic=el.dataset.heatTopic;update({term:el.dataset.heatTerm,topics:[noteTopic]},`已筛选 ${el.dataset.heatTerm} · ${noteTopic}`);};
-      const focus=()=>{const rr=$('#crossRow'),cc=$('#crossCol');rr.setAttribute('y',top+Number(el.dataset.row)*ch);cc.setAttribute('x',left+Number(el.dataset.col)*cw);rr.classList.add('visible');cc.classList.add('visible');$$('.heat-axis').forEach(a=>a.classList.toggle('focused',a.dataset.axisRow===el.dataset.row||a.dataset.axisCol===el.dataset.col));highlightRidges([el.dataset.heatTopic],el.dataset.heatTerm);focusCell(el);};
-      const blur=()=>{$('#crossRow')?.classList.remove('visible');$('#crossCol')?.classList.remove('visible');$$('.heat-axis').forEach(a=>a.classList.remove('focused'));highlightRidges([]);};
-      el.onclick=apply;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apply();}};el.onmouseenter=focus;el.onfocus=focus;el.onmouseleave=blur;el.onblur=blur;
-    });
+    const cellItem=el=>{
+      const term=el.dataset.heatTerm,topic=el.dataset.heatTopic,list=rows.filter(r=>r.term===term&&r.categories.includes(topic));
+      return {data:{label:`${topic} · ${term}`,sub:'热力图单元格 · 点击格子筛选',value:Number(el.dataset.count),unit:`场 · 占该学期 ${el.dataset.share}%`,sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term,topics:[topic]}};
+    };
     const selected=cells.find(el=>el.dataset.heatTerm===state.term&&state.topics.includes(el.dataset.heatTopic));
     const example=cells.slice().sort((a,b)=>Number(b.dataset.count)-Number(a.dataset.count)||termNumber(b.dataset.heatTerm)-termNumber(a.dataset.heatTerm))[0];
-    if(selected||example)focusCell(selected||example);
+    const fallback=selected||example;
+    const showDefault=()=>{if(fallback){const item=cellItem(fallback);setAtlasFocus(item.data,item.jump);}};
+    cells.forEach(el=>{
+      const apply=()=>{noteTopic=el.dataset.heatTopic;update({term:el.dataset.heatTerm,topics:[noteTopic]},`已筛选 ${el.dataset.heatTerm} · ${noteTopic}`);};
+      const enter=()=>{const rr=$('#crossRow'),cc=$('#crossCol');rr.setAttribute('y',top+Number(el.dataset.row)*ch);cc.setAttribute('x',left+Number(el.dataset.col)*cw);rr.classList.add('visible');cc.classList.add('visible');$$('.heat-axis').forEach(a=>a.classList.toggle('focused',a.dataset.axisRow===el.dataset.row||a.dataset.axisCol===el.dataset.col));const item=cellItem(el);setAtlasFocus(item.data,item.jump);};
+      const leave=()=>{$('#crossRow')?.classList.remove('visible');$('#crossCol')?.classList.remove('visible');$$('.heat-axis').forEach(a=>a.classList.remove('focused'));showDefault();};
+      el.onclick=apply;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apply();}};el.onmouseenter=enter;el.onfocus=enter;el.onmouseleave=leave;el.onblur=leave;
+    });
+    showDefault();
+  }
+  function paintLine(){
+    const rows=atlasRows();
+    const width=860,height=372,left=46,right=838,top=30,bottom=318;
+    const stepX=(right-left)/Math.max(1,terms.length-1);
+    const values=topics.map(t=>terms.map(term=>rows.filter(e=>e.term===term&&e.categories.includes(t)).length));
+    const peak=Math.max(1,...values.flat());
+    const tick=peak<=5?1:2;
+    const yMax=Math.max(4,Math.ceil(peak/tick)*tick);
+    const y=value=>bottom-value/yMax*(bottom-top);
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题逐学期场次折线图，共用纵轴最大${yMax}场"><defs>`;
+    topics.forEach((t,i)=>svg+=`<linearGradient id="line-fill-${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color(t)}" stop-opacity=".14"/><stop offset="1" stop-color="${color(t)}" stop-opacity="0"/></linearGradient>`);
+    svg+='</defs>';
+    svg+=`<text x="${right}" y="14" text-anchor="end" fill="var(--muted)" font-size="10">统一纵轴 · 峰值 ${peak} 场</text>`;
+    for(let v=0;v<=yMax;v+=tick){const yy=y(v);svg+=`<line x1="${left}" y1="${yy}" x2="${right}" y2="${yy}" stroke="var(--grid)" stroke-width="${v===0?1:.7}" stroke-dasharray="${v===0?'0':'2 5'}"/><text x="${left-9}" y="${yy+3.5}" text-anchor="end" fill="var(--muted)" font-size="10">${v}</text>`;}
+    terms.forEach((term,j)=>{const x=left+j*stepX,on=state.term===term;svg+=`<line x1="${x}" y1="${top-4}" x2="${x}" y2="${bottom}" stroke="${on?'var(--blue)':'var(--grid)'}" stroke-width="${on?1.3:.6}" stroke-dasharray="${on?'0':'2 5'}" opacity="${on?.55:.75}"/><text x="${x}" y="${bottom+22}" text-anchor="middle" fill="${on?'var(--blue)':'var(--muted)'}" font-size="10.5" font-weight="${on?650:400}">${term}</text>`;});
+    topics.forEach((t,i)=>{
+      const dim=state.topics.length>0&&!state.topics.includes(t),on=state.topics.includes(t);
+      const pts=values[i].map((n,j)=>[left+j*stepX,y(n)]);
+      const line=pts.map((p,j)=>`${j?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      svg+=`<g class="line-series${dim?' is-dim':''}${on?' is-on':''}" data-line-series="${esc(t)}"><path d="${line} L${right},${bottom} L${left},${bottom} Z" fill="url(#line-fill-${i})" opacity="${dim?.22:.8}"/><path d="${line}" fill="none" stroke="${color(t)}" stroke-width="${on?2.8:2}" stroke-linecap="round" stroke-linejoin="round" opacity="${dim?.22:1}"/>`;
+      values[i].forEach((n,j)=>{if(!n)return;const x=left+j*stepX,yy=y(n),focusDot=state.term===terms[j]&&on;svg+=`<circle class="line-point${focusDot?' is-focus':''}" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${focusDot?5:3.4}" fill="${color(t)}" stroke="var(--solid)" stroke-width="1.4" data-line-topic="${esc(t)}" data-line-term="${terms[j]}" data-value="${n}" tabindex="0" role="button" aria-label="${terms[j]}，${t}，${n}场" opacity="${dim?.25:1}"><title>${terms[j]} · ${t} · ${n} 场</title></circle>`;});
+      svg+='</g>';
+    });
+    svg+='</svg>';
+    $('#lineChart').innerHTML=svg;
+    $('#lineLegend').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" style="--topic:${color(t)}" data-topic="${esc(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${esc(t)}<strong>${rows.filter(e=>e.categories.includes(t)).length}</strong></button>`).join('');
+    bindTopics($('#lineLegend'));
+    $('#atlasIntro').textContent='七条折线分别代表七个主题：横轴是学期，纵轴是该学期收录的场次，各主题共用同一刻度。悬停看某一点，点击数据点选中并筛选，再用下方按钮进入讲座目录；带多个标签的讲座会在多条线上各计一次。';
+    $('#atlasFootnote').textContent=`统一纵轴 0—${yMax} 场 · 峰值 ${peak} 场 · ${terms.length} 个已收录学期 · 0 或空缺表示该学期未收录此主题`;
+    $('#atlasJumpAll').textContent='进入讲座目录 →';
+    const pointItem=(topic,term)=>{
+      const list=rows.filter(e=>e.term===term&&e.categories.includes(topic));
+      const total=rows.filter(e=>e.term===term).length,share=total?Math.round(list.length/total*100):0;
+      return {data:{label:`${topic} · ${term}`,sub:'折线图数据点 · 点击数据点筛选',value:list.length,unit:`场 · 占该学期 ${share}%`,sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term,topics:[topic]}};
+    };
+    let peakTopic=topics[0],peakTerm=terms[terms.length-1],peakN=-1;
+    values.forEach((arr,i)=>arr.forEach((n,j)=>{if(n>peakN||(n===peakN&&termNumber(terms[j])>termNumber(peakTerm))){peakN=n;peakTopic=topics[i];peakTerm=terms[j];}}));
+    const selected=state.term&&terms.includes(state.term)&&state.topics.length===1&&topics.includes(state.topics[0])?{topic:state.topics[0],term:state.term}:null;
+    const showDefault=()=>{const p=selected||{topic:peakTopic,term:peakTerm};const item=pointItem(p.topic,p.term);setAtlasFocus(item.data,item.jump);};
+    showDefault();
+    $('#lineChart').querySelectorAll('.line-point').forEach(el=>{
+      const topic=el.dataset.lineTopic,term=el.dataset.lineTerm,item=pointItem(topic,term);
+      const group=el.closest('.line-series');
+      const apply=()=>{noteTopic=topic;update({term,topics:[topic]},`已筛选 ${term} · ${topic}`);};
+      const enter=()=>{setAtlasFocus(item.data,item.jump);group?.classList.add('hover-on');};
+      const leave=()=>{showDefault();group?.classList.remove('hover-on');};
+      el.onclick=apply;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apply();}};el.onmouseenter=enter;el.onfocus=enter;el.onmouseleave=leave;el.onblur=leave;
+    });
+  }
+  function paintTable(){
+    const rows=atlasRows();
+    const body=terms.map(term=>{
+      const list=rows.filter(e=>e.term===term);
+      const tally=topics.map(t=>({t,n:list.filter(e=>e.categories.includes(t)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||topics.indexOf(a.t)-topics.indexOf(b.t));
+      const sample=list[0];
+      return `<tr class="time-row${state.term===term?' is-active':''}" data-table-term="${term}"><th scope="row"><button class="table-term" data-table-go="${term}">${term}</button></th><td class="table-total">${list.length}<small>场</small></td><td><div class="table-chips">${tally.map(x=>`<button class="table-chip" data-table-chip-term="${term}" data-table-chip-topic="${esc(x.t)}" style="--topic:${color(x.t)}"><i></i>${esc(x.t)}<b>${x.n}</b></button>`).join('')||'<span class="table-none">暂无收录</span>'}</div></td><td>${sample?`<button class="table-sample" data-sample-event="${sample.id}"><small>${esc(sample.speaker||'讲者未载明')}</small><span>${esc(sample.title)}</span></button>`:'<span class="table-none">—</span>'}</td><td class="table-action"><button class="text-button" data-table-go="${term}">进入目录 →</button></td></tr>`;
+    }).join('');
+    $('#timeTable').innerHTML=`<table class="time-table"><caption class="sr-only">各学期收录场次、主题分布与代表讲座</caption><thead><tr><th scope="col">学期</th><th scope="col">收录</th><th scope="col">主题分布（场次）</th><th scope="col">代表讲座</th><th scope="col"><span class="sr-only">进入目录</span></th></tr></thead><tbody>${body}</tbody></table>`;
+    $('#atlasIntro').textContent='按学期从早到晚列出收录场次、主题分布和一场代表讲座。点主题标签直接查看该学期这个方向的讲座；点学期或“进入目录”查看该学期全部讲座；点代表讲座打开介绍与回放。';
+    $('#atlasFootnote').textContent=`共 ${rows.length} 场 · 主题标签可重叠，同一场讲座会按标签计入多个主题 · 按已收录学期排列`;
+    $('#atlasJumpAll').textContent='进入讲座目录 →';
+    const latest=rows.slice().sort((a,b)=>termNumber(b.term)-termNumber(a.term)||b.issue-a.issue)[0];
+    const defTerm=(state.term&&terms.includes(state.term))?state.term:(latest?latest.term:terms[terms.length-1]);
+    const termItem=term=>{
+      const list=rows.filter(e=>e.term===term),topicsN=topics.filter(t=>list.some(e=>e.categories.includes(t))).length;
+      return {data:{label:`${term} · 学期概览`,sub:'时间表 · 点击学期查看全部讲座',value:list.length,unit:`场收录 · 涉及 ${topicsN} 个主题`,sample:list[0],jumpLabel:`查看 ${term} 全部 ${list.length} 场讲座 →`},jump:{term,topics:[]}};
+    };
+    const showDefault=()=>{const item=termItem(defTerm);setAtlasFocus(item.data,item.jump);};
+    showDefault();
+    $('#timeTable').querySelectorAll('[data-table-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();jumpToLectures({term:b.dataset.tableGo,topics:[]});});
+    $('#timeTable').querySelectorAll('[data-table-chip-topic]').forEach(b=>b.onclick=e=>{e.stopPropagation();jumpToLectures({term:b.dataset.tableChipTerm,topics:[b.dataset.tableChipTopic]});});
+    $('#timeTable').querySelectorAll('[data-sample-event]').forEach(b=>b.onclick=e=>{e.stopPropagation();openLecture(b.dataset.sampleEvent);});
+    $('#timeTable').querySelectorAll('.time-row').forEach(tr=>{
+      const rowTerm=tr.dataset.tableTerm,item=termItem(rowTerm);
+      const go=()=>jumpToLectures({term:rowTerm,topics:[]});
+      const enter=()=>setAtlasFocus(item.data,item.jump);
+      tr.onclick=go;
+      tr.onkeydown=e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go();}};
+      tr.addEventListener('mouseenter',enter);tr.addEventListener('focusin',enter);tr.addEventListener('mouseleave',showDefault);tr.addEventListener('focusout',showDefault);
+    });
+  }
+  function bindTopics(root){root.querySelectorAll('[data-topic]').forEach(el=>{el.onclick=()=>toggleTopic(el.dataset.topic);if(el.tagName.toLowerCase()!=='button')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTopic(el.dataset.topic);}};});}
+  function bindPairs(root){root.querySelectorAll('[data-pair-a]').forEach(el=>{const fn=()=>{if(state.atlas!=='network')state.atlas='network';setPair(el.dataset.pairA,el.dataset.pairB);};el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};});}
+  function bindEvents(root){root.querySelectorAll('[data-event]').forEach(el=>{const row=byId.get(el.dataset.event);if(!row)return;el.onclick=()=>openLecture(row.id);if(!['button','article'].includes(el.tagName.toLowerCase()))el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLecture(row.id);}};el.onmouseenter=e=>{hoverTimer=setTimeout(()=>showEventHover(row,e.clientX,e.clientY),120);};el.onmousemove=e=>positionHover(e.clientX,e.clientY);el.onmouseleave=hideHover;el.onfocus=()=>{const r=el.getBoundingClientRect();showEventHover(row,r.right,r.top);};el.onblur=hideHover;});}
+  function positionHover(x,y){const tip=$('#hoverCard');if(tip.hidden)return;const box=tip.getBoundingClientRect();tip.style.left=Math.max(12,Math.min(x+18,innerWidth-box.width-12))+'px';tip.style.top=Math.max(12,Math.min(y+16,innerHeight-box.height-12))+'px';}
+  function showHover(markup,x,y){const tip=$('#hoverCard');tip.innerHTML=markup;tip.hidden=false;positionHover(x,y);}
+  function showEventHover(row,x,y,hint='点击阅读介绍'){if($('dialog[open]'))return;showHover(`<div class="hover-header">${speakerImage(row)?speakerMarkup(row):''}<div><strong>${esc(row.speaker||'旧记录未提供姓名')}</strong><small>${esc(row.term)} · ${issueLabel(row)}</small></div></div><h3>${esc(row.title)}</h3><p>${esc(row.summary?row.summary.slice(0,110)+(row.summary.length>110?'…':''):'旧记录缺少本场出处，点击查看具体核对情况。')}</p><div class="tags">${tags(row)}</div><div class="tip-hint">${esc(hint)}${row.bvid?' · 可加载站内回放':''}</div>`,x,y);}
+  function hideHover(){clearTimeout(hoverTimer);$('#hoverCard').hidden=true;}
+  function orderedRows() {
+    const priority = row => row.bvid ? 0 : row.status === 'linked' ? 1 : 2;
+    const rows = filteredRows();
+    const groups = queryGroups(state.query);
+    if (!groups.length) return rows.sort((a, b) => priority(a) - priority(b));
+    return rows
+      .map((row, index) => ({ row, index, score: scoreRow(row, groups) || 0 }))
+      .sort((a, b) => b.score - a.score || priority(a.row) - priority(b.row) || a.index - b.index)
+      .map(item => item.row);
+  }
+  function spotlightRows(){return orderedRows().filter(e=>e.status==='linked');}
+  function renderSpeakerRibbon(){
+    const seen=new Set();
+    const rows=spotlightRows().filter(e=>{if(!speakerImage(e)||seen.has(e.speaker))return false;seen.add(e.speaker);return true;});
+    const current=spotlightRows(),activeId=current.length?current[state.spotlight%current.length].id:'';
+    $('#ribbonCount').textContent=rows.length?`${rows.length} 张讲者卡 · 点击同步到右侧讲者卡`:'当前筛选暂无讲者照片';
+    $('#speakerRibbon').innerHTML=rows.length?rows.map((r,i)=>`<button class="ribbon-person${r.id===activeId?' active':''}" data-event="${r.id}" aria-pressed="${r.id===activeId}" style="--portrait-tone:${color(r.categories[0])}" aria-label="在讲者卡查看${esc(r.speaker)}：${esc(r.title)}"><span class="ribbon-image">${speakerMarkup(r,i>=8)}</span><span>${esc(r.speaker)}</span></button>`).join(''):'<p class="ribbon-empty">该组合暂无讲者照片，可在目录中继续查看讲座资料。</p>';
+    $('#ribbonNext').hidden=rows.length<5;
+    $$('#speakerRibbon .ribbon-person').forEach(el=>{
+      const row=byId.get(el.dataset.event);if(!row)return;
+      const activate=()=>{if(syncSpotlight(row.id,{scroll:true}))announce(`讲者卡已同步：${row.speaker||'该讲者'} · ${row.title}`);};
+      el.onclick=activate;
+      el.onmouseenter=e=>{hoverTimer=setTimeout(()=>showEventHover(row,e.clientX,e.clientY,'点击在右侧讲者卡查看'),120);};
+      el.onmousemove=e=>positionHover(e.clientX,e.clientY);
+      el.onmouseleave=hideHover;
+      el.onfocus=()=>{const r=el.getBoundingClientRect();showEventHover(row,r.right,r.top,'点击在右侧讲者卡查看');};
+      el.onblur=hideHover;
+    });
+  }
+  function syncSpotlight(id, opts={}){
+    const rows=spotlightRows(),index=rows.findIndex(row=>row.id===id);
+    if(index<0)return false;
+    state.spotlight=index;state.media='portrait';
+    if(state.tour){state.tour=false;$('#tourToggle').textContent='▷';$('#tourToggle').setAttribute('aria-label','开始轮播讲者');}
+    renderSpotlight();
+    const panel=$('#spotlight');
+    panel.classList.remove('syncing');void panel.offsetWidth;panel.classList.add('syncing');
+    if(opts.scroll){const r=panel.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)panel.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'center'});}
+    return true;
+  }
+  function renderSpotlight(){
+    const rows=spotlightRows();if(!rows.length){$('#spotlightContent').innerHTML='<div class="empty-state"><h3>暂无匹配讲座</h3><p>减少一个主题筛选即可。</p></div>';$('#spotlightIndex').textContent='0 / 0';$$('#speakerRibbon .ribbon-person').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});return;}
+    state.spotlight=((state.spotlight%rows.length)+rows.length)%rows.length;const row=rows[state.spotlight],c=color(row.categories[0]);
+    const sourceImage=row.poster||row.videoCover;const usePoster=Boolean(sourceImage&&(state.media==='poster'||!speakerImage(row)));
+    $$('.media-switch button').forEach(b=>{const active=b.dataset.media===(usePoster?'poster':'portrait');b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);b.disabled=b.dataset.media==='poster'?!sourceImage:!speakerImage(row);});
+    $('#spotlightContent').innerHTML=`<div class="speaker-art ${usePoster?'poster-mode':''}" style="--speaker-color:${c}">${usePoster?`<img src="public/${sourceImage}" alt="${esc(row.title)}的官方来源图片">`:speakerMarkup(row)}</div><div class="spotlight-name"><h3>${esc(row.speaker||'旧记录未提供姓名')}</h3><span>${usePoster?(row.poster?'官方原始海报':'官方视频封面'):speakerImage(row)?.label||'文字署名'}</span></div><div class="spotlight-title">${esc(row.title)}</div><div class="spotlight-meta">${esc(row.term)} · ${issueLabel(row)}${row.date?' · '+row.date:''}</div><p class="spotlight-summary">${esc(row.summary||'旧记录缺少可核实摘要，详情中列明原因。')}</p><button class="primary-button" data-open="${row.id}">${row.bvid?'观看回放与介绍':'阅读讲座介绍'}</button>`;
+    $('#spotlightContent [data-open]').onclick=()=>openLecture(row.id);
+    $('#spotlightIndex').textContent=`${String(state.spotlight+1).padStart(2,'0')} / ${rows.length} · ${state.tour?'轮播中':'手动浏览'}`;
+    $$('#speakerRibbon .ribbon-person').forEach(b=>{const on=b.dataset.event===row.id;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));if(on){const rail=$('#speakerRibbon'),br=b.getBoundingClientRect(),rr=rail.getBoundingClientRect();if(br.left<rr.left||br.right>rr.right)rail.scrollBy({left:br.left-rr.left-(rr.width-br.width)/2,behavior:reducedMotion.matches?'instant':'smooth'});}});
+    $$('#topicMap .map-lecture').forEach(el=>el.classList.toggle('is-focus',el.dataset.event===row.id));
   }
   function renderPairs(){
     const rows=chartRows().filter(e=>(!state.term||e.term===state.term)&&(!state.videoOnly||e.bvid)),pp=pairs(rows).slice(0,7),max=pp[0]?.count||1;
@@ -498,7 +659,7 @@
     $('#dialogLabel').textContent=`${row.term} · ${issueLabel(row)}${pending?' · 出处不足':''}`;
     const related=events.filter(e=>e.bvid&&e.id!==id&&e.categories.some(t=>row.categories.includes(t))).map(e=>({row:e,overlap:e.categories.filter(t=>row.categories.includes(t))})).sort((a,b)=>b.overlap.length-a.overlap.length).slice(0,3);
     const video=row.bvid?`<section class="watch-section"><div class="watch-heading"><h3>午餐会 · 站内回放</h3><span>官方 B 站播放器</span></div><div id="playerArea" class="player-stage"></div><div class="player-status"><span id="playerStatus" role="status">正在连接 B 站播放器…</span><div class="player-actions"><a class="mobile-bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">B 站打开 ↗</a><button class="text-button" id="retryPlayer">重新加载</button></div></div></section>`:`<section class="watch-unavailable watch-apology"><div class="apology-stage">${window.MascotKit?window.MascotKit.mascotVideo('bow'):''}</div><div><h3>这一期还没找到回放</h3><p>介绍和官方海报还在，右侧也列了同主题的已收录回放。没有回放不等于没有录制，只是公开检索范围内还没找到。</p></div></section>`;
-    const alternative=row.bvid?`<section class="replay-alternative"><span class="eyebrow">ALTERNATIVE ACCESS</span><h3>备用观看入口</h3><a class="bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">在哔哩哔哩打开</a><p>播放器无法加载或需要登录时，可使用此入口。播放清晰度与可用性由 B 站提供。</p></section>`:'';
+    const alternative=row.bvid?`<section class="replay-alternative"><span class="eyebrow">其他观看方式</span><h3>备用观看入口</h3><a class="bili-link" href="${esc(row.video)}" target="_blank" rel="noopener noreferrer">在哔哩哔哩打开</a><p>播放器无法加载或需要登录时，可使用此入口。播放清晰度与可用性由 B 站提供。</p></section>`:'';
     const next=related.length?`<section class="related-replays"><h3>继续探索相关回放</h3><p class="small-note">按共同主题标签关联</p>${related.map(({row:r,overlap})=>`<button data-related="${r.id}"><span>${esc(r.title)}</span><small>${esc(overlap.join(' · '))}</small></button>`).join('')}</section>`:'';
     $('#lectureDetail').innerHTML=`<div class="dialog-layout"><div><div class="tags">${tags(row)}</div><h2 class="dialog-title">${esc(row.title==='待补'?'仅有期号的旧占位':row.title)}</h2><p class="detail-metadata">${esc(row.speaker||'旧记录未提供姓名')}${row.date?' · '+row.date:''}${row.timeText?'<br>'+esc(row.timeText):''}${row.venue?' · '+esc(row.venue):''}</p>${video}${row.notes.map(n=>`<p class="detail-notice">${esc(n)}</p>`).join('')}<section class="detail-section"><h3>这场讲座讨论什么</h3><p>${esc(summary)}</p><p class="small-note">${esc(row.summaryNote)}</p></section><section class="detail-section"><h3>讲者介绍</h3><p>${esc(bio)}</p><p class="small-note">讲者背景取自活动资料或下列公开来源，履历中的年份按原文标注。</p></section><section class="detail-section"><h3>原始来源</h3><div class="source-links">${row.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join('')||'<p class="small-note">旧记录未保存可核实的出处，原因见上方说明。</p>'}</div><p class="small-note">${esc(row.registrationNote)}</p></section></div><aside class="detail-sidebar">${pending?'':'<button class="outline-button save-button" id="saveLecture"></button>'}${alternative}${speakerImage(row)?speakerMarkup(row):row.videoCover?`<img class="poster" src="public/${row.videoCover}" alt="官方视频封面">`:''}<h3>${esc(row.speaker||'旧记录未提供姓名')}</h3><small>${imageCredit(row)}</small>${next}${row.poster?`<div class="detail-section"><h3>官方海报</h3><a href="public/${row.poster}" target="_blank" rel="noopener"><img class="poster" src="public/${row.poster}" alt="${esc(row.title)}官方海报"></a><small>点击查看大图与原始信息</small></div>`:''}<div class="detail-section"><h3>资料状态</h3><p class="small-note">${Object.entries(row.availability||{}).map(([field,note])=>esc(note)).join('<br><br>')||'基本信息已收录。'}${row.videoPublishedAt?'<br><br>视频上传：'+esc(row.videoPublishedAt.slice(0,10))+'（非讲座日期）':''}<br><br><a href="public/data-audit.html" target="_blank" rel="noopener">完整核对报告 ↗</a></p></div></aside></div>`;
     const dialog=$('#lectureDialog');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
@@ -526,7 +687,7 @@
     area.replaceChildren(frame);
     playerTimer=setTimeout(()=>{if(frame.isConnected)status.textContent='连接较慢；若播放器未显示，可重新加载或使用备用入口';},18000);
   }
-  function render(){renderSelection();if(state.view==='overview'){renderMetrics();renderSpeakerRibbon();renderNetwork();renderRidge('#ridgeOverview');renderInsights();renderSpotlight();}if(state.view==='distribution'){$('#analysisScope').textContent=`${chartRows().length} 场 · ${terms.length} 个已收录学期`;renderHeatmap();renderNotebook();renderRidge('#ridgeAnalysis');renderPairs();renderMatched();}if(state.view==='catalog')renderCatalog();renderSearchEmpty();}
+  function render(){renderSelection();if(state.view==='overview'){renderMetrics();renderSpeakerRibbon();renderAtlas();renderNotebook();renderSpotlight();renderPairs();renderMatched();}if(state.view==='catalog')renderCatalog();renderSearchEmpty();}
   terms.slice().reverse().forEach(t=>$('#term').add(new Option(t,t)));
   $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
   $('#search').oninput=e=>{clearTimeout(searchTimer);const q=e.target.value;searchTimer=setTimeout(()=>update({query:q.trim()?q:''}),180);};
@@ -534,10 +695,12 @@
   $('#resetFilters').onclick=reset;
   $('#allRecords').onclick=()=>{update({scope:'all',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
   $('#showPending').onclick=()=>{update({scope:'pending',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
-  ['#showNetworkMatches','#seeAllMatches'].forEach(s=>$(s).onclick=()=>setView('catalog'));
-  ['#exploreTime','#exploreCross'].forEach(s=>$(s).onclick=()=>setView('distribution'));
+  $('#atlasJumpAll').onclick=()=>setView('catalog');
+  $('#seeAllMatches').onclick=()=>setView('catalog');
   $('#loadMore').onclick=()=>{state.limit+=24;renderCatalog();};
-  $$('.segmented [data-heat]').forEach(b=>b.onclick=()=>{state.heat=b.dataset.heat;renderHeatmap();});
+  $$('#atlasTabs [data-atlas]').forEach(b=>b.onclick=()=>{if(state.atlas===b.dataset.atlas)return;state.atlas=b.dataset.atlas;hideHover();renderAtlas();});
+  $('#atlasTabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const tabs=$$('#atlasTabs [data-atlas]'),i=tabs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.click();next.focus();});
+  $$('#atlasSub [data-heat]').forEach(b=>b.onclick=()=>{state.heat=b.dataset.heat;renderAtlas();});
   function applyTheme(mode,persist=false){
     const dark=mode==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
     const label=dark?'切换浅色主题':'切换深色主题';
@@ -582,9 +745,8 @@
   },{passive:true});
   function resetPointer(){
     cancelAnimationFrame(pointerFrame);lightCard?.classList.remove('pointer-active');lightCard=null;hideHover();
-    $('#topicMap').classList.remove('network-focusing');
+    $('#topicMap')?.classList.remove('network-focusing');
     $$('.network-muted,.network-emphasis').forEach(el=>el.classList.remove('network-muted','network-emphasis'));
-    highlightRidges([]);
   }
   window.addEventListener('blur',resetPointer);
   document.documentElement.addEventListener('pointerleave',resetPointer);
@@ -638,14 +800,15 @@
   }
 
   function renderNotebook() {
-    const current = notes[noteTopic];
+    const current = notes[noteTopic] || notes[topics[0]];
     const example = byId.get(current.event);
     const tone = color(noteTopic);
+    const all = verified.filter(row => row.categories.includes(noteTopic));
     const counts = terms.map(term => {
       const rows = verified.filter(row => row.term===term);
       return {term, total:rows.length, n:countTopic(rows,noteTopic)};
     });
-    const selected = counts.find(point => point.term===example.term);
+    const selected = counts.find(point => point.term===example.term) || counts[0];
     const peak = Math.max(1,...counts.map(point=>point.n));
     const controls = $('#noteTopics');
     if (!controls.children.length) {
@@ -668,15 +831,19 @@
     panel.style.setProperty('--tone',tone);
     panel.innerHTML = `<div class="note-plot"><span>${esc(noteTopic)} · 各学期场次</span>
       <div class="note-number"><strong>${selected.n}</strong> / ${selected.total} 场</div>
-      <div class="note-bars">${bars}</div><small>示例讲座在 ${selected.term} · 每柱为该学期收录的主题场次 · 点击查看讲座</small></div>
-      <article><span class="note-kicker">一句话判断</span><h3>${esc(current.headline)}</h3><p>${esc(current.text)}</p>
+      <div class="note-bars">${bars}</div><small>代表讲座在 ${selected.term} · 每柱为该学期收录的主题场次 · 点击柱子查看对应学期的讲座</small></div>
+      <article><span class="note-kicker">主题简介</span><h3>${esc(current.tagline||current.headline)}</h3><p class="note-intro">${esc(current.intro||'')}</p>
+      <span class="note-kicker note-kicker-secondary">看板观察</span><h4 class="note-headline">${esc(current.headline)}</h4><p>${esc(current.text)}</p>
       <div class="note-links">
-        <small>对应讲座</small>
+        <small>代表讲座</small>
         <button class="note-event" data-event="${example.id}">${esc(example.speaker)} · ${esc(example.title)} ↗</button>
-        <small>背景资料</small>
+        <small>延伸阅读</small>
         <a href="${esc(current.url)}" target="_blank" rel="noopener noreferrer">${esc(current.source)} ↗</a>
-      </div></article>`;
+      </div>
+      <div class="note-actions"><button class="outline-button" data-note-jump="${esc(noteTopic)}">查看${esc(noteTopic)}全部 ${all.length} 场讲座 →</button></div></article>`;
     bindEvents(panel);
+    const jump = panel.querySelector('[data-note-jump]');
+    if (jump) jump.onclick = () => jumpToLectures({topics:[noteTopic]}, `已进入${noteTopic}讲座目录`);
     panel.querySelectorAll('.note-bar').forEach(button => button.onclick=()=>{
       update({term:button.dataset.term,topics:[noteTopic],query:'',scope:'linked',videoOnly:false});
       setView('catalog');
@@ -689,9 +856,9 @@
     const count = data.counts;
     const list = rows=>rows.map(row=>`<button data-jump="${row.id}">${row.term} · ${issueLabel(row)}　${esc(row.speaker)} ↗</button>`).join('');
     const sections = {
-      series:['学校怎样介绍午餐会',`<h2>2019 年起的午间报告</h2>
-      <p>上海交通大学计算机系从 2019 年开始办全球午餐会。受邀的专家、校友和博士生在线上或线下讲自己的研究，每场约一小时。</p>
-      <p>校学术新闻网 2025 年 8 月 20 日的报道写到，活动已累计 108 场，线下平均每场约 50 人。这个数字对应报道时的统计。导航按可追溯的讲座逐场整理，不与 108 场相加。</p>
+      series:['学校怎样介绍午餐会',`<h2>2019 年起的周五午间报告</h2>
+      <p>上海交通大学计算机学院自 2019 年起举办全球午餐会。活动一般安排在周五午间，多数场次 12:00 开始，时长约一小时，部分延长到 13:30；地点多在电子信息与电气工程学院 3 号楼 414，也曾在线上举行。受邀的学者、校友和博士生介绍自己的研究。</p>
+      <p>校学术新闻网 2025 年 8 月 20 日的报道提到，活动已累计举办 108 场，线下平均每场约 50 人。这个数字对应报道发布时的情况，不能当作 2026 年的实时总数。本导航按可追溯的讲座逐场整理，目前收录 2021—2026 年 11 个学期的 ${count.linked} 场可核实讲座，不与 108 场相加。</p>
       <p><a href="${esc(data.officialHistoricalTotal.source)}" target="_blank" rel="noopener noreferrer">阅读学校报道 · 全球午餐会段落 ↗</a></p>
       <h3>为什么做这份导航</h3><p>初次接触一个方向，常连搜索词都想不到。先读一段讲座介绍，记下一两个词，再点开同主题的回放。已有研究问题的同学，也可以同时选两个主题，看交叉处有哪些报告，再回原始出处。</p>`],
       gaps:['哪些资料没找到',`<h2>${unavailable.length} 场有公告，未找到公开回放</h2>
@@ -700,7 +867,7 @@
       <h3>${uncertain.length} 条旧记录缺少本场出处</h3><p>官网与回放未能相互印证。点选署名可以看到每条的查找情况。</p><div class="gap-list">${list(uncertain)}</div>
       <h3>另有 ${count.placeholders} 个期号</h3><p>2021 秋第 2、9、10 期只留下编号。另两场回放没有期号，无法对应。旧记录和空编号均从统计中排除。</p>
       <p><a href="public/data-audit.html" target="_blank" rel="noopener">查看逐项核对报告 ↗</a></p>`],
-      method:['手记与图表的口径',`<p>每个主题先给一句编辑判断，再放一场已核实讲座和一份同年或同方向的公开资料作依据。判断是编辑写的，不是官方结论；资料只作背景，不能证明它影响了讲座选题，讲座内容以详情页和原始出处为准。</p><p>左侧柱子使用全部 ${count.linked} 场已核实讲座：分母是当学期收录总数，分子是其中含选定主题的场次。2022 年仅有春季首场，资料覆盖差异会影响走势。</p>`]
+      method:['手记与图表的口径',`<p>“七个主题的时间手记”不是官方学科分类，而是编辑根据讲座标题、摘要和主题整理的阅读线索。每个主题包括一段简介、一条看板观察、一场代表讲座和一份延伸阅读资料。观察与判断是编辑写的，不是讲者或主办方的结论；延伸资料只作背景阅读，不证明它影响了讲座选题，讲座内容以详情页和原始出处为准。</p><p>手记左侧的柱子使用全部 ${count.linked} 场已核实讲座：分母是当学期收录总数，分子是其中带该主题标签的场次；多标签讲座会重复计入相关主题。2022 年仅有春季第 1 场，2019、2020 年和 2022 年秋季缺少逐场资料，资料覆盖差异会影响走势，不能直接当作学科热度。</p>`]
     };
     const [title,body] = sections[kind];
     $('#infoTitle').textContent=title;
@@ -954,7 +1121,7 @@
     $('#guidePick').onclick=()=>{guide.close();randomTalk();};
     $('#guideNotes').onclick=()=>{
       guide.close();
-      setView('distribution');
+      setView('overview');
       $('.notebook').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
     };
     $('#guideSeries').onclick=()=>{guide.close();openInfo('series');};
@@ -978,6 +1145,7 @@
       if (state.scope !== 'linked') p.set('scope',state.scope);
       if (state.videoOnly) p.set('video','1');
       if (state.heat === 'share') p.set('heat','share');
+      if (state.atlas && state.atlas !== 'network') p.set('atlas',state.atlas);
       state.topics.forEach(t=>p.append('topic',t));
     }
     $('#shareSubject').textContent=row?row.title:'交大全球午餐会 · '+labels[state.view][1];
@@ -1026,11 +1194,12 @@
     state.topics=topics.filter(t=>params.getAll('topic').includes(t));
     state.videoOnly=params.get('video')==='1';
     if(params.get('heat')==='share')state.heat='share';
+    if(['network','heat','line','table'].includes(params.get('atlas')))state.atlas=params.get('atlas');
     syncControls();
     setView(Object.hasOwn(labels,view)?view:'overview');
     const talk=params.get('talk');
     const firstYear=terms[0].slice(0,4), lastYear=terms[terms.length-1].slice(0,4);
-    window.MascotKit.config({intro:{text:`交大全球午餐会。${data.counts.linked} 场午间报告，${firstYear} 到 ${lastYear}，讲者、题目和回放都在这里。`}});
+    window.MascotKit.config({intro:{text:`交大全球午餐会。${data.counts.linked} 场可核实讲座，${firstYear} 到 ${lastYear}，讲者、题目和回放都在这里。`}});
     window.MascotKit.initIntro(()=>{if(byId.has(talk))openLecture(talk);});
   }
 
