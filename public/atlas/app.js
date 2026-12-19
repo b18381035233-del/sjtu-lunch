@@ -242,7 +242,14 @@
     state.rotationPreferred = state.rotating;
   }
 
+  const ATLAS_CJK_RE = /[\u4e00-\u9fff]/;
   const pinyinFn = window.pinyinPro && window.pinyinPro.pinyin ? window.pinyinPro.pinyin : null;
+  const ATLAS_FUZZY_FIELD_TYPES = new Set([
+    "name", "alias", "speaker", "city", "province", "country", "theme", "title", "unit",
+  ]);
+  const PINYIN_WEIGHT = 0.6;
+  const PINYIN_INNER_WEIGHT = 0.4;
+  const FUZZY_WEIGHT = 0.15;
   let institutionSearchIndex = null;
   let countrySearchIndex = null;
   let lectureSearchIndex = null;
@@ -1923,21 +1930,30 @@
   }
 
   const pinyinCache = new Map();
+  const EMPTY_PINYIN = { text: "", syllables: [] };
 
-  function toPinyinText(value) {
-    if (!pinyinFn) return "";
+  function toPinyinData(value) {
+    if (!pinyinFn) return EMPTY_PINYIN;
     const key = String(value || "");
-    if (!key) return "";
+    if (!key) return EMPTY_PINYIN;
     if (pinyinCache.has(key)) return pinyinCache.get(key);
     try {
-      const result = compactSearchText(
-        pinyinFn(key, { toneType: "none", type: "array" }).join(""),
-      );
+      const syllables = [];
+      for (const chunk of key.match(/[\u4e00-\u9fff]+/g) || []) {
+        for (const piece of pinyinFn(chunk, { toneType: "none", type: "array" })) {
+          const syllable = String(piece || "").toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+          if (syllable) syllables.push(syllable);
+        }
+      }
+      const result = {
+        text: compactSearchText(syllables.join("")),
+        syllables,
+      };
       pinyinCache.set(key, result);
       return result;
     } catch (error) {
-      pinyinCache.set(key, "");
-      return "";
+      pinyinCache.set(key, EMPTY_PINYIN);
+      return EMPTY_PINYIN;
     }
   }
 
@@ -1959,11 +1975,17 @@
     return previous[b.length];
   }
 
+  function fuzzyMinLength(token) {
+    return ATLAS_CJK_RE.test(token) ? 3 : 5;
+  }
+
   function fuzzyMatch(token, candidate) {
-    if (!token || !candidate || token.length < 3 || candidate.length < 3) return false;
+    if (!token || !candidate) return false;
+    const minLength = fuzzyMinLength(token);
+    if (token.length < minLength) return false;
     const maxDistance = token.length <= 4 ? 1 : 2;
-    const words = candidate.split(" ").filter((word) => word.length >= 3);
-    return [candidate, ...words].some((word) => {
+    const words = candidate.split(" ").filter((word) => word.length >= minLength);
+    return words.some((word) => {
       if (word[0] !== token[0]) return false;
       if (Math.abs(word.length - token.length) > maxDistance) return false;
       const distance = editDistance(token, word);
@@ -1989,10 +2011,36 @@
       raw: text,
       norm,
       compact: norm.replace(/\s+/g, ""),
-      py: toPinyinText(text),
+      fuzzyText: norm,
+      hasCjk: ATLAS_CJK_RE.test(text),
+      fuzzy: ATLAS_FUZZY_FIELD_TYPES.has(type),
+      pyData: undefined,
       weight,
       type,
     });
+  }
+
+  function atlasFieldPinyin(field) {
+    if (field.pyData === undefined) {
+      field.pyData = field.hasCjk ? toPinyinData(field.raw) : EMPTY_PINYIN;
+    }
+    return field.pyData;
+  }
+
+  function atlasPinyinScore(field, compactTerm) {
+    if (!field.hasCjk || !compactTerm || ATLAS_CJK_RE.test(compactTerm)) return 0;
+    const py = atlasFieldPinyin(field);
+    if (!py.text && !py.syllables.length) return 0;
+    if (py.text === compactTerm || py.text.startsWith(compactTerm)) {
+      return field.weight * PINYIN_WEIGHT;
+    }
+    if (compactTerm.length >= 3 && py.syllables.some((syllable) =>
+      syllable === compactTerm || syllable.startsWith(compactTerm))) {
+      return field.weight * PINYIN_INNER_WEIGHT;
+    }
+    if (compactTerm.length < 4) return 0;
+    if (py.text.includes(compactTerm)) return field.weight * PINYIN_INNER_WEIGHT;
+    return 0;
   }
 
   function buildSearchIndexes() {
@@ -2140,7 +2188,6 @@
     return matches;
   }
 
-  const ATLAS_CJK_RE = /[\u4e00-\u9fff]/;
   const ATLAS_ALIAS_KEYS = Object.keys(QUERY_SEARCH_ALIASES)
     .filter((key) => key.length > 1)
     .sort((a, b) => b.length - a.length);
@@ -2226,10 +2273,9 @@
     if (!direct) return 0;
     const shortLatin = compactTerm.length <= 2 && !ATLAS_CJK_RE.test(compactTerm);
     if (shortLatin) return 0;
-    if (field.py && (field.py === compactTerm || field.py.startsWith(compactTerm))) {
-      return field.weight * 0.6;
-    }
-    if (fuzzyMatch(compactTerm, field.compact)) return field.weight * 0.2;
+    const pyScore = atlasPinyinScore(field, compactTerm);
+    if (pyScore) return pyScore;
+    if (field.fuzzy && fuzzyMatch(compactTerm, field.fuzzyText)) return field.weight * FUZZY_WEIGHT;
     return 0;
   }
 

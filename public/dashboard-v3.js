@@ -47,23 +47,40 @@
     speakerBio: 8,
     speakerRole: 6,
   };
+  const FUZZY_FIELD_TYPES = new Set(['title', 'speaker', 'categories', 'videoTitle', 'speakerRole']);
+  const LOW_PINYIN_FIELD_TYPES = new Set(['speakerBio', 'speakerRole']);
+  const LOW_FUZZY_FIELD_TYPES = new Set(['speakerRole']);
+  const PINYIN_WEIGHT = 0.6;
+  const PINYIN_INNER_WEIGHT = 0.4;
+  const PINYIN_LOW_FIELD_FACTOR = 0.5;
+  const FUZZY_WEIGHT = 0.15;
+  const FUZZY_LOW_FIELD_FACTOR = 0.5;
+  const CJK_RE = /[\u4e00-\u9fff]/;
   const pinyinFn = window.pinyinPro && window.pinyinPro.pinyin ? window.pinyinPro.pinyin : null;
   const pinyinCache = new Map();
+  const EMPTY_PINYIN = { text: '', syllables: [] };
   function compactForMatch(value) {
     return String(value || '').toLocaleLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
   }
-  function toPinyinText(value) {
-    if (!pinyinFn) return '';
+  function toPinyinData(value) {
+    if (!pinyinFn) return EMPTY_PINYIN;
     const key = String(value || '');
-    if (!key) return '';
+    if (!key) return EMPTY_PINYIN;
     if (pinyinCache.has(key)) return pinyinCache.get(key);
     try {
-      const result = compactForMatch(pinyinFn(key, { toneType: 'none', type: 'array' }).join(''));
+      const syllables = [];
+      for (const chunk of key.match(/[\u4e00-\u9fff]+/g) || []) {
+        for (const piece of pinyinFn(chunk, { toneType: 'none', type: 'array' })) {
+          const syllable = String(piece || '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, '');
+          if (syllable) syllables.push(syllable);
+        }
+      }
+      const result = { text: compactForMatch(syllables.join('')), syllables };
       pinyinCache.set(key, result);
       return result;
     } catch {
-      pinyinCache.set(key, '');
-      return '';
+      pinyinCache.set(key, EMPTY_PINYIN);
+      return EMPTY_PINYIN;
     }
   }
   function editDistance(left, right) {
@@ -83,11 +100,16 @@
     }
     return previous[b.length];
   }
+  function fuzzyMinLength(token) {
+    return CJK_RE.test(token) ? 3 : 5;
+  }
   function fuzzyMatch(token, candidate) {
-    if (!token || !candidate || token.length < 3 || candidate.length < 3) return false;
+    if (!token || !candidate) return false;
+    const minLength = fuzzyMinLength(token);
+    if (token.length < minLength) return false;
     const maxDistance = token.length <= 4 ? 1 : 2;
-    const words = candidate.split(' ').filter(word => word.length >= 3);
-    return [candidate, ...words].some(word => {
+    const words = candidate.split(' ').filter(word => word.length >= minLength);
+    return words.some(word => {
       if (word[0] !== token[0]) return false;
       if (Math.abs(word.length - token.length) > maxDistance) return false;
       const distance = editDistance(token, word);
@@ -96,8 +118,26 @@
     });
   }
   function fieldPinyin(field) {
-    if (field.py === undefined) field.py = toPinyinText(field.raw);
-    return field.py;
+    if (field.pyData === undefined) {
+      field.pyData = field.hasCjk ? toPinyinData(field.raw) : EMPTY_PINYIN;
+    }
+    return field.pyData;
+  }
+  function pinyinFieldScore(field, compactTerm) {
+    if (!field.hasCjk || !compactTerm || CJK_RE.test(compactTerm)) return 0;
+    const py = fieldPinyin(field);
+    if (!py.text && !py.syllables.length) return 0;
+    const factor = LOW_PINYIN_FIELD_TYPES.has(field.type) ? PINYIN_LOW_FIELD_FACTOR : 1;
+    if (py.text === compactTerm || py.text.startsWith(compactTerm)) {
+      return field.weight * PINYIN_WEIGHT * factor;
+    }
+    if (compactTerm.length >= 3 && py.syllables.some(syllable =>
+      syllable === compactTerm || syllable.startsWith(compactTerm))) {
+      return field.weight * PINYIN_INNER_WEIGHT * factor;
+    }
+    if (compactTerm.length < 4) return 0;
+    if (py.text.includes(compactTerm)) return field.weight * PINYIN_INNER_WEIGHT * factor;
+    return 0;
   }
   const makeSearchField = (type, raw) => {
     const text = String(raw || '');
@@ -109,7 +149,9 @@
       text: lower,
       compact: compactForMatch(text),
       fuzzyText: lower.replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim(),
-      py: undefined,
+      hasCjk: CJK_RE.test(text),
+      fuzzy: FUZZY_FIELD_TYPES.has(type),
+      pyData: undefined,
     };
   };
   const searchFields = new Map(events.map(e => [e.id, [
@@ -121,7 +163,6 @@
     makeSearchField('speakerBio', e.speakerBio),
     makeSearchField('speakerRole', e.speakerRole),
   ].filter(field => field.text)]));
-  const CJK_RE = /[\u4e00-\u9fff]/;
   const ALIAS_KEYS = Object.keys(SEARCH_ALIASES)
     .filter(key => key.length > 1)
     .sort((a, b) => b.length - a.length);
@@ -190,9 +231,12 @@
     if (!direct) return 0;
     const shortLatin = compactTerm.length <= 2 && !CJK_RE.test(compactTerm);
     if (shortLatin) return 0;
-    const py = fieldPinyin(field);
-    if (py && (py === compactTerm || py.startsWith(compactTerm))) return field.weight * 0.6;
-    if (fuzzyMatch(compactTerm, field.fuzzyText)) return field.weight * 0.2;
+    const pyScore = pinyinFieldScore(field, compactTerm);
+    if (pyScore) return pyScore;
+    if (field.fuzzy && fuzzyMatch(compactTerm, field.fuzzyText)) {
+      const factor = LOW_FUZZY_FIELD_TYPES.has(field.type) ? FUZZY_LOW_FIELD_FACTOR : 1;
+      return field.weight * FUZZY_WEIGHT * factor;
+    }
     return 0;
   }
   function scoreRow(row, groups) {
