@@ -121,7 +121,9 @@
     "usa:US-MA": ["麻省", "马萨诸塞", "Massachusetts", "MA"],
     "germany:DE-SL": ["萨尔", "Saarland", "SL"],
     "germany:DE-NW": ["北威州", "北莱茵-威斯特法伦", "Nordrhein-Westfalen", "NRW"],
-    "uk:GB-ENG": ["England", "英格兰"],
+    "uk:GB-CAM": ["Cambridge", "Cambridgeshire", "剑桥"],
+    "uk:GB-GTL": ["London", "Greater London", "伦敦"],
+    "uk:GB-LAN": ["Lancashire", "兰开夏", "兰卡斯特"],
     "australia:AU-VIC": ["Victoria", "维州", "VIC"],
     "australia:AU-NSW": ["NSW", "新州", "New South Wales"],
     "canada:CA-ON": ["Ontario", "安省", "ON"],
@@ -414,6 +416,13 @@
     return info ? info.speakerCount : 0;
   }
 
+  // 统一地区表示：国家—省份（如「中国—广东」「美国—加州」「英国—剑桥郡」）。
+  function provinceDisplayName(province) {
+    const country = countryById.get(province.countryId);
+    const name = province.shortName || province.name;
+    return country ? `${country.name}—${name}` : name;
+  }
+
   // 讲者人数 → 亮度：对数刻度，1 人最暗，讲者最多的省份最亮；同一暖金色系，越亮代表讲者越多。
   function provinceBrightness(count) {
     if (!count) return 0;
@@ -584,21 +593,22 @@
     // highlighted individually by the China province layer below.
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
+      const hasSpeakers = country.speakerCount > 0;
       return {
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
           areaColor: "rgba(0,0,0,0)",
-          borderColor: selected ? "#8fe4ff" : "rgba(0,0,0,0)",
-          borderWidth: selected ? 1 : 0,
-          shadowBlur: selected ? 9 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.58)" : "transparent",
+          borderColor: selected ? "#8fe4ff" : hasSpeakers ? "rgba(122,204,232,.55)" : "rgba(0,0,0,0)",
+          borderWidth: selected ? 1 : hasSpeakers ? 0.75 : 0,
+          shadowBlur: selected ? 9 : hasSpeakers ? 4 : 0,
+          shadowColor: selected ? "rgba(96,210,255,.58)" : "rgba(122,204,232,.30)",
         },
         emphasis: {
           itemStyle: {
             areaColor: "rgba(0,0,0,0)",
             borderColor: "#c9f5ff",
-            borderWidth: selected ? 1 : 0.8,
+            borderWidth: selected ? 1 : 1,
           },
         },
       };
@@ -752,13 +762,16 @@
     // ECharts GL forwards globe mouse actions to this texture, enabling true polygon clicks.
     mapChart.on("click", (params) => {
       if (params.seriesId === "china-provinces" && state.selectedCountryId === "china") {
-        selectProvince(provinceKeyOf("china", params.name));
+        const key = provinceKeyOf("china", params.name);
+        const province = provinceDataByKey.get(key);
+        if (province) selectProvince(key);
+        else showEmptyProvinceHover(params.name);
         return;
       }
       if (params.seriesId === "world-admin1") {
         const province = admin1ProvinceByMapName.get(params.name);
-        // selectProvince 自己会切换国家并重绘面板，这里不再先调用 selectCountry，避免相机连续两次动画。
         if (province) selectProvince(province.id);
+        else showEmptyProvinceHover(params.name);
         return;
       }
       const country = countryByMapName.get(params.name);
@@ -1104,7 +1117,7 @@
           alpha: returnView ? returnView.alpha : undefined,
           beta: returnView ? returnView.beta : undefined,
           distance: returnView ? returnView.distance : 172,
-          minDistance: 60,
+          minDistance: 45,
           maxDistance: 320,
           autoRotate: state.rotating,
           autoRotateDirection: "cw",
@@ -1645,6 +1658,19 @@
     );
   }
 
+  // 没有讲者的地区：点击仍显示名称，便于识别。
+  function showEmptyProvinceHover(name) {
+    provinceHoverKey = "__empty__";
+    const country = state.selectedCountryId ? countryById.get(state.selectedCountryId) : null;
+    showHoverAtPoint(
+      lastPointer.x,
+      lastPointer.y,
+      name,
+      country ? `${country.name} · 暂无讲者` : "暂无讲者",
+      "该地区暂无讲者单位",
+    );
+  }
+
   function showUnitHover(params) {
     const institution = institutionById.get(params.data.id);
     if (!institution) return;
@@ -1781,7 +1807,8 @@
   const PROVINCE_ZOOM_DISTANCE = {
     "usa:US-CA": 98, "usa:US-WA": 92, "usa:US-NY": 92, "usa:US-OH": 92, "usa:US-AL": 92,
     "usa:US-MD": 86, "usa:US-MA": 86, "germany:DE-SL": 84, "germany:DE-NW": 92,
-    "uk:GB-ENG": 94, "australia:AU-VIC": 92, "australia:AU-NSW": 94,
+    "uk:GB-CAM": 74, "uk:GB-GTL": 72, "uk:GB-LAN": 74,
+    "australia:AU-VIC": 92, "australia:AU-NSW": 94,
     "canada:CA-ON": 98, "switzerland:CH-VD": 82, "singapore:SG": 82,
   };
 
@@ -3081,16 +3108,9 @@
     clusterLabelLayer = createElement("div", "cluster-label-layer");
     clusterLabelLayer.setAttribute("aria-hidden", "true");
     document.body.append(clusterLabelLayer);
-    clusterLabelItems = cityClusters()
-      .filter((cluster) => cluster.countryId === "china")
-      .map((cluster) => {
-        // “家”表示同城讲者单位数，与省级标签的“位”（讲者人数）区分开。
-        const element = createElement("div", "cluster-label", `${cluster.city} ${cluster.units.length} 家`);
-        if (cluster.city === "深圳") element.classList.add("is-top");
-        else if (cluster.city === "杭州") element.classList.add("is-bottom");
-        clusterLabelLayer.append(element);
-        return { cluster, element };
-      });
+    // 城市聚合标签（“深圳 N 家”）已移除：省级标签统一以「国家—省份 · N 位讲者」呈现，
+    // 避免城市“家”标签遮挡省级“位”标签造成口径不一致。
+    clusterLabelItems = [];
     const frame = () => {
       if (!document.hidden) {
         updateClusterLabels();
@@ -3124,7 +3144,9 @@
     "germany:DE-NW": { label: [19.0, 55.5], tip: [7.6, 51.5] },
     "germany:DE-SL": { label: [-6.0, 45.0], tip: [7.0, 49.4] },
     "switzerland:CH-VD": { label: [18.5, 44.0], tip: [6.6, 46.6] },
-    "uk:GB-ENG": { label: [-18.0, 57.5], tip: [-1.5, 52.5] },
+    "uk:GB-LAN": { label: [-7.6, 57.4], tip: [-2.8, 54.0] },
+    "uk:GB-CAM": { label: [4.8, 53.9], tip: [0.12, 52.2] },
+    "uk:GB-GTL": { label: [4.4, 50.9], tip: [-0.13, 51.5] },
     "australia:AU-VIC": { label: [144.0, -43.5], tip: [144.8, -36.8] },
     "australia:AU-NSW": { label: [165.0, -30.5], tip: [146.5, -32.5] },
   };
@@ -3243,7 +3265,7 @@
         chip.style.setProperty("--chip-glow", tone.shadowColor);
         chip.title = `${info.name}：${info.speakerCount} 位讲者 · ${info.unitCount} 家单位 · 点击放大`;
         chip.setAttribute("aria-label", `${info.name}，${info.speakerCount} 位讲者，点击放大`);
-        chip.append(createElement("span", "province-label-name", info.shortName || info.name));
+        chip.append(createElement("span", "province-label-name", provinceDisplayName(info)));
         chip.append(createElement("span", "province-label-count", String(info.speakerCount)));
         chip.append(createElement("span", "province-label-unit", "位"));
         chip.addEventListener("click", (event) => {
@@ -3287,7 +3309,6 @@
     list.replaceChildren();
     provinces.forEach((province) => {
       const info = provinceByKey.get(province.id) || province;
-      const country = countryById.get(province.countryId);
       const tone = provinceColor(province.speakerCount, {});
       const row = createElement("button", "province-row");
       row.type = "button";
@@ -3298,8 +3319,8 @@
       swatch.style.setProperty("--swatch-alpha", (0.34 + 0.5 * tone.t).toFixed(3));
       swatch.style.setProperty("--swatch-glow", tone.shadowColor);
       row.append(swatch);
-      row.append(createElement("span", "province-row-name", info.shortName || info.name));
-      row.append(createElement("small", "province-row-country", country ? country.name : ""));
+      row.append(createElement("span", "province-row-name", provinceDisplayName(info)));
+      row.append(createElement("small", "province-row-country", province.enName || ""));
       const count = createElement("b", "province-row-count", String(province.speakerCount));
       count.append(createElement("em", "", "位"));
       row.append(count);
