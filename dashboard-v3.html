@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="public/fonts/fonts.css">
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261215k">
+  <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219b">
   <link rel="stylesheet" href="public/dashboard-v3.css?v=20261215a">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
+  <script defer src="public/guide/components/pet.js?v=20261219b"></script>
   <script defer src="public/guide/components/mascot.js?v=20261215k"></script>
   <script src="public/catalog.js?v=20261213g" defer></script>
   <script src="public/atlas/locations.js" defer></script>
@@ -54,6 +56,7 @@
 <main id="main" class="workspace">
   <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">RESEARCH AT A GLANCE</div><h1 id="viewTitle">研究总览</h1></div><div class="topbar-actions">
       <button class="theme-switch" id="guideMobile">向导</button>
+      <button class="theme-switch tool pet-btn" id="petToggle" aria-pressed="false" title="叫看板娘出来陪你" aria-label="陪伴桌宠开关"><span>陪伴💕</span></button>
       <button class="theme-switch tool" id="randomTalk" title="在当前筛选中随机选一场有回放的讲座" aria-label="随机听一场"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 3 4 4-4 4M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4 6 4 4-4 4"/></svg><span>随机听</span></button>
       <button class="theme-switch tool" id="savedTalks" title="稍后看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4c0-1 1-1 2-1h8c1 0 2 0 2 1v17l-6-4-6 4Z"/></svg><span>稍后看</span><b id="savedCount" hidden></b></button>
       <button class="theme-switch tool" id="sharePage" aria-haspopup="dialog" title="扫码到其他设备打开"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg><span>分享</span></button>
