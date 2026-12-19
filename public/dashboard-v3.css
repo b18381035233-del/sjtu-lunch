@@ -398,6 +398,10 @@ body.intro-open{overflow:hidden}
 .atlas-panel .chart-footnote .text-button{white-space:nowrap}
 .ribbon-person.active .ribbon-image{border-color:var(--portrait-tone);box-shadow:0 0 0 2px color-mix(in srgb,var(--portrait-tone) 52%,transparent),0 6px 12px -8px #314e7344;transform:translateY(-2px)}
 .ribbon-person.active>span:last-child{color:var(--blue);font-weight:600}
+
+/* 2026-12-20：讲者横栏放得下时只保留单份头像，不再展示重复的滚动克隆区 */
+.ribbon-clone{gap:inherit}
+.ribbon-next[hidden]{display:none}
 .map-lecture.is-focus{opacity:1!important;r:5.4;stroke:var(--solid);stroke-width:2}
 .spotlight.syncing{animation:spotlight-sync .55s ease-out}
 @keyframes spotlight-sync{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 42%,transparent)}100%{box-shadow:0 0 0 12px transparent}}

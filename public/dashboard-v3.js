@@ -776,17 +776,45 @@
     const panel=$('#spotlight');
     if(panel){panel.classList.remove('syncing');void panel.offsetWidth;panel.classList.add('syncing');}
   }
+  function ribbonOverflow(){
+    const ribbon=$('#speakerRibbon'),clone=ribbon.querySelector('.ribbon-clone');
+    const last=clone?clone.previousElementSibling:ribbon.lastElementChild;
+    if(!last||!last.classList.contains('ribbon-person'))return false;
+    const right=last.getBoundingClientRect().right-ribbon.getBoundingClientRect().left+ribbon.scrollLeft;
+    return right>ribbon.clientWidth+1;
+  }
+  // 仅当单份头像超出可视宽度时才追加克隆区用于无缝循环；放得下就只保留单份，避免重复讲者
+  function syncRibbonLoop(){
+    const ribbon=$('#speakerRibbon'),cards=ribbon._ribbonCards;
+    if(!cards){
+      ribbon.querySelector('.ribbon-clone')?.remove();
+      $('#ribbonNext').hidden=true;
+      return;
+    }
+    if(!ribbon.querySelector('.ribbon-person'))ribbon.innerHTML=cards;
+    const clone=ribbon.querySelector('.ribbon-clone'),overflow=ribbonOverflow();
+    if(overflow&&!clone){
+      const extra=document.createElement('div');
+      extra.className='ribbon-clone';extra.setAttribute('aria-hidden','true');extra.innerHTML=cards;
+      ribbon.appendChild(extra);
+      extra.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+    }else if(!overflow&&clone){
+      clone.remove();ribbon.scrollLeft=0;
+    }
+    $('#ribbonNext').hidden=!overflow;
+  }
   function renderSpeakerRibbon(){
     const seen=new Set();
     const rows=spotlightRows().filter(e=>{if(!speakerImage(e)||seen.has(e.speaker))return false;seen.add(e.speaker);return true;});
     const current=spotlightRows(),active=current.length?current[state.spotlight%current.length]:null;
     $('#ribbonCount').textContent=rows.length?'点击头像看讲座，右侧同步讲者卡':'暂无讲者照片';
     const cards=rows.map((r,i)=>{const on=Boolean(active)&&r.speaker===active.speaker;return `<button class="ribbon-person${on?' active':''}" data-event="${r.id}" style="--portrait-tone:${color(r.categories[0])}" aria-pressed="${on}" aria-label="查看${esc(r.speaker)}的讲座：${esc(r.title)}"><span class="ribbon-image">${speakerMarkup(r,i>=8)}</span><span>${esc(r.speaker)}</span></button>`;}).join('');
-    // 双份内容实现无缝循环：第一份可交互，第二份 aria-hidden 仅供衔接滚动
-    $('#speakerRibbon').innerHTML=rows.length?cards+`<div class="ribbon-clone" aria-hidden="true">${cards}</div>`:'<p class="ribbon-empty">该组合暂无讲者照片，可在目录中继续查看讲座资料。</p>';
-    $('#ribbonNext').hidden=rows.length<5;
-    $$('#speakerRibbon .ribbon-clone button').forEach(b=>b.tabIndex=-1);
-    bindEvents($('#speakerRibbon'));
+    const ribbon=$('#speakerRibbon');
+    ribbon._ribbonCards=cards;
+    ribbon.innerHTML=rows.length?cards:'<p class="ribbon-empty">该组合暂无讲者照片，可在目录中继续查看讲座资料。</p>';
+    ribbon.scrollLeft=0;
+    syncRibbonLoop();
+    bindEvents(ribbon);
   }
   function renderSpotlight(){
     const rows=spotlightRows();if(!rows.length){$('#spotlightContent').innerHTML='<div class="empty-state"><h3>暂无匹配讲座</h3><p>减少一个主题筛选即可。</p></div>';$('#spotlightIndex').textContent='0 / 0';return;}
@@ -1389,6 +1417,8 @@
     $('#notesDialog .notes-body').insertAdjacentHTML('beforeend',`<h3>讲者卡从哪里来</h3><p>${verified.filter(e=>e.portrait).length} 场附艺术转绘，另有 ${verified.filter(e=>!e.portrait&&photos[e.id]).length} 场采用署名照或回放封面中的照片。合讲保留共同署名，重复署名在横栏只出现一次。尚有 ${verified.length-people.length} 场以文字署名，详情保留可核对的原图。</p>`);
     setupGuide();
     const ribbon=$('#speakerRibbon');
+    if(window.ResizeObserver)new ResizeObserver(()=>syncRibbonLoop()).observe(ribbon);
+    window.addEventListener('resize',syncRibbonLoop);
     let resumeAt=0;
     const pause=()=>{resumeAt=Date.now()+6500;};
     ['pointerdown','wheel','keydown'].forEach(name=>ribbon.addEventListener(name,pause,{passive:true}));
