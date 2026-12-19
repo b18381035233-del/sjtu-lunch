@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261219globe1">
+  <link rel="stylesheet" href="styles.css?v=20261219globe">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -88,21 +88,16 @@
       <span id="province-board-total" class="board-total"></span>
     </header>
     <div class="board-ramp" aria-hidden="true"><span>少</span><i></i><span>多</span></div>
-    <p class="board-note">颜色越亮，讲者越多；数字是讲者人数。点一行，或直接点地球上的省份和数字标签，就能放大。</p>
+    <p class="board-note">颜色越亮，讲者越多；数字是讲者人数。国外地区标注为「国家—省份」，中国只显示省份名称。点一行，或直接点地球上的省份和数字标签，就能放大。</p>
     <div id="province-board-list" class="province-board-list" role="list"></div>
   </aside>
 
-  <aside id="dense-insets" class="panel dense-insets" aria-label="密集城市局部图">
+  <aside id="dense-insets" class="panel dense-insets" aria-label="多讲者城市局部图">
     <header class="inset-header">
-      <div><span class="eyebrow">城市分布</span><h3>密集城市</h3></div>
+      <div><span class="eyebrow">城市分布</span><h3>多讲者城市</h3></div>
     </header>
-    <p class="dense-note">上海、北京、深圳、杭州的单位最多。点小图放大；同城单位按近似真实地点显示，同址单位稍作避让，标签随地球缩放。</p>
-    <div class="dense-grid">
-      <button class="dense-card" type="button" data-dense-city="上海"><span class="dense-card-head">上海 <b>—</b></span><div id="dense-map-shanghai" class="dense-map" role="img" aria-label="上海讲者单位分布小图"></div></button>
-      <button class="dense-card" type="button" data-dense-city="北京"><span class="dense-card-head">北京 <b>—</b></span><div id="dense-map-beijing" class="dense-map" role="img" aria-label="北京讲者单位分布小图"></div></button>
-      <button class="dense-card" type="button" data-dense-city="深圳"><span class="dense-card-head">深圳 <b>—</b></span><div id="dense-map-shenzhen" class="dense-map" role="img" aria-label="深圳讲者单位分布小图"></div></button>
-      <button class="dense-card" type="button" data-dense-city="杭州"><span class="dense-card-head">杭州 <b>—</b></span><div id="dense-map-hangzhou" class="dense-map" role="img" aria-label="杭州讲者单位分布小图"></div></button>
-    </div>
+    <p class="dense-note">拥有多位讲者的城市，数字为讲者人数。点小图进入局部放大；同城单位按近似真实地点显示，同址单位稍作避让。</p>
+    <div id="dense-grid" class="dense-grid"></div>
   </aside>
 
   <aside id="zoom-inset" class="panel zoom-inset" aria-label="局部区域放大图" hidden>
@@ -123,7 +118,14 @@
       </div>
       <section id="inset-detail-stage" class="inset-stage">
         <div class="inset-stage-head"><span id="inset-detail-title">城市细节</span><small id="inset-detail-caption">点选单位查看讲座</small></div>
-        <div id="inset-detail" class="inset-canvas" role="img" tabindex="0" aria-label="密集城市局部放大图"></div>
+        <div class="inset-detail-wrap">
+          <div id="inset-detail" class="inset-canvas" role="img" tabindex="0" aria-label="城市局部放大图，可滚轮缩放、拖拽平移，点击圆点查看单位"></div>
+          <div class="inset-zoom-controls" role="group" aria-label="城市地图缩放控制">
+            <button id="inset-zoom-in" type="button" title="放大城市地图" aria-label="放大城市地图">+</button>
+            <button id="inset-zoom-out" type="button" title="缩小城市地图" aria-label="缩小城市地图">−</button>
+            <button id="inset-zoom-reset" type="button" title="复位城市地图" aria-label="复位城市地图">↺</button>
+          </div>
+        </div>
       </section>
     </div>
     <div id="inset-city-tabs" class="inset-city-tabs" aria-label="密集城市局部放大切换"></div>
@@ -211,16 +213,22 @@
   <script defer src="assets/echarts-gl-2.0.9.min.js"></script>
   <script defer src="assets/pinyin-pro-3.27.0.min.js"></script>
   <script defer src="assets/world.js"></script>
+  <script defer src="assets/country-names-zh.js?v=20261219globe"></script>
   <script defer src="assets/china.js"></script>
-  <script defer src="assets/admin1.js?v=20261219county"></script>
+  <script defer src="assets/admin1.js?v=20261219globe"></script>
   <script defer src="assets/city-shanghai.js"></script>
   <script defer src="assets/city-beijing.js"></script>
   <script defer src="assets/city-shenzhen.js"></script>
   <script defer src="assets/city-hangzhou.js"></script>
-  <script defer src="assets/city-singapore.js?v=20261208"></script>
+  <script defer src="assets/city-singapore.js?v=20261219globe"></script>
+  <script defer src="assets/city-seattle.js?v=20261219globe"></script>
+  <script defer src="assets/city-saarbrucken.js?v=20261219globe"></script>
+  <script defer src="assets/city-cambridge.js?v=20261219globe"></script>
+  <script defer src="assets/city-syracuse.js?v=20261219globe"></script>
+  <script defer src="assets/city-sydney.js?v=20261219globe"></script>
   <script defer src="../catalog.js"></script>
-  <script defer src="locations.js?v=20261219county"></script>
-  <script defer src="catalog-adapter.js?v=20261219globe1"></script>
-  <script defer src="app.js?v=20261219globe1" onerror="atlasScriptFailed()"></script>
+  <script defer src="locations.js?v=20261219globe"></script>
+  <script defer src="catalog-adapter.js?v=20261219globe"></script>
+  <script defer src="app.js?v=20261219globe" onerror="atlasScriptFailed()"></script>
 </body>
 </html>

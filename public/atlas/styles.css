@@ -610,6 +610,20 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 .inset-canvas { width: 100%; border-radius: 5px; overflow: hidden; }
 #inset-overview { height: 92px; }
 #inset-detail { height: 124px; }
+.inset-detail-wrap { position: relative; }
+#inset-detail { cursor: grab; }
+#inset-detail:active { cursor: grabbing; }
+.inset-zoom-controls { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
+.inset-zoom-controls button {
+  width: 18px; height: 18px; padding: 0; display: grid; place-items: center;
+  border: 1px solid rgba(160, 200, 224, .26); border-radius: 4px;
+  background: rgba(7, 19, 32, .82); color: #d6e9f4; font-size: 12px; line-height: 1;
+  cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+}
+.inset-zoom-controls button:hover, .inset-zoom-controls button:focus-visible {
+  border-color: rgba(255, 214, 148, .62); background: rgba(21, 42, 61, .95); color: #fff5dd; outline: 0;
+}
+.inset-zoom-controls button:active { transform: translateY(1px); }
 .inset-connector { height: 28px; display: flex; align-items: center; justify-content: center; gap: 5px; color: rgba(167, 202, 224, .52); }
 .inset-connector svg { width: 17px; height: 25px; }
 .inset-connector span { color: #71899a; font-size: 6.5px; letter-spacing: .08em; }
@@ -708,6 +722,7 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 /* Persistent mini maps for the dense cities, visible before any country is opened. */
 .dense-insets {
   right: 28px; bottom: 82px; width: 262px; padding: 11px;
+  max-height: 310px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #294453 transparent;
   border-radius: 14px; background: linear-gradient(155deg, rgba(10, 26, 43, .94), rgba(6, 15, 28, .9));
 }
 .dense-insets[hidden] { display: none; }
@@ -721,7 +736,9 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 }
 .dense-card:hover, .dense-card:focus-visible { border-color: rgba(255, 210, 136, .52); outline: 0; }
 .dense-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px; color: #c7d8e2; font-size: 9px; }
+.dense-card-count { display: inline-flex; align-items: baseline; gap: 2px; }
 .dense-card-head b { color: #f0c879; font-size: 10px; font-weight: 550; }
+.dense-card-head em { color: #8a9dab; font-size: 7.5px; font-style: normal; }
 .dense-map { height: 62px; margin-top: 4px; border-radius: 4px; overflow: hidden; }
 .search-result.is-lecture { border-left: 2px solid rgba(115, 185, 214, .65); background: rgba(82, 150, 184, .05); padding-right: 44px; }
 .search-result.is-lecture::after { content: "打开"; color: #9fd0e4; }
