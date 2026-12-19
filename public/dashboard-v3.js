@@ -783,27 +783,50 @@
     const right=last.getBoundingClientRect().right-ribbon.getBoundingClientRect().left+ribbon.scrollLeft;
     return right>ribbon.clientWidth+1;
   }
-  // 仅当单份头像超出可视宽度时才追加克隆区用于无缝循环；放得下就只保留单份，避免重复讲者
+  // 仅当单份头像超出可视宽度时才追加克隆区用于无缝循环；放得下就只保留单份，避免重复讲者。
+  // 克隆区只复制铺满可视宽度所需的开头几张头像：轨道总长只比一个循环周期略长，
+  // 滑完一轮时滚动条会走到最右端再回到最左端，而不是在半程（中间）回绕。
   function syncRibbonLoop(){
     const ribbon=$('#speakerRibbon'),cards=ribbon._ribbonCards;
+    const setArrows=on=>{
+      ['#ribbonPrev','#ribbonNext','#ribbonArrows'].forEach(s=>{const el=$(s);if(el)el.hidden=!on;});
+    };
     if(!cards){
       ribbon.querySelector('.ribbon-clone')?.remove();
-      $('#ribbonNext').hidden=true;
+      ribbon.classList.remove('can-slide');
+      setArrows(false);
       return;
     }
     if(!ribbon.querySelector('.ribbon-person'))ribbon.innerHTML=cards;
-    const clone=ribbon.querySelector('.ribbon-clone'),overflow=ribbonOverflow();
-    if(overflow&&!clone){
-      const extra=document.createElement('div');
-      extra.className='ribbon-clone';extra.setAttribute('aria-hidden','true');extra.innerHTML=cards;
-      ribbon.appendChild(extra);
-      extra.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
-      ribbon._ribbonMotion?.cancel();
-    }else if(!overflow&&clone){
+    const overflow=ribbonOverflow();
+    let clone=ribbon.querySelector('.ribbon-clone');
+    if(overflow){
+      const source=[...ribbon.children].filter(el=>el.classList.contains('ribbon-person'));
+      const base=source[0].offsetLeft,need=ribbon.clientWidth+2;
+      let count=0;
+      for(let i=0;i<source.length;i++){
+        if(source[i].offsetLeft+source[i].offsetWidth-base>=need){count=i+1;break;}
+      }
+      if(!count)count=source.length;
+      if(!clone||clone.children.length!==count){
+        clone?.remove();
+        clone=document.createElement('div');
+        clone.className='ribbon-clone';clone.setAttribute('aria-hidden','true');
+        for(let i=0;i<count;i++){
+          const copy=source[i].cloneNode(true);
+          copy.tabIndex=-1;
+          clone.appendChild(copy);
+        }
+        ribbon.appendChild(clone);
+        ribbon._ribbonMotion?.cancel();
+        bindEvents(clone);
+      }
+    }else if(clone){
       clone.remove();ribbon.scrollLeft=0;
       ribbon._ribbonMotion?.reset();
     }
-    $('#ribbonNext').hidden=!overflow;
+    ribbon.classList.toggle('can-slide',overflow);
+    setArrows(overflow);
   }
   function renderSpeakerRibbon(){
     const seen=new Set();
@@ -1424,50 +1447,72 @@
     let resumeAt=0;
     const pause=()=>{resumeAt=Date.now()+6500;};
     ['pointerdown','wheel','keydown'].forEach(name=>ribbon.addEventListener(name,pause,{passive:true}));
-    // 两份内容按周期首尾相接：周期 = 克隆区与第一份同序号卡片的间距。滚动位置按周期取模即无缝循环。
+    // 克隆区与第一份同序号卡片的间距即循环周期；滚动位置按周期取模即无缝循环。
     const periodWidth=()=>{
       const first=ribbon.querySelector('.ribbon-person'),clone=ribbon.querySelector('.ribbon-clone');
       if(!first||!clone)return 0;
-      const wrap=clone.offsetLeft-first.offsetLeft;   // 同一位讲者在两份内容中的间距
+      const wrap=clone.offsetLeft-first.offsetLeft;
       return wrap>1?wrap:0;
     };
     let renderedPos=0;   // 浮点滚动位置，避免逐帧取整造成漂移卡顿
     let lastWrite=0;     // 脚本写入 scrollLeft 的时间
     let lastSent=0;      // 脚本期望写入的位置，用于和实际滚动位置比对、识别用户手动滚动
-    let tween=null;      // › 键缓动：{from,delta,start,dur}
-    const wrapPos=pos=>{
+    let tween=null;      // 箭头单击缓动：{from,delta,start,dur}
+    let glide=null;      // 箭头按住快滑：{dir,speed,held}
+    let drag=null;       // 按住讲者拖动：{id,startX,startPos,moved}
+    const maxPos=()=>Math.max(0,ribbon.scrollWidth-ribbon.clientWidth);
+    const settlePos=pos=>{
       const wrap=periodWidth();
-      if(!wrap)return Math.max(0,pos);
-      return ((pos%wrap)+wrap)%wrap;
+      if(wrap)return ((pos%wrap)+wrap)%wrap;
+      return Math.max(0,Math.min(maxPos(),pos));
     };
     const writePos=pos=>{
-      const next=wrapPos(pos);
+      const next=settlePos(pos);
       lastWrite=performance.now();
       lastSent=next;
       if(Math.abs(ribbon.scrollLeft-next)>0.02)ribbon.scrollLeft=next;
       renderedPos=next;
     };
     ribbon._ribbonMotion={
-      cancel(){tween=null;},
-      reset(){tween=null;renderedPos=0;lastWrite=performance.now();lastSent=0;}
+      cancel(){tween=null;glide=null;},
+      reset(){tween=null;glide=null;drag=null;ribbon.classList.remove('is-dragging');renderedPos=0;lastWrite=performance.now();lastSent=0;}
     };
     // 用户手动滚动（拖动滚动条、触摸、滚轮、键盘）时保留原位置，不回弹，可一直拉到最右端；
-    // 暂停 6.5 秒后自动滚动从当前周期无缝接回。
+    // 暂停 6.5 秒后自动滚动从当前周期无缝接回，位置落在最左端。
     ribbon.addEventListener('scroll',()=>{
       const cur=ribbon.scrollLeft;
       if(performance.now()-lastWrite<140&&Math.abs(cur-lastSent)<=1)return;
       renderedPos=cur;
       pause();
     },{passive:true});
-    const RIBBON_SPEED=22;    // 自动漂移速度 px/s
-    const RIBBON_STEP=340;    // 每次点击 › 前进距离（与原交互一致）
-    const RIBBON_TWEEN=460;   // › 缓动时长 ms
+    const RIBBON_SPEED=22;          // 自动漂移速度 px/s
+    const RIBBON_STEP=340;          // 点击箭头滑动距离（与原交互一致）
+    const RIBBON_TWEEN=460;         // 点击箭头缓动时长 ms
+    const RIBBON_HOLD_DELAY=240;    // 按住箭头多久后进入持续快滑
+    const RIBBON_FAST=1200;         // 按住箭头持续快滑速度 px/s
+    const RIBBON_FAST_RAMP=180;     // 快滑加速时间 ms
+    const RIBBON_GLIDE_DECAY=110;   // 松开箭头后的减速时间常数 ms
+    const RIBBON_DRAG_THRESHOLD=5;  // 超过该位移才视为拖动讲者而非点击
     let lastFrame=0;
     function ribbonTick(now){
       requestAnimationFrame(ribbonTick);
       const dt=Math.min(64,Math.max(0,now-(lastFrame||now)));
       lastFrame=now;
-      if(state.view!=='overview'){tween=null;return;}
+      if(state.view!=='overview'){tween=null;glide=null;if(drag){drag=null;ribbon.classList.remove('is-dragging');}return;}
+      if(drag?.moved)return;
+      if(glide){
+        if(glide.held){
+          const ramp=Math.min(1,(now-glide.start)/RIBBON_FAST_RAMP);
+          const target=RIBBON_FAST*(0.35+0.65*ramp);
+          glide.speed+=(target-glide.speed)*Math.min(1,dt/120);
+        }else{
+          glide.speed*=Math.exp(-dt/RIBBON_GLIDE_DECAY);
+          if(glide.speed<18){glide=null;pause();return;}
+        }
+        if(Math.abs(ribbon.scrollLeft-renderedPos)>1.5)renderedPos=ribbon.scrollLeft;
+        writePos(renderedPos+glide.dir*glide.speed*dt/1000);
+        return;
+      }
       if(tween){
         const p=Math.min(1,Math.max(0,(now-tween.start)/tween.dur));
         const eased=1-Math.pow(1-p,3);
@@ -1483,14 +1528,94 @@
       writePos(renderedPos+RIBBON_SPEED*dt/1000);
     }
     requestAnimationFrame(ribbonTick);
-    $('#ribbonNext').onclick=()=>{
+    // 单击箭头：向对应方向缓动 340px（循环周期内回绕）
+    const slideBy=dir=>{
       if(!periodWidth())return;
-      if(reducedMotion.matches){writePos(wrapPos(ribbon.scrollLeft+RIBBON_STEP));pause();return;}
-      const from=wrapPos(ribbon.scrollLeft);
+      glide=null;
+      if(reducedMotion.matches){writePos(settlePos(ribbon.scrollLeft+dir*RIBBON_STEP));pause();return;}
+      const from=settlePos(ribbon.scrollLeft);
       renderedPos=from;
-      tween={from,delta:RIBBON_STEP,start:performance.now(),dur:RIBBON_TWEEN};
+      tween={from,delta:dir*RIBBON_STEP,start:performance.now(),dur:RIBBON_TWEEN};
       pause();
     };
+    // 按住箭头：短暂停留后自动沿该方向快速持续滑动，松开后平滑减速
+    function bindArrow(button,dir){
+      if(!button)return;
+      let timer=0,holding=false,holdFired=false,released=false;
+      const release=()=>{
+        released=true;
+        clearTimeout(timer);timer=0;
+        if(holding){
+          holding=false;
+          if(glide&&glide.held)glide.held=false;
+          pause();
+        }
+        if(holdFired)setTimeout(()=>{holdFired=false;},0);
+      };
+      button.addEventListener('pointerdown',e=>{
+        if(e.button!==undefined&&e.button!==0)return;
+        if(!periodWidth())return;
+        released=false;holdFired=false;
+        tween=null;
+        pause();
+        try{button.setPointerCapture(e.pointerId);}catch{}
+        clearTimeout(timer);
+        timer=setTimeout(()=>{
+          if(released||!periodWidth())return;
+          holding=true;holdFired=true;
+          glide={dir,held:true,speed:RIBBON_FAST*0.2,start:performance.now()};
+        },RIBBON_HOLD_DELAY);
+      });
+      button.addEventListener('pointerup',release);
+      button.addEventListener('pointercancel',release);
+      button.addEventListener('lostpointercapture',release);
+      button.addEventListener('click',()=>{
+        if(holdFired){holdFired=false;return;}
+        slideBy(dir);
+      });
+    }
+    bindArrow($('#ribbonPrev'),-1);
+    bindArrow($('#ribbonNext'),1);
+    // 按住讲者直接向左/向右拖动（鼠标、触摸、触控笔），松手后暂停 6.5 秒再自动接回
+    let dragClickGuard=false;
+    ribbon.addEventListener('dragstart',e=>e.preventDefault());
+    ribbon.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      if(!periodWidth())return;
+      drag={id:e.pointerId,startX:e.clientX,startPos:settlePos(ribbon.scrollLeft),moved:false};
+      pause();
+    });
+    ribbon.addEventListener('pointermove',e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const dx=e.clientX-drag.startX;
+      if(!drag.moved){
+        if(Math.abs(dx)<RIBBON_DRAG_THRESHOLD)return;
+        drag.moved=true;tween=null;glide=null;
+        ribbon.classList.add('is-dragging');
+        try{ribbon.setPointerCapture(e.pointerId);}catch{}
+      }
+      writePos(drag.startPos-dx);
+      if(e.cancelable)e.preventDefault();
+    });
+    const endDrag=e=>{
+      if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.id))return;
+      const moved=drag.moved;
+      drag=null;
+      ribbon.classList.remove('is-dragging');
+      if(moved){
+        pause();
+        dragClickGuard=true;
+        setTimeout(()=>{dragClickGuard=false;},0);
+      }
+    };
+    window.addEventListener('pointerup',endDrag);
+    window.addEventListener('pointercancel',endDrag);
+    ribbon.addEventListener('lostpointercapture',endDrag);
+    ribbon.addEventListener('click',e=>{
+      if(!dragClickGuard)return;
+      dragClickGuard=false;
+      e.preventDefault();e.stopPropagation();
+    },true);
   }
 
   setupTools();
