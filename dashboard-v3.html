@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261219combined">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219e">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219local1">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219merge1">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
   <script defer src="public/guide/components/pet.js?v=20261219e"></script>
   <script defer src="public/guide/components/mascot.js?v=20261219combined"></script>
@@ -19,7 +19,7 @@
   <script src="public/speaker-photos.js?v=20261213g" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
   <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="public/dashboard-v3.js?v=20261219globe1" defer></script>
+  <script src="public/dashboard-v3.js?v=20261219merge1" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -73,12 +73,26 @@
     <div class="metrics" id="metrics"></div>
     <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">PEOPLE BEHIND IDEAS</span><h2>讲者</h2><p id="ribbonCount">点击画像阅读讲座</p></div><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="查看更多讲者">›</button></section>
     <div class="overview-grid">
-      <section class="panel glass topic-panel" id="networkPanel">
-        <div class="panel-heading"><div><span class="eyebrow">CONNECTED IDEAS</span><h2>哪些讲座同时涉及两个主题？</h2></div><span class="panel-index" id="networkCount"></span></div>
-        <p class="chart-intro">一个小圆点代表一场讲座。连线越粗，两个主题共有的讲座越多。 <button type="button" id="readTopics" class="text-button" aria-controls="topicsGuide">七个主题介绍 ↓</button></p>
-        <div class="topic-map" id="topicMap" role="group" aria-label="主题交叉与讲座关系图"></div>
-        <div id="topicLegend" class="topic-legend"></div>
-        <div class="chart-footnote"><span>点圆点看讲座，点连线选两个主题。</span><button class="text-button" id="showNetworkMatches">查看匹配讲座</button></div>
+      <section class="panel glass topic-panel atlas-panel" id="atlasPanel" aria-label="主题与时间整合图表">
+        <div class="panel-heading atlas-heading">
+          <div><span class="eyebrow">CONNECTED IDEAS</span><h2>七个主题的交叉与走势</h2></div>
+          <div class="atlas-tools">
+            <span class="panel-index" id="networkCount"></span>
+            <div class="segmented atlas-sub" id="atlasSub" role="group" aria-label="时间表统计方式" hidden>
+              <button class="active" data-heat="count" aria-pressed="true">场次</button>
+              <button data-heat="share" aria-pressed="false">学期内占比</button>
+            </div>
+            <div class="segmented atlas-tabs" id="atlasTabs" role="tablist" aria-label="切换图表类型">
+              <button class="active" data-atlas="network" role="tab" aria-selected="true" aria-controls="atlasStage">交叉网络</button>
+              <button data-atlas="heat" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">时间表</button>
+              <button data-atlas="line" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">变化曲线</button>
+            </div>
+          </div>
+        </div>
+        <p class="chart-intro"><span id="atlasIntro"></span> <button type="button" id="readTopics" class="text-button" aria-controls="topicsGuide">七个主题介绍 ↓</button></p>
+        <div class="atlas-stage" id="atlasStage" role="tabpanel"></div>
+        <div id="atlasFocus" class="heat-focus atlas-focus" aria-live="polite"></div>
+        <div class="chart-footnote"><span id="atlasFootnote"></span><button class="text-button" id="atlasJumpAll">进入讲座目录 →</button></div>
         <details class="topic-pairs" id="topicPairs">
           <summary>按主题组合查找</summary>
           <div id="pairList" class="pair-list"></div>
@@ -92,24 +106,6 @@
       </section>
     </div>
 
-    <section class="panel glass heat-panel" id="semesterPanel">
-      <div class="panel-heading">
-        <div><h2>每个学期都讲了什么？</h2><p id="analysisScope"></p></div>
-        <div class="segmented" role="group" aria-label="选择学期图表">
-          <button class="active" data-heat="count" aria-pressed="true">场次</button>
-          <button data-heat="share" aria-pressed="false">学期内占比</button>
-          <button data-heat="trend" aria-pressed="false">变化曲线</button>
-        </div>
-      </div>
-      <div class="heat-reading">
-        <p class="chart-intro" id="heatDescription"></p>
-        <div id="heatScale" class="heat-scale" aria-label="颜色对应的数值"></div>
-      </div>
-      <div id="heatmap" class="heatmap"></div>
-      <div id="ridgeAnalysis" class="ridge-chart" hidden></div>
-      <div id="heatFocus" class="heat-focus" aria-live="polite"></div>
-      <p class="chart-footnote" id="heatFootnote"></p>
-    </section>
     <section class="panel glass matched-panel" aria-label="讲座列表">
       <div class="panel-heading"><h2 id="matchedTitle">最近收录的讲座</h2><button class="outline-button" id="seeAllMatches">进入讲座目录</button></div>
       <div id="matchedTalks" class="matched-talks"></div>

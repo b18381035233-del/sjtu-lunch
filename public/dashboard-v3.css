@@ -364,3 +364,65 @@ body.intro-open{overflow:hidden}
  .topbar .topbar-actions{gap:3px}
  .topbar-actions .theme-switch{padding:6px 5px}
 }
+
+/* 2026-12-19：把“主题与时间”并入研究总览，整合图表在交叉网络 / 时间表 / 变化曲线之间切换 */
+.atlas-panel{background:linear-gradient(145deg,color-mix(in srgb,var(--solid) 94%,#cbd9e7),var(--glass))}
+.atlas-heading{align-items:flex-start;flex-wrap:wrap;gap:10px}
+.atlas-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.atlas-tools #networkCount{order:-1}
+.atlas-sub[hidden]{display:flex;visibility:hidden;pointer-events:none}
+.atlas-stage{margin-top:8px;min-width:0}
+.atlas-stage .topic-map{height:330px;margin:4px 0 8px}
+.atlas-stage .heatmap{margin-top:16px;margin-bottom:4px}
+.atlas-stage .heat-reading{margin-top:4px}
+.atlas-stage .ridge-chart{margin-top:2px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.atlas-stage .ridge-chart svg{min-width:560px;width:100%;height:auto;display:block;overflow:visible}
+.atlas-stage .ridge-band .line-point{cursor:pointer;transition:r .15s}
+.atlas-stage .ridge-band .line-point:hover,.atlas-stage .ridge-band .line-point:focus{r:5.6;outline:none}
+.atlas-stage .ridge-band .line-point.is-zero{pointer-events:none}
+.atlas-stage .ridge-band.is-hover .ridge-fill{opacity:.75}
+.atlas-stage .ridge-band text:focus-visible{text-decoration:underline;outline:none}
+.atlas-stage .line-point.is-focus{filter:drop-shadow(0 0 4px #506a8d66)}
+.atlas-panel .atlas-focus{display:grid;grid-template-columns:180px 100px minmax(0,1fr);gap:18px;align-items:center;padding:15px 18px;min-height:78px;margin-top:12px;font-size:12px}
+.atlas-focus .heat-focus-label{font-size:12px;font-weight:550;line-height:1.6}
+.atlas-focus .heat-focus-label small{display:block;font-size:10px;color:var(--muted);margin-top:3px;font-weight:400}
+.atlas-focus .heat-focus-value{font-family:'Segoe UI Variable Text','Segoe UI',var(--ui);font-size:23px;font-weight:600;line-height:1.2}
+.atlas-focus .heat-focus-value small{font-family:var(--ui);font-size:10px;font-weight:400;color:var(--muted);display:block;margin-top:6px;line-height:1.5}
+.atlas-focus .heat-focus-example{font-size:12px;line-height:1.65;border-left:1px solid var(--line);padding-left:18px;min-width:0;white-space:normal}
+.atlas-focus .heat-focus-example small{display:block;font-size:9px;color:var(--muted);letter-spacing:.07em;margin-bottom:5px}
+.atlas-focus .heat-focus-example button{background:none;border:0;padding:0;text-align:left;color:var(--text);font-family:inherit;font-size:12px;line-height:1.7;white-space:normal;cursor:pointer}
+.atlas-focus .heat-focus-example button:hover{color:var(--blue)}
+.atlas-focus .heat-focus-example .atlas-jump{display:inline-block;margin-top:7px;margin-left:12px;font-size:12px;color:var(--blue);font-weight:550}
+.atlas-focus .heat-focus-example .atlas-jump:hover{text-decoration:underline}
+.atlas-panel .chart-footnote{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.atlas-panel .chart-footnote .text-button{white-space:nowrap}
+.ribbon-person.active .ribbon-image{border-color:var(--portrait-tone);box-shadow:0 0 0 2px color-mix(in srgb,var(--portrait-tone) 52%,transparent),0 6px 12px -8px #314e7344;transform:translateY(-2px)}
+.ribbon-person.active>span:last-child{color:var(--blue);font-weight:600}
+.map-lecture.is-focus{opacity:1!important;r:5.4;stroke:var(--solid);stroke-width:2}
+.spotlight.syncing{animation:spotlight-sync .55s ease-out}
+@keyframes spotlight-sync{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 42%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media(max-width:1250px){
+ .atlas-stage .topic-map{height:320px}
+ .atlas-panel .atlas-focus{grid-template-columns:160px 90px minmax(0,1fr);gap:12px}
+}
+@media(max-width:1050px){
+ .atlas-stage .topic-map{height:335px}
+ .atlas-panel .atlas-focus{grid-template-columns:1fr 100px}
+ .atlas-focus .heat-focus-example{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+}
+@media(max-width:800px){
+ .atlas-tools{width:100%;justify-content:flex-start}
+ .atlas-tabs{flex-wrap:wrap}
+ .atlas-stage .topic-map{height:320px}
+ .atlas-panel .atlas-focus{padding:13px}
+}
+@media(max-width:480px){
+ .atlas-heading{gap:8px}
+ .atlas-tabs button{font-size:10px;padding:5px 8px}
+ .atlas-panel .atlas-focus{grid-template-columns:1fr 85px}
+ .atlas-focus .heat-focus-label{font-size:11px}
+ .atlas-focus .heat-focus-value{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .spotlight.syncing{animation:none}
+}
