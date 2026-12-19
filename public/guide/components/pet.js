@@ -65,7 +65,8 @@
     on: false, ready: false, pose: "front", dragging: false,
     lookTilt: 0, lookX: 0, idx: { idle: 0, click: 0, drag: 0 },
     tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0,
-    face: 1, svx: 0, svy: 0, poseAt: 0
+    face: 1, svx: 0, svy: 0, poseAt: 0,
+    tx: 0, ty: 0, rx: 0, ry: 0, running: false, lastFrame: 0
   };
   var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
@@ -194,6 +195,20 @@
   }
 
   /* ---------------- 拖动 / 点击 ---------------- */
+  /* 逐帧追位置：手快的时候人物会甩在后面一点，松手再收回去 */
+  function dragLoop() {
+    if (!S.dragging) { S.running = false; return; }
+    S.lastFrame = Date.now();
+    S.rx += (S.tx - S.rx) * 0.3;
+    S.ry += (S.ty - S.ry) * 0.3;
+    if (Math.abs(S.tx - S.rx) < 0.4) S.rx = S.tx;
+    if (Math.abs(S.ty - S.ry) < 0.4) S.ry = S.ty;
+    wrap.style.left = S.rx.toFixed(1) + "px";
+    wrap.style.top = S.ry.toFixed(1) + "px";
+    wrap.style.bottom = "auto";
+    requestAnimationFrame(dragLoop);
+  }
+
   function bindPet() {
     var sx = 0, sy = 0, ox = 0, oy = 0, active = false;
 
@@ -206,6 +221,7 @@
       var r = wrap.getBoundingClientRect();
       ox = e.clientX - r.left;
       oy = e.clientY - r.top;
+      S.rx = r.left; S.ry = r.top; S.tx = r.left; S.ty = r.top;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       stage.style.transition = "none";
     });
@@ -222,11 +238,22 @@
       if (!S.dragging) return;
       S.moved = Math.max(S.moved, dist);
       var h = wrap.offsetHeight, w = wrap.offsetWidth;
-      var x = clamp(e.clientX - ox, 4, window.innerWidth - w - 4);
-      var y = clamp(e.clientY - oy, 4, window.innerHeight - h - 4);
-      wrap.style.left = x + "px";
-      wrap.style.top = y + "px";
-      wrap.style.bottom = "auto";
+      /* 只记录目标位置，真正的位移由 rAF 逐帧追过去，产生「被拖着走」的滞后 */
+      S.tx = clamp(e.clientX - ox, 4, window.innerWidth - w - 4);
+      S.ty = clamp(e.clientY - oy, 4, window.innerHeight - h - 4);
+      if (!S.running) {
+        S.running = true;
+        S.rx = parseFloat(wrap.style.left) || wrap.getBoundingClientRect().left;
+        S.ry = parseFloat(wrap.style.top) || wrap.getBoundingClientRect().top;
+        S.lastFrame = 0;
+        dragLoop();
+      } else if (Date.now() - S.lastFrame > 150) {
+        /* 帧被节流时直接跟手，别让人物卡住 */
+        S.rx = S.tx; S.ry = S.ty;
+        wrap.style.left = S.rx.toFixed(1) + "px";
+        wrap.style.top = S.ry.toFixed(1) + "px";
+        wrap.style.bottom = "auto";
+      }
 
       /* 速度 → 姿态：向上拎起换「被拎起」，横向甩动换「侧身抓裙」 */
       var now = Date.now();
@@ -269,6 +296,8 @@
         S.dragging = false;
         wrap.classList.remove("dragging");
         wrap.style.transition = "";
+        /* 收尾对齐到最后的目标点，避免停在半路 */
+        if (S.tx) { wrap.style.left = S.tx.toFixed(1) + "px"; wrap.style.top = S.ty.toFixed(1) + "px"; }
         S.lookTilt = 0; S.lookX = 0; S.svx = 0; S.svy = 0;
         setPose("drag2", { force: true });
         S.poseTimer = setTimeout(backToFront, 300);
