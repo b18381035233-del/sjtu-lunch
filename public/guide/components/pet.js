@@ -52,11 +52,11 @@
   };
   /* 各姿态的轻微倾斜，让静态图看起来有生气（叠加在鼠标跟随之上） */
   var TILT = {
-    front: 0, left1: -2.4, left2: -4.6, right1: 2.4, right2: 4.6,
-    up: -1, down: 1.2, tap: -5, away: 4, side: -3.4, sigh: 1.6,
-    arms: 0, tablet: 0, sleepy: -3, crouch: 0, back: 0,
-    stretch: 0, drag1: 6, drag2: 2, drag3: 7,
-    annoyed: -4, shy: 3, happy: 1
+    front: 0, left1: 0, left2: 0, right1: 0, right2: 0,
+    up: 0, down: 0, tap: 0, away: 0, side: 0, sigh: 0,
+    arms: 0, tablet: 0, sleepy: -1, crouch: 0, back: 0,
+    stretch: 0, drag1: 3, drag2: 1.5, drag3: 3.5,
+    annoyed: 0, shy: 0, happy: 0
   };
   var IDLE_POOL = ["front", "front", "arms", "tablet", "sleepy", "back", "crouch", "stretch", "up", "happy"];
   var CLICK_REACT = ["shy", "side", "sigh", "away", "annoyed"];
@@ -163,8 +163,8 @@
     var dy = e.clientY - hy;
     var span = Math.max(160, window.innerWidth * 0.2);
     var a = dx / span;
-    S.lookTilt = clamp(dy * 0.011, -2.4, 2.4);
-    S.lookX = clamp(dx * 0.02, -6, 6);
+    S.lookTilt = clamp(dy * 0.004, -0.9, 0.9);
+    S.lookX = clamp(dx * 0.012, -4, 4);
 
     if (Math.abs(dx) < 30 && dy < -110) setPose("up");
     else if (Math.abs(dx) < 30 && dy > 150) setPose("down");
@@ -232,8 +232,8 @@
       else if (Math.abs(vx) > 6) setPose("drag1");
       else setPose("drag2");
 
-      S.lookTilt = clamp(vy * 0.3, -5, 5);
-      S.lookX = clamp(vx * 0.2, -5, 5);
+      S.lookTilt = clamp(vy * 0.15, -2.5, 2.5);
+      S.lookX = clamp(vx * 0.12, -3, 3);
       applyTransform();
     });
 
