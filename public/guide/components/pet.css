@@ -12,11 +12,22 @@
 #petWrap.leaving{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
 #petWrap.dragging{cursor:grabbing;filter:drop-shadow(0 14px 20px rgba(30,95,191,.3))}
 
-.pet-stage{position:relative;cursor:grab;transform-origin:50% 94%;transition:transform .16s ease-out}
+.pet-stage{position:relative;width:128px;height:192px;cursor:grab;
+  transform-origin:50% 94%;transition:transform .16s ease-out}
 #petWrap.dragging .pet-stage{cursor:grabbing}
-.pet-img{display:block;width:100%;height:auto;image-rendering:pixelated;pointer-events:none;
-  transition:opacity .14s linear}
-.pet-img.ghost{position:absolute;inset:0;opacity:0}
+
+.pet-sprite{position:absolute;inset:0;pointer-events:none;
+  background-image:url("../assets/pet/pet-sheet.png?v=20261219b");
+  background-repeat:no-repeat;
+  background-size:600% 400%;
+  background-position:0 0;
+  transition:opacity .12s linear}
+.pet-sprite.ghost{opacity:0}
+#petWrap.no-sheet .pet-sprite{
+  background-image:url("../assets/cover_mascot.png");
+  background-size:contain;background-position:center bottom;image-rendering:pixelated}
+#petWrap.no-sheet .pet-sprite.front-only{
+  background-image:url("../assets/cover_mascot.png");background-size:contain;background-position:center bottom}
 
 .pet-shadow{position:absolute;left:50%;bottom:-6px;width:64px;height:11px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse,rgba(30,95,191,.22),transparent 72%);pointer-events:none}
@@ -38,8 +49,9 @@
 
 @media (max-width:800px){
   #petWrap{width:96px;left:10px;bottom:10px}
+  .pet-stage{width:96px;height:144px}
   .pet-bubble{max-width:150px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){
-  #petWrap,.pet-stage,.pet-img,.pet-bubble{transition:none!important}
+  #petWrap,.pet-stage,.pet-sprite,.pet-bubble{transition:none!important}
 }

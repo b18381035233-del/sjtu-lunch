@@ -1,12 +1,13 @@
-/* 陪伴桌宠：开关注释见 dashboard-v3.html 顶栏「陪伴💕」 */
+/* 陪伴桌宠：开关注释见 dashboard-v3.html 顶栏「陪伴💕」
+   素材：public/guide/assets/pet/pet-sheet.png（6 列 × 4 行，单格 256×384） */
 (function () {
   "use strict";
 
-  var ASSETS = "public/guide/assets/pet/";
-  var FALLBACK = "public/guide/assets/cover_mascot.png";
   var STORE_ON = "sjtu-lunch:pet-on";
   var STORE_POS = "sjtu-lunch:pet-pos";
   var TICK = 15000;
+  var COLS = 6;
+  var HAS_SHEET = true; /* 表加载失败时由 onerror 置 false，退回单张封面立绘 */
 
   /* ---------------- 台词：无口、短句、偏冷、克制，跟午餐会有关 ---------------- */
   var LINES = {
@@ -41,30 +42,31 @@
     hello: ["……点开了。那就待一会儿吧。"]
   };
 
-  /* ---------------- 姿态：素材就绪后各用一张图；未就绪时用占位图 + 倾斜 ---------------- */
+  /* ---------------- 姿态编号：对应精灵表 6×4 网格里的格子序号 ---------------- */
   var POSES = {
-    front: { file: "front.png", tilt: 0 },
-    left1: { file: "left-1.png", tilt: -4 },
-    left2: { file: "left-2.png", tilt: -8 },
-    right1: { file: "right-1.png", tilt: 4 },
-    right2: { file: "right-2.png", tilt: 8 },
-    tap: { file: "tap.png", tilt: -6 },
-    shy: { file: "shy.png", tilt: 3 },
-    annoyed: { file: "annoyed.png", tilt: -10 },
-    drag1: { file: "drag-1.png", tilt: 5 },
-    drag2: { file: "drag-2.png", tilt: 9 },
-    drag3: { file: "drag-3.png", tilt: 12 },
-    tablet: { file: "tablet.png", tilt: 0 },
-    happy: { file: "happy.png", tilt: 0 },
-    sleepy: { file: "sleepy.png", tilt: -3 }
+    front: 0, left1: 1, left2: 2, right1: 3, right2: 4,
+    up: 5, down: 6, tap: 7, away: 8, side: 9, sigh: 10,
+    arms: 11, tablet: 12, sleepy: 13, crouch: 14, back: 15,
+    stretch: 16, drag1: 17, drag2: 18, drag3: 19,
+    annoyed: 20, shy: 21, happy: 22
   };
+  /* 各姿态的轻微倾斜，让静态图看起来有生气（叠加在鼠标跟随之上） */
+  var TILT = {
+    front: 0, left1: -2.4, left2: -4.6, right1: 2.4, right2: 4.6,
+    up: -1, down: 1.2, tap: -5, away: 4, side: -3.4, sigh: 1.6,
+    arms: 0, tablet: 0, sleepy: -3, crouch: 0, back: 0,
+    stretch: 0, drag1: 6, drag2: 2, drag3: 7,
+    annoyed: -4, shy: 3, happy: 1
+  };
+  var IDLE_POOL = ["front", "front", "arms", "tablet", "sleepy", "back", "crouch", "stretch", "up", "happy"];
+  var CLICK_REACT = ["shy", "side", "sigh", "away", "annoyed"];
 
   var S = {
     on: false, ready: false, pose: "front", dragging: false,
     lookTilt: 0, lookX: 0, idx: { idle: 0, click: 0, drag: 0 },
-    tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0
+    tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0
   };
-  var wrap, stage, imgA, imgB, bubble, btn, front = true;
+  var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function pick(kind) {
@@ -81,35 +83,44 @@
     wrap.innerHTML =
       '<div class="pet-bubble" id="petBubble" role="status" aria-live="polite"></div>' +
       '<div class="pet-stage" id="petStage">' +
-      '<img class="pet-img" id="petImgA" alt="" draggable="false">' +
-      '<img class="pet-img ghost" id="petImgB" alt="" draggable="false">' +
+      '<div class="pet-sprite" id="petA"></div>' +
+      '<div class="pet-sprite ghost" id="petB"></div>' +
       "</div>" +
       '<div class="pet-shadow"></div>';
     document.body.appendChild(wrap);
     stage = wrap.querySelector("#petStage");
-    imgA = wrap.querySelector("#petImgA");
-    imgB = wrap.querySelector("#petImgB");
+    layerA = wrap.querySelector("#petA");
+    layerB = wrap.querySelector("#petB");
     bubble = wrap.querySelector("#petBubble");
-    imgA.src = FALLBACK;
-    imgB.src = FALLBACK;
+    wrap.classList.toggle("no-sheet", !HAS_SHEET);
     bindPet();
   }
 
-  function applyTransform() {
-    var p = POSES[S.pose] || POSES.front;
-    stage.style.transform =
-      "translateX(" + S.lookX.toFixed(1) + "px) rotate(" + (p.tilt + S.lookTilt).toFixed(1) + "deg)";
+  /* 把姿态序号换算成背景偏移（用百分比，窄屏自动缩放不错位） */
+  function paint(node, poseName) {
+    if (!HAS_SHEET) return;
+    var i = POSES[poseName];
+    if (i === undefined) i = 0;
+    var col = i % COLS, row = Math.floor(i / COLS);
+    var px = COLS > 1 ? (col / (COLS - 1)) * 100 : 0;
+    var py = 3 > 0 ? (row / 3) * 100 : 0;
+    node.style.backgroundPosition = px.toFixed(3) + "% " + py.toFixed(3) + "%";
   }
 
-  function setPose(name) {
-    if (!POSES[name]) name = "front";
-    if (S.pose === name) return;
+  function applyTransform() {
+    var t = TILT[S.pose] || 0;
+    stage.style.transform =
+      "translateX(" + S.lookX.toFixed(1) + "px) rotate(" + (t + S.lookTilt).toFixed(1) + "deg)";
+  }
+
+  function setPose(name, opts) {
+    if (POSES[name] === undefined && name !== "front") name = "front";
+    if (S.pose === name && !(opts && opts.force)) return;
     S.pose = name;
-    if (S.ready) {
-      var src = ASSETS + POSES[name].file;
-      var show = front ? imgB : imgA;
-      var hide = front ? imgA : imgB;
-      show.src = src;
+    if (HAS_SHEET) {
+      var show = front ? layerB : layerA;
+      var hide = front ? layerA : layerB;
+      paint(show, name);
       show.style.opacity = "1";
       hide.style.opacity = "0";
       front = !front;
@@ -125,7 +136,16 @@
   function say(text, ms) {
     if (!bubble) return;
     bubble.textContent = text;
+    bubble.style.marginLeft = "0px";
     bubble.classList.add("show");
+    /* 贴边时把气泡推回视口内 */
+    var br = bubble.getBoundingClientRect();
+    if (br.width) {
+      var adj = 0;
+      if (br.left < 8) adj = 8 - br.left;
+      else if (br.right > window.innerWidth - 8) adj = window.innerWidth - 8 - br.right;
+      if (adj) bubble.style.marginLeft = adj + "px";
+    }
     clearTimeout(S.bubbleTimer);
     S.bubbleTimer = setTimeout(function () {
       bubble.classList.remove("show");
@@ -138,14 +158,17 @@
     var r = stage.getBoundingClientRect();
     if (!r.width) return;
     var hx = r.left + r.width * 0.5;
-    var hy = r.top + r.height * 0.19;
+    var hy = r.top + r.height * 0.16;
     var dx = e.clientX - hx;
     var dy = e.clientY - hy;
     var span = Math.max(160, window.innerWidth * 0.2);
     var a = dx / span;
-    S.lookTilt = clamp(dy * 0.012, -2.6, 2.6);
-    S.lookX = clamp(dx * 0.022, -7, 7);
-    if (Math.abs(dx) < 26 && Math.abs(dy) < 30) setPose("front");
+    S.lookTilt = clamp(dy * 0.011, -2.4, 2.4);
+    S.lookX = clamp(dx * 0.02, -6, 6);
+
+    if (Math.abs(dx) < 30 && dy < -110) setPose("up");
+    else if (Math.abs(dx) < 30 && dy > 150) setPose("down");
+    else if (Math.abs(dx) < 26 && Math.abs(dy) < 40) setPose("front");
     else if (a < -0.62) setPose("left2");
     else if (a < -0.2) setPose("left1");
     else if (a > 0.62) setPose("right2");
@@ -172,6 +195,7 @@
       active = true;
       S.moved = 0;
       sx = e.clientX; sy = e.clientY;
+      S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = Date.now();
       var r = wrap.getBoundingClientRect();
       ox = e.clientX - r.left;
       oy = e.clientY - r.top;
@@ -196,11 +220,20 @@
       wrap.style.left = x + "px";
       wrap.style.top = y + "px";
       wrap.style.bottom = "auto";
-      /* 拽得越急，身子越歪一点 */
-      var vy = e.clientY - (S.lastY || e.clientY);
-      S.lastY = e.clientY;
-      S.lookTilt = clamp(vy * 0.35, -5, 5);
-      S.lookX = 0;
+
+      /* 速度 → 姿态：向上拎起换「被拎起」，横向甩动换「侧身抓裙」 */
+      var now = Date.now();
+      var dt = Math.max(16, now - S.lastT);
+      var vx = (e.clientX - S.lastX) / dt * 16;
+      var vy = (e.clientY - S.lastY) / dt * 16;
+      S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = now;
+
+      if (vy < -7) setPose("drag3");
+      else if (Math.abs(vx) > 6) setPose("drag1");
+      else setPose("drag2");
+
+      S.lookTilt = clamp(vy * 0.3, -5, 5);
+      S.lookX = clamp(vx * 0.2, -5, 5);
       applyTransform();
     });
 
@@ -208,21 +241,25 @@
       if (!active) return;
       active = false;
       stage.style.transition = "";
-      S.lastY = 0;
+      S.lastY = 0; S.lastX = 0;
       if (S.dragging) {
         S.dragging = false;
         wrap.classList.remove("dragging");
         wrap.style.transition = "";
         S.lookTilt = 0; S.lookX = 0;
-        setPose("drag1");
-        S.poseTimer = setTimeout(backToFront, 260);
+        setPose("drag2", { force: true });
+        S.poseTimer = setTimeout(backToFront, 300);
         if (Math.random() < 0.55) say(pick("drag"), 3000);
         savePos();
         try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
       } else {
-        /* 单击 */
-        setPose("tap");
-        S.poseTimer = setTimeout(function () { setPose(Math.random() < 0.4 ? "shy" : "front"); }, 420);
+        /* 单击：先愣一下，再随机一个冷淡反应 */
+        setPose("tap", { force: true });
+        clearTimeout(S.poseTimer);
+        S.poseTimer = setTimeout(function () {
+          setPose(CLICK_REACT[Math.floor(Math.random() * CLICK_REACT.length)]);
+          S.poseTimer = setTimeout(backToFront, 900);
+        }, 380);
         say(pick("click"), 3200);
       }
     }
@@ -265,8 +302,9 @@
       if (document.querySelector("dialog[open]")) return;
       if (S.dragging) return;
       say(pick("idle"), 6500);
-      setPose(Math.random() < 0.25 ? "tablet" : "front");
-      S.poseTimer = setTimeout(backToFront, 2600);
+      var name = IDLE_POOL[Math.floor(Math.random() * IDLE_POOL.length)];
+      setPose(name);
+      S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : 2800);
     }, TICK);
   }
 
@@ -301,11 +339,24 @@
     if (btn) {
       btn.addEventListener("click", function () { S.on ? close() : open(); });
     }
-    /* 素材探测：有桌宠图就切多姿态，没有就先拿封面图顶着 */
+    /* 素材探测：精灵表可用就走多姿态，不可用退回封面立绘 */
     var probe = new Image();
-    probe.onload = function () { S.ready = true; };
-    probe.onerror = function () { S.ready = false; };
-    probe.src = ASSETS + "front.png";
+    probe.onload = function () {
+      HAS_SHEET = true;
+      S.ready = true;
+      if (wrap) {
+        wrap.classList.remove("no-sheet");
+        paint(layerA, S.pose);
+        paint(layerB, S.pose);
+      }
+    };
+    probe.onerror = function () {
+      HAS_SHEET = false;
+      S.ready = false;
+      if (wrap) wrap.classList.add("no-sheet");
+    };
+    probe.src = "public/guide/assets/pet/pet-sheet.png?v=20261219b";
+
     var want = null;
     try { want = localStorage.getItem(STORE_ON); } catch (e) {}
     if (want === "1") open(true);
