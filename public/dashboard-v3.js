@@ -20,23 +20,50 @@
   // 同一件事常有好几种说法。先给常见换说法，再按字段权重做相关度排序。
   const SEARCH_ALIASES = {
     '午餐会':[''], '午餐':[''], '午间':[''], '讲座':[''], '报告':[''], '讲者':[''],
-    '音乐':['语音','音频','声音','声学','语音编辑'],
-    '声音':['语音','音频','声学'],
-    '视频':['回放','视觉','生成','video'],
-    '电影':['视觉','生成'],
-    '机器人':['具身','操作','3D感知','自动驾驶','机械臂','robot'],
-    '医疗':['医学','影像','健康','生物','medical'],
-    '农业':['智慧农业','强化学习'],
-    '芯片':['算力','硬件','FPGA','GPU','chip'],
-    '隐私':['安全','可信','对抗','privacy'],
-    '自动驾驶':['驾驶','BEV','感知','智能体','autonomous driving'],
-    '推荐':['推荐系统','个性化'],
-    '大模型':['大语言模型','LLM','语言模型','foundation model','large language model'],
-    '人工智能':['AI','大模型','机器学习','artificial intelligence'],
-    '安全':['可信','隐私','对抗','security'],
-    '联邦学习':['联邦','federated learning','federated'],
-    '量子':['量子计算','量子性质','quantum'],
-    '图':['图神经网络','图论','图表示'],
+    '音乐':['语音','音频','声音','声学','语音编辑','music','audio','sound'],
+    '声音':['语音','音频','声学','sound','audio','voice'],
+    '语音':['speech','voice','audio','语音识别','speech recognition','ASR','语音合成','speech synthesis','TTS','语音处理','speech processing'],
+    '视频':['回放','视觉','生成','video','videos','movie','film','影片','录像'],
+    '电影':['视觉','生成','movie','film','video'],
+    '机器人':['具身','具身智能','操作','3D感知','自动驾驶','机械臂','robot','robots','robotics','embodied ai','embodied intelligence','embodied artificial intelligence','eai'],
+    '具身智能':['embodied AI','embodied intelligence','embodied artificial intelligence','EAI','physical AI','物理智能','具身'],
+    '医疗':['医学','影像','健康','生物','medical','healthcare','health','medicine','clinical','临床'],
+    '医学影像':['medical imaging','medical image','medical images','医学成像','影像医学','影像学','radiology','放射学'],
+    '农业':['智慧农业','强化学习','agriculture','agricultural','farming'],
+    '芯片':['算力','硬件','FPGA','GPU','chip','chips','semiconductor','semiconductors','integrated circuit','ic','集成电路','半导体','微芯片'],
+    '隐私':['安全','可信','对抗','privacy','data privacy','data protection','information privacy','个人信息保护','数据隐私','隐私保护','隐私计算','privacy-preserving computation','privacy preserving computation','privacy computing','pets','privacy-enhancing technologies','privacy enhancing technologies','隐私增强技术'],
+    '自动驾驶':['驾驶','BEV','感知','智能体','autonomous driving','self-driving','self driving','driverless','automated driving','autonomous vehicle','autonomous vehicles','无人驾驶','智能驾驶','自动驾驶汽车','辅助驾驶','adas'],
+    '推荐':['推荐系统','个性化','recommendation','recommender system','recommender systems','recommendation system','recommendation systems','personalization','个性化推荐'],
+    '大模型':['大语言模型','LLM','LLMs','语言模型','foundation model','foundation models','large language model','large language models','large model','large models','基础模型','基座模型','预训练大模型'],
+    '人工智能':['AI','大模型','机器学习','machine learning','artificial intelligence','machine intelligence'],
+    '机器学习':['ML','machine learning','统计学习','统计机器学习'],
+    '深度学习':['DL','deep learning','深度神经网络','DNN','神经网络','neural network','neural networks'],
+    '计算机视觉':['CV','computer vision','机器视觉','machine vision','视觉','vision'],
+    '自然语言处理':['NLP','natural language processing','自然语言理解','natural language understanding','NLU','语言理解'],
+    '强化学习':['RL','reinforcement learning','深度强化学习','deep reinforcement learning','DRL'],
+    '图神经网络':['GNN','GNNs','graph neural network','graph neural networks'],
+    '多模态':['multimodal','multi-modal','multi modal','多模态大模型','MLLM','LMM','VLM','vision-language model','vision language model','视觉语言模型','跨模态'],
+    '生成式人工智能':['生成式AI','AIGC','generative AI','GenAI','generative artificial intelligence'],
+    '智能体':['agent','agents','AI agent','AI agents','多智能体','multi-agent','multi agent'],
+    '检索增强生成':['RAG','retrieval-augmented generation','retrieval augmented generation'],
+    '安全':['可信','隐私','对抗','security','safety','cybersecurity','cyber security','information security','data security','network security','信息安全','网络安全','数据安全','可信计算'],
+    '可信':['trust','trustworthy','trusted','trusted computing','可信计算'],
+    '密码学':['cryptography','crypto','加密','密码'],
+    '联邦学习':['联邦','联邦机器学习','联合学习','federated learning','federated','federated machine learning','FL'],
+    '量子':['量子计算','量子性质','量子信息','量子技术','quantum','quantum computing','quantum information','quantum technology'],
+    '图':['图神经网络','图论','图表示','graph','graph theory','graph neural network','graph neural networks','GNN','GNNs'],
+    '算法':['algorithm','algorithms','算法设计','algorithm design'],
+    '系统':['system','systems','计算机系统','computer system','computer systems'],
+    '算力':['计算力','computing power','computing','compute','HPC','high performance computing','高性能计算'],
+    '操作系统':['OS','operating system','operating systems','系统软件','system software'],
+    '软件工程':['SE','software engineering','软件开发','software development'],
+    '数据库':['DB','database','databases','DBMS','数据库系统'],
+    '计算机网络':['computer network','computer networks','networking','网络'],
+    '计算机体系结构':['computer architecture','体系结构','computer organization'],
+    '人机交互':['HCI','human-computer interaction','human computer interaction','人机协同','human-ai collaboration','human ai collaboration'],
+    '计算机图形学':['computer graphics','graphics','图形学','CG'],
+    '机器翻译':['machine translation','MT','翻译'],
+    '理论计算':['theoretical computer science','TCS','计算理论','理论计算机科学','theory'],
   };
   const SEARCH_FIELD_WEIGHTS = {
     title: 140,
@@ -50,6 +77,9 @@
   const FUZZY_FIELD_TYPES = new Set(['title', 'speaker', 'categories', 'videoTitle', 'speakerRole']);
   const LOW_PINYIN_FIELD_TYPES = new Set(['speakerBio', 'speakerRole']);
   const LOW_FUZZY_FIELD_TYPES = new Set(['speakerRole']);
+  const LOW_MATCH_FIELD_TYPES = new Set(['summary', 'videoTitle', 'speakerBio']);
+  const LOW_MATCH_MIN_CJK = 5;
+  const LOW_MATCH_MIN_WORDS = 4;
   const PINYIN_WEIGHT = 0.6;
   const PINYIN_INNER_WEIGHT = 0.4;
   const PINYIN_LOW_FIELD_FACTOR = 0.5;
@@ -123,20 +153,51 @@
     }
     return field.pyData;
   }
+  function pinyinMatchedSyllables(py, compactTerm) {
+    if (!py || !py.text || !py.syllables || !compactTerm) return 0;
+    let start;
+    if (py.text === compactTerm || py.text.startsWith(compactTerm)) start = 0;
+    else {
+      start = py.text.indexOf(compactTerm);
+      if (start < 0) return 0;
+    }
+    const end = start + compactTerm.length;
+    let offset = 0;
+    let count = 0;
+    for (const syllable of py.syllables) {
+      const next = offset + syllable.length;
+      if (offset < end && next > start) count += 1;
+      if (next >= end) break;
+      offset = next;
+    }
+    return count;
+  }
+  function lowFieldTermAllowed(term) {
+    const cjkRuns = String(term || '').match(/[\u4e00-\u9fff]+/g) || [];
+    if (cjkRuns.some(run => [...run].length >= LOW_MATCH_MIN_CJK)) return true;
+    const words = String(term || '').match(/[a-z0-9]+/gi) || [];
+    return words.length >= LOW_MATCH_MIN_WORDS;
+  }
   function pinyinFieldScore(field, compactTerm) {
     if (!field.hasCjk || !compactTerm || CJK_RE.test(compactTerm)) return 0;
     const py = fieldPinyin(field);
     if (!py.text && !py.syllables.length) return 0;
+    const lowField = LOW_MATCH_FIELD_TYPES.has(field.type);
     const factor = LOW_PINYIN_FIELD_TYPES.has(field.type) ? PINYIN_LOW_FIELD_FACTOR : 1;
     if (py.text === compactTerm || py.text.startsWith(compactTerm)) {
+      if (lowField && pinyinMatchedSyllables(py, compactTerm) < LOW_MATCH_MIN_CJK) return 0;
       return field.weight * PINYIN_WEIGHT * factor;
     }
     if (compactTerm.length >= 3 && py.syllables.some(syllable =>
       syllable === compactTerm || syllable.startsWith(compactTerm))) {
+      if (lowField) return 0;
       return field.weight * PINYIN_INNER_WEIGHT * factor;
     }
     if (compactTerm.length < 4) return 0;
-    if (py.text.includes(compactTerm)) return field.weight * PINYIN_INNER_WEIGHT * factor;
+    if (py.text.includes(compactTerm)) {
+      if (lowField && pinyinMatchedSyllables(py, compactTerm) < LOW_MATCH_MIN_CJK) return 0;
+      return field.weight * PINYIN_INNER_WEIGHT * factor;
+    }
     return 0;
   }
   const makeSearchField = (type, raw) => {
@@ -163,11 +224,42 @@
     makeSearchField('speakerBio', e.speakerBio),
     makeSearchField('speakerRole', e.speakerRole),
   ].filter(field => field.text)]));
-  const ALIAS_KEYS = Object.keys(SEARCH_ALIASES)
-    .filter(key => key.length > 1)
+  const normalizeAliasText = value => String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+  const ALIAS_GROUPS = new Map(Object.entries(SEARCH_ALIASES).map(([key, aliases]) => [
+    normalizeAliasText(key),
+    [...new Set((aliases || []).map(normalizeAliasText).filter(Boolean))],
+  ]));
+  const ALIAS_REVERSE = new Map();
+  for (const [key, aliases] of ALIAS_GROUPS) {
+    for (const alias of aliases) {
+      if (alias === key) continue;
+      if (!ALIAS_REVERSE.has(alias)) ALIAS_REVERSE.set(alias, new Set());
+      ALIAS_REVERSE.get(alias).add(key);
+    }
+  }
+  const MULTI_WORD_ALIASES = [...new Set([
+    ...ALIAS_GROUPS.keys(),
+    ...[...ALIAS_GROUPS.values()].flat(),
+  ])].filter(alias => /\s/.test(alias)).sort((a, b) => b.length - a.length);
+  const ALIAS_KEYS = [...ALIAS_GROUPS.keys()]
+    .filter(key => key.length > 1 && CJK_RE.test(key))
     .sort((a, b) => b.length - a.length);
   const latinTermRegex = new Map();
   const regexEscape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function protectAliasPhrases(text) {
+    let working = text;
+    const placeholders = new Map();
+    for (const phrase of MULTI_WORD_ALIASES) {
+      if (!working.includes(phrase.split(' ')[0])) continue;
+      const pattern = new RegExp(`(^|[^a-z0-9])(${regexEscape(phrase).replace(/\s+/g, '\\s+')})(?=$|[^a-z0-9])`, 'gi');
+      working = working.replace(pattern, (match, prefix) => {
+        const token = `\uE000${placeholders.size}\uE001`;
+        placeholders.set(token, phrase);
+        return `${prefix} ${token} `;
+      });
+    }
+    return { text: working, placeholders };
+  }
   function termMatches(text, term) {
     if (!text || !term) return false;
     if (!CJK_RE.test(term) && /[a-z0-9]/.test(term)) {
@@ -181,7 +273,7 @@
     return text.includes(term);
   }
   function segmentChineseToken(token) {
-    if (!CJK_RE.test(token) || SEARCH_ALIASES[token]) return [token];
+    if (!CJK_RE.test(token) || ALIAS_GROUPS.has(token)) return [token];
     let rest = token;
     const parts = [];
     while (rest) {
@@ -196,24 +288,42 @@
     const normalized = String(query || '').toLocaleLowerCase().trim()
       .replace(/([\u4e00-\u9fff])[与和及或](?=[\u4e00-\u9fff])/g, '$1 ')
       .replace(/([\u4e00-\u9fff])的(?=[\u4e00-\u9fff])/g, '$1 ')
-      .replace(/\s*[与和及或]\s+/g, ' ');
+      .replace(/\s*[与和及或]\s+/g, ' ')
+      .replace(/[_\-—–/|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const protectedQuery = protectAliasPhrases(normalized);
     const tokens = [...new Set(
-      normalized.split(/[\s,，、/|_\-—–]+/).filter(Boolean).flatMap(segmentChineseToken),
+      protectedQuery.text.split(/[\s,，、/|_\-—–]+/).filter(Boolean)
+        .map(token => protectedQuery.placeholders.get(token) || token)
+        .flatMap(segmentChineseToken),
     )].filter(token => !['与', '和', '及', '或', '的'].includes(token));
     if (!tokens.length) return [];
     const directTokens = new Set(tokens);
     const groups = tokens.map(term => {
-      const aliases = (SEARCH_ALIASES[term] || [])
-        .map(alias => String(alias).toLocaleLowerCase())
-        .filter(alias => alias && alias !== term && !directTokens.has(alias));
-      return [term, ...new Set(aliases)];
+      const canonicalKeys = new Set();
+      if (ALIAS_GROUPS.has(term)) canonicalKeys.add(term);
+      else (ALIAS_REVERSE.get(term) || []).forEach(key => canonicalKeys.add(key));
+      const aliases = [];
+      canonicalKeys.forEach(key => {
+        if (key !== term) aliases.push(key);
+        for (const alias of ALIAS_GROUPS.get(key) || []) if (alias !== term) aliases.push(alias);
+      });
+      return [term, ...new Set(aliases.filter(alias => alias && !directTokens.has(alias)))];
     });
+    let resolvedGroups = groups;
     if (groups.length > 1) {
       const aliasCount = new Map();
       groups.forEach(group => group.slice(1).forEach(alias => aliasCount.set(alias, (aliasCount.get(alias) || 0) + 1)));
-      return groups.map(group => [group[0], ...group.slice(1).filter(alias => aliasCount.get(alias) === 1)]);
+      resolvedGroups = groups.map(group => [group[0], ...group.slice(1).filter(alias => aliasCount.get(alias) === 1)]);
     }
-    return groups;
+    if (resolvedGroups.length > 1) {
+      const lowFieldPhrase = tokens.join(' ');
+      if (!tokens.includes(lowFieldPhrase) && lowFieldTermAllowed(lowFieldPhrase)) {
+        resolvedGroups = resolvedGroups.map(group => group.includes(lowFieldPhrase) ? group : [...group, lowFieldPhrase]);
+      }
+    }
+    return resolvedGroups;
   }
   const queryGroupCache = new Map();
   function queryGroups(query) {
@@ -223,7 +333,9 @@
   }
   function fieldScore(field, term, direct) {
     const compactTerm = compactForMatch(term);
+    const lowField = LOW_MATCH_FIELD_TYPES.has(field.type);
     if (termMatches(field.text, term)) {
+      if (lowField && !lowFieldTermAllowed(term)) return 0;
       let score = field.weight * (direct ? 1 : 0.45);
       if (direct && field.text === term) score += field.type === 'title' ? 60 : field.type === 'speaker' ? 50 : 10;
       return score;
@@ -234,6 +346,7 @@
     const pyScore = pinyinFieldScore(field, compactTerm);
     if (pyScore) return pyScore;
     if (field.fuzzy && fuzzyMatch(compactTerm, field.fuzzyText)) {
+      if (lowField && !lowFieldTermAllowed(term)) return 0;
       const factor = LOW_FUZZY_FIELD_TYPES.has(field.type) ? FUZZY_LOW_FIELD_FACTOR : 1;
       return field.weight * FUZZY_WEIGHT * factor;
     }

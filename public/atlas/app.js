@@ -181,23 +181,50 @@
   // 查询扩展与看板搜索保持一致；地图自身的单位/城市/省份别名仍保存在各自的表里。
   const QUERY_SEARCH_ALIASES = {
     "午餐会": [""], "午餐": [""], "午间": [""], "讲座": [""], "报告": [""], "讲者": [""],
-    "音乐": ["语音", "音频", "声音", "声学", "语音编辑"],
-    "声音": ["语音", "音频", "声学"],
-    "视频": ["回放", "视觉", "生成", "video"],
-    "电影": ["视觉", "生成"],
-    "机器人": ["具身", "操作", "3D感知", "自动驾驶", "机械臂", "robot"],
-    "医疗": ["医学", "影像", "健康", "生物", "medical"],
-    "农业": ["智慧农业", "强化学习"],
-    "芯片": ["算力", "硬件", "FPGA", "GPU", "chip"],
-    "隐私": ["安全", "可信", "对抗", "privacy"],
-    "自动驾驶": ["驾驶", "BEV", "感知", "智能体", "autonomous driving"],
-    "推荐": ["推荐系统", "个性化"],
-    "大模型": ["大语言模型", "LLM", "语言模型", "foundation model", "large language model"],
-    "人工智能": ["AI", "大模型", "机器学习", "artificial intelligence"],
-    "安全": ["可信", "隐私", "对抗", "security"],
-    "联邦学习": ["联邦", "federated learning", "federated"],
-    "量子": ["量子计算", "量子性质", "quantum"],
-    "图": ["图神经网络", "图论", "图表示"],
+    "音乐": ["语音", "音频", "声音", "声学", "语音编辑", "music", "audio", "sound"],
+    "声音": ["语音", "音频", "声学", "sound", "audio", "voice"],
+    "语音": ["speech", "voice", "audio", "语音识别", "speech recognition", "ASR", "语音合成", "speech synthesis", "TTS", "语音处理", "speech processing"],
+    "视频": ["回放", "视觉", "生成", "video", "videos", "movie", "film", "影片", "录像"],
+    "电影": ["视觉", "生成", "movie", "film", "video"],
+    "机器人": ["具身", "具身智能", "操作", "3D感知", "自动驾驶", "机械臂", "robot", "robots", "robotics", "embodied ai", "embodied intelligence", "embodied artificial intelligence", "eai"],
+    "具身智能": ["embodied AI", "embodied intelligence", "embodied artificial intelligence", "EAI", "physical AI", "物理智能", "具身"],
+    "医疗": ["医学", "影像", "健康", "生物", "medical", "healthcare", "health", "medicine", "clinical", "临床"],
+    "医学影像": ["medical imaging", "medical image", "medical images", "医学成像", "影像医学", "影像学", "radiology", "放射学"],
+    "农业": ["智慧农业", "强化学习", "agriculture", "agricultural", "farming"],
+    "芯片": ["算力", "硬件", "FPGA", "GPU", "chip", "chips", "semiconductor", "semiconductors", "integrated circuit", "ic", "集成电路", "半导体", "微芯片"],
+    "隐私": ["安全", "可信", "对抗", "privacy", "data privacy", "data protection", "information privacy", "个人信息保护", "数据隐私", "隐私保护", "隐私计算", "privacy-preserving computation", "privacy preserving computation", "privacy computing", "pets", "privacy-enhancing technologies", "privacy enhancing technologies", "隐私增强技术"],
+    "自动驾驶": ["驾驶", "BEV", "感知", "智能体", "autonomous driving", "self-driving", "self driving", "driverless", "automated driving", "autonomous vehicle", "autonomous vehicles", "无人驾驶", "智能驾驶", "自动驾驶汽车", "辅助驾驶", "adas"],
+    "推荐": ["推荐系统", "个性化", "recommendation", "recommender system", "recommender systems", "recommendation system", "recommendation systems", "personalization", "个性化推荐"],
+    "大模型": ["大语言模型", "LLM", "LLMs", "语言模型", "foundation model", "foundation models", "large language model", "large language models", "large model", "large models", "基础模型", "基座模型", "预训练大模型"],
+    "人工智能": ["AI", "大模型", "机器学习", "machine learning", "artificial intelligence", "machine intelligence"],
+    "机器学习": ["ML", "machine learning", "统计学习", "统计机器学习"],
+    "深度学习": ["DL", "deep learning", "深度神经网络", "DNN", "神经网络", "neural network", "neural networks"],
+    "计算机视觉": ["CV", "computer vision", "机器视觉", "machine vision", "视觉", "vision"],
+    "自然语言处理": ["NLP", "natural language processing", "自然语言理解", "natural language understanding", "NLU", "语言理解"],
+    "强化学习": ["RL", "reinforcement learning", "深度强化学习", "deep reinforcement learning", "DRL"],
+    "图神经网络": ["GNN", "GNNs", "graph neural network", "graph neural networks"],
+    "多模态": ["multimodal", "multi-modal", "multi modal", "多模态大模型", "MLLM", "LMM", "VLM", "vision-language model", "vision language model", "视觉语言模型", "跨模态"],
+    "生成式人工智能": ["生成式AI", "AIGC", "generative AI", "GenAI", "generative artificial intelligence"],
+    "智能体": ["agent", "agents", "AI agent", "AI agents", "多智能体", "multi-agent", "multi agent"],
+    "检索增强生成": ["RAG", "retrieval-augmented generation", "retrieval augmented generation"],
+    "安全": ["可信", "隐私", "对抗", "security", "safety", "cybersecurity", "cyber security", "information security", "data security", "network security", "信息安全", "网络安全", "数据安全", "可信计算"],
+    "可信": ["trust", "trustworthy", "trusted", "trusted computing", "可信计算"],
+    "密码学": ["cryptography", "crypto", "加密", "密码"],
+    "联邦学习": ["联邦", "联邦机器学习", "联合学习", "federated learning", "federated", "federated machine learning", "FL"],
+    "量子": ["量子计算", "量子性质", "量子信息", "量子技术", "quantum", "quantum computing", "quantum information", "quantum technology"],
+    "图": ["图神经网络", "图论", "图表示", "graph", "graph theory", "graph neural network", "graph neural networks", "GNN", "GNNs"],
+    "算法": ["algorithm", "algorithms", "算法设计", "algorithm design"],
+    "系统": ["system", "systems", "计算机系统", "computer system", "computer systems"],
+    "算力": ["计算力", "computing power", "computing", "compute", "HPC", "high performance computing", "高性能计算"],
+    "操作系统": ["OS", "operating system", "operating systems", "系统软件", "system software"],
+    "软件工程": ["SE", "software engineering", "软件开发", "software development"],
+    "数据库": ["DB", "database", "databases", "DBMS", "数据库系统"],
+    "计算机网络": ["computer network", "computer networks", "networking", "网络"],
+    "计算机体系结构": ["computer architecture", "体系结构", "computer organization"],
+    "人机交互": ["HCI", "human-computer interaction", "human computer interaction", "人机协同", "human-ai collaboration", "human ai collaboration"],
+    "计算机图形学": ["computer graphics", "graphics", "图形学", "CG"],
+    "机器翻译": ["machine translation", "MT", "翻译"],
+    "理论计算": ["theoretical computer science", "TCS", "计算理论", "理论计算机科学", "theory"],
   };
   const TALK_TIERS = [
     { id: "low", label: "1 场", min: 1, max: 1, color: "#fac858", glow: "rgba(250,200,88,.72)" },
@@ -2240,11 +2267,42 @@
     return matches;
   }
 
-  const ATLAS_ALIAS_KEYS = Object.keys(QUERY_SEARCH_ALIASES)
-    .filter((key) => key.length > 1)
+  const ATLAS_ALIAS_GROUPS = new Map(Object.entries(QUERY_SEARCH_ALIASES).map(([key, aliases]) => [
+    normalizeSearchText(key),
+    [...new Set((aliases || []).map(normalizeSearchText).filter(Boolean))],
+  ]));
+  const ATLAS_ALIAS_REVERSE = new Map();
+  for (const [key, aliases] of ATLAS_ALIAS_GROUPS) {
+    for (const alias of aliases) {
+      if (alias === key) continue;
+      if (!ATLAS_ALIAS_REVERSE.has(alias)) ATLAS_ALIAS_REVERSE.set(alias, new Set());
+      ATLAS_ALIAS_REVERSE.get(alias).add(key);
+    }
+  }
+  const ATLAS_MULTI_WORD_ALIASES = [...new Set([
+    ...ATLAS_ALIAS_GROUPS.keys(),
+    ...[...ATLAS_ALIAS_GROUPS.values()].flat(),
+  ])].filter((alias) => /\s/.test(alias)).sort((a, b) => b.length - a.length);
+  const ATLAS_ALIAS_KEYS = [...ATLAS_ALIAS_GROUPS.keys()]
+    .filter((key) => key.length > 1 && ATLAS_CJK_RE.test(key))
     .sort((a, b) => b.length - a.length);
   const atlasTermRegexCache = new Map();
   const escapeAtlasRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function protectAtlasAliasPhrases(text) {
+    let working = text;
+    const placeholders = new Map();
+    for (const phrase of ATLAS_MULTI_WORD_ALIASES) {
+      if (!working.includes(phrase.split(" ")[0])) continue;
+      const pattern = new RegExp(`(^|[^a-z0-9])(${escapeAtlasRegex(phrase).replace(/\s+/g, "\\s+")})(?=$|[^a-z0-9])`, "gi");
+      working = working.replace(pattern, (match, prefix) => {
+        const token = `\uE000${placeholders.size}\uE001`;
+        placeholders.set(token, phrase);
+        return `${prefix} ${token} `;
+      });
+    }
+    return { text: working, placeholders };
+  }
 
   function normalizeQueryForGroups(query) {
     return normalizeSearchText(query)
@@ -2254,7 +2312,7 @@
   }
 
   function segmentAtlasToken(token) {
-    if (!ATLAS_CJK_RE.test(token) || QUERY_SEARCH_ALIASES[token]) return [token];
+    if (!ATLAS_CJK_RE.test(token) || ATLAS_ALIAS_GROUPS.has(token)) return [token];
     let rest = token;
     const parts = [];
     while (rest) {
@@ -2271,8 +2329,11 @@
     const normalized = normalizeQueryForGroups(query);
     if (!normalized) return [];
     if (atlasQueryGroupCache.has(normalized)) return atlasQueryGroupCache.get(normalized);
+    const protectedQuery = protectAtlasAliasPhrases(normalized);
     const tokens = [...new Set(
-      normalized.split(/\s+/).filter(Boolean).flatMap(segmentAtlasToken),
+      protectedQuery.text.split(/\s+/).filter(Boolean)
+        .map((token) => protectedQuery.placeholders.get(token) || token)
+        .flatMap(segmentAtlasToken),
     )].filter((token) => !["与", "和", "及", "或", "的"].includes(token));
     if (!tokens.length) {
       atlasQueryGroupCache.set(normalized, []);
@@ -2280,10 +2341,15 @@
     }
     const directTokens = new Set(tokens);
     const groups = tokens.map((term) => {
-      const aliases = (QUERY_SEARCH_ALIASES[term] || [])
-        .map((alias) => normalizeSearchText(alias))
-        .filter((alias) => alias && alias !== term && !directTokens.has(alias));
-      return [term, ...new Set(aliases)];
+      const canonicalKeys = new Set();
+      if (ATLAS_ALIAS_GROUPS.has(term)) canonicalKeys.add(term);
+      else (ATLAS_ALIAS_REVERSE.get(term) || []).forEach((key) => canonicalKeys.add(key));
+      const aliases = [];
+      canonicalKeys.forEach((key) => {
+        if (key !== term) aliases.push(key);
+        for (const alias of ATLAS_ALIAS_GROUPS.get(key) || []) if (alias !== term) aliases.push(alias);
+      });
+      return [term, ...new Set(aliases.filter((alias) => alias && !directTokens.has(alias)))];
     });
     const result = groups.length > 1
       ? groups.map((group) => {
