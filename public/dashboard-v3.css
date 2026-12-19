@@ -402,6 +402,8 @@ body.intro-open{overflow:hidden}
 /* 2026-12-20：讲者横栏放得下时只保留单份头像，不再展示重复的滚动克隆区 */
 .ribbon-clone{gap:inherit}
 .ribbon-next[hidden]{display:none}
+/* 讲者横栏：无缝循环滚动，手动拖动到边缘时不触发浏览器返回手势 */
+.ribbon-portraits{overscroll-behavior-x:contain;scroll-behavior:auto}
 .map-lecture.is-focus{opacity:1!important;r:5.4;stroke:var(--solid);stroke-width:2}
 .spotlight.syncing{animation:spotlight-sync .55s ease-out}
 @keyframes spotlight-sync{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 42%,transparent)}100%{box-shadow:0 0 0 12px transparent}}

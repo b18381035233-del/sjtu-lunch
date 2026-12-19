@@ -798,8 +798,10 @@
       extra.className='ribbon-clone';extra.setAttribute('aria-hidden','true');extra.innerHTML=cards;
       ribbon.appendChild(extra);
       extra.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+      ribbon._ribbonMotion?.cancel();
     }else if(!overflow&&clone){
       clone.remove();ribbon.scrollLeft=0;
+      ribbon._ribbonMotion?.reset();
     }
     $('#ribbonNext').hidden=!overflow;
   }
@@ -814,6 +816,7 @@
     ribbon.innerHTML=rows.length?cards:'<p class="ribbon-empty">该组合暂无讲者照片，可在目录中继续查看讲座资料。</p>';
     ribbon.scrollLeft=0;
     syncRibbonLoop();
+    ribbon._ribbonMotion?.reset();
     bindEvents(ribbon);
   }
   function renderSpotlight(){
@@ -942,7 +945,6 @@
   $('#watchLatest').onclick=watchAvailable;$('#topWatch').onclick=watchAvailable;
   $('#nextSpeaker').onclick=()=>{state.spotlight++;renderSpotlight();};$('#previousSpeaker').onclick=()=>{const n=spotlightRows().length;state.spotlight=(state.spotlight-1+n)%Math.max(n,1);renderSpotlight();};
   $('#tourToggle').onclick=()=>{state.tour=!state.tour;$('#tourToggle').textContent=state.tour?'Ⅱ':'▷';$('#tourToggle').setAttribute('aria-label',state.tour?'暂停轮播讲者':'开始轮播讲者');renderSpotlight();};
-  $('#ribbonNext').onclick=()=>$('#speakerRibbon').scrollBy({left:340,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   $$('.media-switch button').forEach(b=>b.onclick=()=>{state.media=b.dataset.media;renderSpotlight();});
   document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){const replacement=document.createElement('span');replacement.className='image-fallback';replacement.textContent='图片加载失败，请查看讲座中的官方来源';e.target.replaceWith(replacement);}},true);
   $('#spotlight').onmouseenter=()=>{spotlightHover=true;};$('#spotlight').onmouseleave=()=>{spotlightHover=false;};
@@ -1422,32 +1424,73 @@
     let resumeAt=0;
     const pause=()=>{resumeAt=Date.now()+6500;};
     ['pointerdown','wheel','keydown'].forEach(name=>ribbon.addEventListener(name,pause,{passive:true}));
-    // 动态读取第一份内容宽度与单步距离（筛选变化后卡片数会变，需每次重算）
-    const loopMetrics=()=>{
-      const first=ribbon.querySelector('.ribbon-person');
-      const clone=ribbon.querySelector('.ribbon-clone');
-      if(!first||!clone)return null;
-      const wrap=clone.offsetLeft-first.offsetLeft;                       // 第一份总宽度 = 克隆区起点
-      if(wrap<1)return null;
-      const step=(first.nextElementSibling?first.nextElementSibling.offsetLeft-first.offsetLeft:(first.offsetWidth+18))||90;
-      return {wrap,step};
+    // 两份内容按周期首尾相接：周期 = 克隆区与第一份同序号卡片的间距。滚动位置按周期取模即无缝循环。
+    const periodWidth=()=>{
+      const first=ribbon.querySelector('.ribbon-person'),clone=ribbon.querySelector('.ribbon-clone');
+      if(!first||!clone)return 0;
+      const wrap=clone.offsetLeft-first.offsetLeft;   // 同一位讲者在两份内容中的间距
+      return wrap>1?wrap:0;
     };
-    // 无缝归位：无论手动拖拽还是自动滚动，越界就瞬间平移一个周期，形成首尾贯通
-    let loopLock=false;
-    const normalizeLoop=()=>{
-      const m=loopMetrics();if(!m)return;
-      const {wrap}=m;
-      let moved=false;
-      if(ribbon.scrollLeft>=wrap){ribbon.scrollLeft-=wrap;moved=true;}
-      else if(ribbon.scrollLeft<0){ribbon.scrollLeft+=wrap;moved=true;}
-      if(moved){loopLock=true;requestAnimationFrame(()=>{loopLock=false;});}
+    let renderedPos=0;   // 浮点滚动位置，避免逐帧取整造成漂移卡顿
+    let lastWrite=0;     // 脚本写入 scrollLeft 的时间
+    let lastSent=0;      // 脚本期望写入的位置，用于和实际滚动位置比对、识别用户手动滚动
+    let tween=null;      // › 键缓动：{from,delta,start,dur}
+    const wrapPos=pos=>{
+      const wrap=periodWidth();
+      if(!wrap)return Math.max(0,pos);
+      return ((pos%wrap)+wrap)%wrap;
     };
-    ribbon.addEventListener('scroll',()=>{ if(!loopLock) normalizeLoop(); },{passive:true});
-    setInterval(()=>{
-      if(reducedMotion.matches||document.hidden||state.view!=='overview'||$('dialog[open]')||ribbon.matches(':hover,:focus-within')||Date.now()<resumeAt||ribbon.getBoundingClientRect().bottom<0)return;
-      const m=loopMetrics();if(!m)return;
-      ribbon.scrollLeft+=m.step;   // 越界后由 scroll 监听器统一归位
-    },2600);
+    const writePos=pos=>{
+      const next=wrapPos(pos);
+      lastWrite=performance.now();
+      lastSent=next;
+      if(Math.abs(ribbon.scrollLeft-next)>0.02)ribbon.scrollLeft=next;
+      renderedPos=next;
+    };
+    ribbon._ribbonMotion={
+      cancel(){tween=null;},
+      reset(){tween=null;renderedPos=0;lastWrite=performance.now();lastSent=0;}
+    };
+    // 用户手动滚动（拖动滚动条、触摸、滚轮、键盘）时保留原位置，不回弹，可一直拉到最右端；
+    // 暂停 6.5 秒后自动滚动从当前周期无缝接回。
+    ribbon.addEventListener('scroll',()=>{
+      const cur=ribbon.scrollLeft;
+      if(performance.now()-lastWrite<140&&Math.abs(cur-lastSent)<=1)return;
+      renderedPos=cur;
+      pause();
+    },{passive:true});
+    const RIBBON_SPEED=22;    // 自动漂移速度 px/s
+    const RIBBON_STEP=340;    // 每次点击 › 前进距离（与原交互一致）
+    const RIBBON_TWEEN=460;   // › 缓动时长 ms
+    let lastFrame=0;
+    function ribbonTick(now){
+      requestAnimationFrame(ribbonTick);
+      const dt=Math.min(64,Math.max(0,now-(lastFrame||now)));
+      lastFrame=now;
+      if(state.view!=='overview'){tween=null;return;}
+      if(tween){
+        const p=Math.min(1,Math.max(0,(now-tween.start)/tween.dur));
+        const eased=1-Math.pow(1-p,3);
+        writePos(tween.from+tween.delta*eased);
+        if(p>=1){tween=null;pause();}
+        return;
+      }
+      if(reducedMotion.matches||document.hidden||$('dialog[open]')||ribbon.matches(':hover,:focus-within')||Date.now()<resumeAt)return;
+      const box=ribbon.getBoundingClientRect();
+      if(box.bottom<0||box.top>innerHeight)return;
+      if(!periodWidth())return;
+      if(Math.abs(ribbon.scrollLeft-renderedPos)>1.5)renderedPos=ribbon.scrollLeft;
+      writePos(renderedPos+RIBBON_SPEED*dt/1000);
+    }
+    requestAnimationFrame(ribbonTick);
+    $('#ribbonNext').onclick=()=>{
+      if(!periodWidth())return;
+      if(reducedMotion.matches){writePos(wrapPos(ribbon.scrollLeft+RIBBON_STEP));pause();return;}
+      const from=wrapPos(ribbon.scrollLeft);
+      renderedPos=from;
+      tween={from,delta:RIBBON_STEP,start:performance.now(),dur:RIBBON_TWEEN};
+      pause();
+    };
   }
 
   setupTools();
