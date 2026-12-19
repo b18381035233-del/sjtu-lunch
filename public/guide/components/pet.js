@@ -37,10 +37,24 @@
       "……今天也还算努力。",
       "桌面上那个窗口，也该看看了。"
     ],
-    click: ["干嘛啦。", "很痒哦。", "……有事？", "别戳。", "摸头也不行。", "在忙。"],
+    click: ["哎哎。", "很痒哦。", "……有事？", "别戳。", "摸头也不行。", "在忙。"],
     drag: ["喂——", "裙子。松手。", "要抱就抱稳。", "别乱拽。", "放下我。"],
     hello: ["……点开了。那就待一会儿吧。"]
   };
+
+  /* ---------------- 日语语音：整条 mp3 里每句的 [起点秒, 时长秒] ---------------- */
+  var VOICE = {
+    idle: [[0.1, 4.23], [4.65, 3.669], [8.639, 3.881], [12.839, 3.145], [16.305, 4.488],
+      [21.112, 4.599], [26.031, 3.975], [30.326, 3.891], [34.538, 3.509], [38.366, 4.232],
+      [42.918, 5.337], [48.575, 2.831], [51.726, 4.456], [56.502, 3.823], [60.645, 3.164],
+      [64.129, 4.589], [69.038, 5.231], [74.589, 2.6], [77.509, 4.752], [82.581, 3.785],
+      [86.686, 4.434], [91.44, 4.334], [96.095, 2.581], [98.996, 4.332]],
+    click: [[103.648, 0.47], [104.438, 1.275], [106.032, 0.92], [107.273, 1.025],
+      [108.618, 2.203], [111.141, 0.857]],
+    drag: [[112.318, 0.863], [113.502, 2.307], [116.129, 1.493], [117.941, 1.322], [119.583, 0.785]],
+    hello: [[120.688, 3.691]]
+  };
+  var VOICE_SRC = "public/guide/assets/pet/pet-voice.mp3?v=20261219f";
 
   /* ---------------- 姿态编号：对应精灵表 6×4 网格里的格子序号 ---------------- */
   var POSES = {
@@ -66,7 +80,8 @@
     lookTilt: 0, lookX: 0, idx: { idle: 0, click: 0, drag: 0 },
     tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0,
     face: 1, svx: 0, svy: 0, poseAt: 0,
-    tx: 0, ty: 0, rx: 0, ry: 0, running: false, lastFrame: 0
+    tx: 0, ty: 0, rx: 0, ry: 0, running: false, lastFrame: 0,
+    voiceOn: true, audio: null, voiceTimer: 0
   };
   var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
@@ -74,7 +89,22 @@
   function pick(kind) {
     var arr = LINES[kind], i = S.idx[kind] % arr.length;
     S.idx[kind] = i + 1;
-    return arr[i];
+    return { t: arr[i], clip: VOICE[kind] && VOICE[kind][i] };
+  }
+
+  /* ---------------- 语音播放（一条 mp3 当音效表用，按句 seek） ---------------- */
+  function speak(clip) {
+    if (!S.voiceOn || !clip || !S.audio) return;
+    try {
+      S.audio.pause();
+      S.audio.currentTime = clip[0];
+      var p = S.audio.play();
+      if (p && p.catch) p.catch(function () {});
+      clearTimeout(S.voiceTimer);
+      S.voiceTimer = setTimeout(function () {
+        try { S.audio.pause(); } catch (e) {}
+      }, (clip[1] + 0.12) * 1000);
+    } catch (e) {}
   }
 
   function build() {
@@ -88,13 +118,39 @@
       '<div class="pet-sprite" id="petA"></div>' +
       '<div class="pet-sprite ghost" id="petB"></div>' +
       "</div>" +
-      '<div class="pet-shadow"></div>';
+      '<div class="pet-shadow"></div>' +
+      '<button class="pet-voice" id="petVoice" type="button" aria-pressed="true" title="语音开关">🔈</button>';
     document.body.appendChild(wrap);
     stage = wrap.querySelector("#petStage");
     layerA = wrap.querySelector("#petA");
     layerB = wrap.querySelector("#petB");
     bubble = wrap.querySelector("#petBubble");
     wrap.classList.toggle("no-sheet", !HAS_SHEET);
+
+    /* 语音：整条 mp3 用 currentTime 切句 */
+    try {
+      S.audio = new Audio(VOICE_SRC);
+      S.audio.preload = "auto";
+      S.audio.volume = 0.85;
+    } catch (e) { S.audio = null; }
+    try {
+      if (localStorage.getItem("sjtu-lunch:pet-voice") === "0") S.voiceOn = false;
+    } catch (e) {}
+    var vb = wrap.querySelector("#petVoice");
+    if (vb) {
+      vb.setAttribute("aria-pressed", S.voiceOn ? "true" : "false");
+      vb.textContent = S.voiceOn ? "🔈" : "🔇";
+      vb.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        S.voiceOn = !S.voiceOn;
+        vb.setAttribute("aria-pressed", S.voiceOn ? "true" : "false");
+        vb.textContent = S.voiceOn ? "🔈" : "🔇";
+        if (!S.voiceOn) { try { S.audio.pause(); } catch (e) {} }
+        try { localStorage.setItem("sjtu-lunch:pet-voice", S.voiceOn ? "1" : "0"); } catch (e) {}
+      });
+      /* 别让按钮的点击被当成戳桌宠 */
+      vb.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    }
     bindPet();
   }
 
@@ -141,11 +197,12 @@
     }, 220);
   }
 
-  function say(text, ms) {
+  function say(text, ms, clip) {
     if (!bubble) return;
     bubble.textContent = text;
     bubble.style.marginLeft = "0px";
     bubble.classList.add("show");
+    speak(clip);
     /* 贴边时把气泡推回视口内 */
     var br = bubble.getBoundingClientRect();
     if (br.width) {
@@ -301,7 +358,7 @@
         S.lookTilt = 0; S.lookX = 0; S.svx = 0; S.svy = 0;
         setPose("drag2", { force: true });
         S.poseTimer = setTimeout(backToFront, 300);
-        if (Math.random() < 0.55) say(pick("drag"), 3000);
+        if (Math.random() < 0.55) { var dl = pick("drag"); say(dl.t, 3000, dl.clip); }
         savePos();
         try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
       } else {
@@ -312,7 +369,8 @@
           setPose(CLICK_REACT[Math.floor(Math.random() * CLICK_REACT.length)]);
           S.poseTimer = setTimeout(backToFront, 900);
         }, 380);
-        say(pick("click"), 3200);
+        var cl = pick("click");
+        say(cl.t, 3200, cl.clip);
       }
     }
     stage.addEventListener("pointerup", endDrag);
@@ -353,7 +411,8 @@
       if (!S.on || document.hidden) return;
       if (document.querySelector("dialog[open]")) return;
       if (S.dragging) return;
-      say(pick("idle"), 6500);
+      var il = pick("idle");
+      say(il.t, 6500, il.clip);
       var name = IDLE_POOL[Math.floor(Math.random() * IDLE_POOL.length)];
       setPose(name);
       S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : 2800);
@@ -367,7 +426,7 @@
     restorePos();
     wrap.classList.remove("leaving");
     wrap.style.display = "";
-    if (!silent) say(LINES.hello[0], 4200);
+    if (!silent) say(LINES.hello[0], 4200, VOICE.hello[0]);
     startTick();
     if (btn) { btn.setAttribute("aria-pressed", "true"); }
     try { localStorage.setItem(STORE_ON, "1"); } catch (e) {}
