@@ -20,8 +20,7 @@
       skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒
       hero: "cover_mascot.png",
-      bg: "intro_bg.jpg",
-      voice: "intro_voice.wav"    // 开场白配音，可留空
+      bg: "intro_bg.jpg"
     }
   };
 
@@ -324,32 +323,8 @@
         hero.height = 160;
       }
       overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
-      /* 语音不再单独占一个按钮，合进「进入看板」里：按钮带喇叭图标 */
-      button.innerHTML = (cfg.intro.voice ? '<span class="intro-skip-ico" aria-hidden="true">🔊</span>' : "") +
-        (cfg.intro.skip || "进入看板");
-
-      /* 开场白语音：只在点「进入看板」那一刻播放，播放多久，看板娘就平移多久 */
-      const voiceSrc = cfg.intro.voice ? asset(cfg.intro.voice) + "?v=20261215g" : "";
-      const FALLBACK_MS = 2300;
-      let voice = null;
-      function ensureVoice() {
-        if (!voiceSrc) return null;
-        if (!voice) {
-          voice = new Audio();
-          voice.preload = "auto";
-          voice.src = voiceSrc;
-        }
-        return voice;
-      }
-      /* 起播，并返回这次退场动画该用的时长（毫秒） */
-      function beginVoice() {
-        const v = ensureVoice();
-        if (!v) return FALLBACK_MS;
-        const known = (v.duration && isFinite(v.duration) && v.duration > 0.4) ? Math.round(v.duration * 1000) : 0;
-        try { v.currentTime = 0; } catch (e) {}
-        try { const p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-        return known || FALLBACK_MS;
-      }
+      button.textContent = cfg.intro.skip || "进入看板";
+      const exitMs = reduce ? 0 : 2300;
       function type() {
         text.textContent = line.slice(0, ++i);
         if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
@@ -361,11 +336,9 @@
           enterBoard();
         }
       }
-      /* 退场：看板娘平移交给 Web Animations（合成器驱动，不受 CSS 类动画冲突），
-         对话框与整层用内联 transition，三者共用同一个时长 = 语音时长 */
-      function runOut(total) {
+      /* 立绘、对话框和背景共用退场时间。 */
+      function runOut(dur) {
         const dialog = overlay.querySelector(".intro-dialog");
-        const dur = Math.max(300, total || FALLBACK_MS);
         overlay.style.transition = "opacity 600ms ease " + Math.round(dur * 0.72) + "ms";
         overlay.style.opacity = "0";
         if (hero) {
@@ -396,25 +369,15 @@
           dialog.style.opacity = "0";
         }
       }
-      /* 唯一的出口：点「进入看板」→ 语音起播 + 看板娘同时平移，语音播完就落到看板 */
+      /* 唯一的出口：点「进入看板」→ 看板娘平移退场，落到看板 */
       function enterBoard() {
-        if (leaving) return;
-        dismiss(beginVoice());
-      }
-      function dismiss(dur) {
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
         document.removeEventListener("keydown", onKey);
-        const total = reduce ? 0 : Math.max(700, Math.min(dur || FALLBACK_MS, 8000));
-        if (!reduce) runOut(total);
+        if (!reduce) runOut(exitMs);
         overlay.classList.add("leaving");
-        let finished = false;
-        let timer = 0;
-        function finish() {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
+        setTimeout(() => {
           overlay.style.transition = reduce ? "none" : "opacity .12s ease";
           overlay.style.opacity = "0";
           overlay.classList.add("away");
@@ -423,10 +386,7 @@
             overlay.remove();
             done();
           }, reduce ? 0 : 130);
-        }
-        timer = setTimeout(finish, total + 90);
-        /* 语音真的播完就立刻收尾，比定时更准 */
-        if (voice) voice.addEventListener("ended", finish, { once: true });
+        }, exitMs + 90);
       }
       /* 遮罩上随便点、拖、滑都不再关闭，只把没打完的字补全 */
       let downX = null, downY = null;
@@ -466,7 +426,6 @@
           typing = setTimeout(type, 240);
         }
         button.focus({ preventScroll: true });
-        ensureVoice(); /* 只加载不播：等点「进入看板」才出声，时长也靠它算 */
         /* 空闲时先把彩蛋里的爆字图拉进缓存，免得真触发时现下载 */
         const warm = function () { new Image().src = asset("burst_text.png") + "?v=20261215e"; };
         if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 });

@@ -228,7 +228,10 @@ button { color: inherit; }
 .hover-card small { display: block; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); color: var(--gold); font-size: 9px; }
 
 .loading-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #050b14; transition: opacity .55s, visibility .55s; }
-.loading-screen.is-loaded { opacity: 0; visibility: hidden; }
+.loading-screen.is-loaded { opacity: 0; visibility: hidden; pointer-events: none; }
+.loading-links { display: flex; gap: 22px; margin-top: 18px; color: var(--cyan); font-size: 13px; }
+.loading-links a:hover, .loading-links a:focus-visible { text-decoration: underline; }
+.fatal-error { max-height: 90vh; overflow: auto; }
 .loading-screen strong { margin-top: 25px; font-size: 15px; font-weight: 500; letter-spacing: .1em; }
 .loading-screen > span { margin-top: 9px; color: var(--muted); font-size: 10px; }
 .loading-orbit { position: relative; width: 56px; height: 56px; border: 1px solid rgba(242,200,121,.16); border-radius: 50%; }

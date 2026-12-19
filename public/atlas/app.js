@@ -230,8 +230,53 @@
   // Keep points on the sphere surface; use bump mapping for relief instead of
   // lifting markers above displaced terrain.
   const POINT_ALTITUDE = 0;
-  const BASE_TEXTURE = "assets/earth-day-graded-seamless.jpg?v=8k";
-  const HEIGHT_TEXTURE = "assets/earth-height-seamless.jpg?v=8k";
+  const localFile = location.protocol === "file:";
+  const earthUrl = "assets/earth-day-graded-seamless.jpg?v=8k";
+  let earthImage, heightImage, starImage;
+
+  // A file:// WebGL canvas cannot use neighbouring JPEGs or load HDR via XHR.
+  // The small data URLs also let slow connections show a textured globe first.
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      const timer = setTimeout(() => finish(false), 15000);
+      function finish(ok) {
+        clearTimeout(timer);
+        image.onload = image.onerror = null;
+        if (ok) resolve(image);
+        else reject(new Error("地球贴图未能载入。"));
+      }
+      image.onload = () => finish(true);
+      image.onerror = () => finish(false);
+      image.src = src;
+    });
+  }
+
+  async function prepareTextures() {
+    const preview = window.ATLAS_PREVIEW;
+    if (!preview && localFile) throw new Error("缺少离线地图资源。");
+    const base = preview ? loadImage(preview.earth).catch(error => {
+      if (localFile) throw error;
+      return loadImage(earthUrl);
+    }) : loadImage(earthUrl);
+    [earthImage, heightImage, starImage] = await Promise.all([
+      base,
+      preview ? loadImage(preview.height).catch(() => null) : null,
+      preview ? loadImage(preview.stars).catch(() => null) : null,
+    ]);
+    delete window.ATLAS_PREVIEW;
+  }
+
+  async function upgradeTextures(maxTextureSize) {
+    const connection = navigator.connection;
+    if (localFile || innerWidth < 800 || maxTextureSize < 8192 || connection?.saveData ||
+        /(^|-)2g|3g/.test(connection?.effectiveType || "") || earthImage.naturalWidth >= 8192) return;
+    // A failed HD download must leave the already working map in place.
+    const image = await loadImage(earthUrl).catch(() => null);
+    if (!image || globeChart.isDisposed()) return;
+    earthImage = image;
+    globeChart.setOption({ globe: { baseTexture: earthImage } });
+  }
   const RETURN_VIEW_KEY = "lunchAtlas:returnView";
   const RETURN_VIEW_TTL = 30 * 60 * 1000;
   const provinceByName = new Map();
@@ -334,9 +379,12 @@
     document.getElementById("fatal-error").hidden = false;
     document.getElementById("error-detail").textContent = String(error && error.message ? error.message : error);
     const fallback = document.getElementById("atlasFallback");
-    const home = createElement("a", "", "← 返回看板");
-    home.href = "../../dashboard-v3.html";
-    fallback.append(home);
+    if (data?.institutions?.length) {
+      document.getElementById("error-message").textContent = error.message === "WebGL unavailable"
+        ? "浏览器未能启动 WebGL。你可以从下方的单位列表直接查看讲座。"
+        : "地图暂时未能加载。你可以重试，也可以从下方的单位列表直接查看讲座。";
+    }
+    fallback.replaceChildren();
     for (const unit of data?.institutions || []) {
       const link = createElement("a", "", unit.name + " · " + unit.talkCount + " 场");
       link.href = detailUrl(unit);
@@ -723,12 +771,14 @@
     };
   }
 
-  function createMapTexture() {
+  function createMapTexture(maxTextureSize) {
     const canvas = document.createElement("canvas");
+    const width = Math.min(maxTextureSize, innerWidth < 800 ? 2048 : 4096);
     mapChart = echarts.init(canvas, null, {
       renderer: "canvas",
-      width: 4096,
-      height: 2048,
+      width,
+      height: width / 2,
+      devicePixelRatio: 1,
     });
     mapChart.setOption({
       animation: false,
@@ -1058,7 +1108,9 @@
   }
 
   function createGlobe() {
-    globeChart = echarts.init(globeElement, null, { renderer: "canvas" });
+    globeChart = echarts.init(globeElement, null, {
+      renderer: "canvas", devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    });
     globeChart.setOption({
       animation: !reducedMotion,
       backgroundColor: "transparent",
@@ -1066,8 +1118,8 @@
       // chart-level tooltip so hovering a cluster never shows a raw "0".
       tooltip: { show: false },
       globe: {
-        baseTexture: BASE_TEXTURE,
-        heightTexture: HEIGHT_TEXTURE,
+        baseTexture: earthImage,
+        heightTexture: heightImage || "none",
         displacementScale: 0.005,
         displacementQuality: "high",
         globeRadius: 100,
@@ -1077,7 +1129,7 @@
           roughness: 0.96,
           metalness: 0,
         },
-        environment: "assets/starfield.jpg",
+        environment: starImage || "#050b14",
         atmosphere: {
           show: returnView ? returnView.distance > 150 : true,
           offset: 0.08,
@@ -1098,8 +1150,8 @@
         },
         light: {
           main: { color: "#ffffff", intensity: 0.42, alpha: 35, beta: -25, shadow: false },
-          ambient: { color: "#e4f0ff", intensity: 0.16 },
-          ambientCubemap: {
+          ambient: { color: "#e4f0ff", intensity: localFile ? 0.93 : 0.16 },
+          ambientCubemap: localFile ? {} : {
             texture: "assets/lake.hdr",
             exposure: 1.1,
             diffuseIntensity: 1.0,
@@ -1724,7 +1776,7 @@
     // Satellite stays the base; the transparent map chart is an interactive overlay.
     globeChart.setOption({
       globe: {
-        baseTexture: BASE_TEXTURE,
+        baseTexture: earthImage,
         layers: [{
           type: "blend",
           blendTo: "emission",
@@ -3352,16 +3404,41 @@
     }
   }
 
-  function initialize() {
+  function waitForGlobeFrame() {
+    const globe = globeChart.getModel().getComponent("globe");
+    if (!globe?.coordinateSystem?.viewGL) throw new Error("3D 地图组件未能载入。");
+    return new Promise((resolve, reject) => {
+      const renderer = globeChart.getZr();
+      const timer = setTimeout(() => {
+        renderer.off("rendered", ready);
+        reject(new Error("地图绘制超时。"));
+      }, 12000);
+      function ready() {
+        clearTimeout(timer);
+        renderer.off("rendered", ready);
+        requestAnimationFrame(resolve);
+      }
+      renderer.on("rendered", ready);
+      renderer.refresh();
+    });
+  }
+
+  async function initialize() {
     try {
+      const stage = document.getElementById("loading-stage");
+      stage.textContent = "加载地球和地形…";
       initializeMetadata();
       renderCountryList();
       initializeProvinces();
-      if (!document.createElement("canvas").getContext("webgl")) {
-        throw new Error("WebGL unavailable");
-      }
-      createMapTexture();
+      const testGL = document.createElement("canvas").getContext("webgl");
+      if (!testGL) throw new Error("WebGL unavailable");
+      const maxTextureSize = testGL.getParameter(testGL.MAX_TEXTURE_SIZE);
+      testGL.getExtension("WEBGL_lose_context")?.loseContext();
+      await prepareTextures();
+      stage.textContent = "标注讲者所在的地区和单位…";
+      createMapTexture(maxTextureSize);
       createGlobe();
+      await waitForGlobeFrame();
       initializeClusterLabels();
       initializeProvinceLabels();
       renderProvinceBoard();
@@ -3381,7 +3458,8 @@
           window.setTimeout(() => selectCountry(requestedCountry), 180);
         }
       }
-      window.setTimeout(() => loadingElement.classList.add("is-loaded"), 350);
+      loadingElement.classList.add("is-loaded");
+      upgradeTextures(maxTextureSize);
       // Exposed read-only references make browser smoke tests and future maintenance easier.
       window.lunchAtlas = {
         get selectedCountryId() { return state.selectedCountryId; },

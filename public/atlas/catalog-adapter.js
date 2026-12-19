@@ -1,6 +1,7 @@
 // 所有题名、署名、回放和日期直接来自主目录。此处只关联单位和讲座编号，
 // 并按每个单位所属的国家一级行政区（省 / 州 / 邦 / 大区）汇总讲者人数。
 (() => {
+  if (!window.ATLAS_LOCATIONS || !window.CATALOG) return;
   const {institutions, countries} = window.ATLAS_LOCATIONS;
   const linked = new Map(window.CATALOG.events.filter(row => row.status === 'linked').map(row => [row.id, row]));
   const mapped = new Set();
