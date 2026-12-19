@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   const data = window.LUNCH_DATA;
@@ -18,6 +18,12 @@
   const countryById = new Map(countries.map((country) => [country.id, country]));
   const countryByMapName = new Map(countries.map((country) => [country.mapName, country]));
   const institutionById = new Map(institutions.map((institution) => [institution.id, institution]));
+  // 省级讲者分布（由 catalog-adapter 汇总）：id 形如 "china:上海"、"usa:US-CA"。
+  const provinces = Array.isArray(data.provinces) ? data.provinces : [];
+  const provinceDataByKey = new Map(provinces.map((province) => [province.id, province]));
+  const admin1Provinces = provinces.filter((province) => province.countryId !== "china");
+  const admin1ProvinceByMapName = new Map(admin1Provinces.map((province) => [province.province, province]));
+  const maxProvinceSpeakers = Math.max(1, ...provinces.map((province) => province.speakerCount || 0));
   const HONG_KONG_UNIT = institutions.find((institution) => institution.city === "香港") || null;
   // 深圳与香港在球面尺度上几乎重合。绘制时以两地中点为重心，把深圳聚合点
   // 和香港单位点沿连线向相反方向平移，避免两个点位互相覆盖。
@@ -98,14 +104,29 @@
   };
 
   const PROVINCE_SEARCH_ALIASES = {
-    "上海": ["沪", "Shanghai"],
-    "北京": ["京", "Beijing"],
-    "广东": ["粤", "Guangdong"],
-    "浙江": ["浙", "Zhejiang"],
-    "四川": ["川", "蜀", "Sichuan"],
-    "河南": ["豫", "Henan"],
-    "湖北": ["鄂", "Hubei"],
-    "香港": ["港", "Hong Kong"],
+    "china:上海": ["沪", "Shanghai", "SH"],
+    "china:北京": ["京", "Beijing", "BJ"],
+    "china:广东": ["粤", "Guangdong", "深圳所在省"],
+    "china:浙江": ["浙", "Zhejiang", "杭州所在省"],
+    "china:四川": ["川", "蜀", "Sichuan"],
+    "china:河南": ["豫", "Henan"],
+    "china:湖北": ["鄂", "Hubei"],
+    "china:香港": ["港", "Hong Kong", "HK"],
+    "usa:US-WA": ["华盛顿", "Washington", "WA"],
+    "usa:US-CA": ["加州", "California", "Calif", "CA"],
+    "usa:US-OH": ["俄亥俄", "Ohio", "OH"],
+    "usa:US-NY": ["纽约", "New York", "NY"],
+    "usa:US-AL": ["阿拉巴马", "Alabama", "AL"],
+    "usa:US-MD": ["马里兰", "Maryland", "MD"],
+    "usa:US-MA": ["麻省", "马萨诸塞", "Massachusetts", "MA"],
+    "germany:DE-SL": ["萨尔", "Saarland", "SL"],
+    "germany:DE-NW": ["北威州", "北莱茵-威斯特法伦", "Nordrhein-Westfalen", "NRW"],
+    "uk:GB-ENG": ["England", "英格兰"],
+    "australia:AU-VIC": ["Victoria", "维州", "VIC"],
+    "australia:AU-NSW": ["NSW", "新州", "New South Wales"],
+    "canada:CA-ON": ["Ontario", "安省", "ON"],
+    "switzerland:CH-VD": ["Vaud", "沃州", "VD"],
+    "singapore:SG": ["Singapore", "SG"],
   };
 
   const UNIT_SEARCH_ALIASES = {
@@ -212,6 +233,8 @@
   const RETURN_VIEW_KEY = "lunchAtlas:returnView";
   const RETURN_VIEW_TTL = 30 * 60 * 1000;
   const provinceByName = new Map();
+  const admin1ByName = new Map();
+  const provinceByKey = new Map();
   const state = {
     selectedCountryId: null,
     selectedProvinceName: null,
@@ -324,11 +347,16 @@
   }
 
   function displayLocation(institution) {
-    const region = institution.region || institution.country;
+    const parts = [institution.region || institution.country];
+    const provinceName = institution.provinceName
+      || (provinceDataByKey.get(institutionProvinceKey(institution)) || {}).name;
+    if (provinceName && !parts.includes(provinceName)) parts.push(provinceName);
     if (institution.locationPrecision === "country") {
-      return `${region} · 城市未公开（国家代表位置）`;
+      parts.push("城市未公开");
+      return `${parts.join(" · ")}（国家代表位置）`;
     }
-    return `${region} · ${institution.city}`;
+    if (institution.city && !parts.includes(institution.city)) parts.push(institution.city);
+    return parts.join(" · ");
   }
 
   function initializeMetadata() {
@@ -358,25 +386,69 @@
     return `rgba(${red},${green},${blue},${alpha})`;
   }
 
-  function provinceTier(provinceName) {
-    return dominantTier(provinceUnits(provinceName));
+  function provinceKeyOf(countryId, province) {
+    return `${countryId}:${province}`;
   }
 
   function institutionProvince(institution) {
+    if (institution.province) return institution.province;
     return institution.countryId === "china" ? CITY_PROVINCE[institution.city] || null : null;
   }
 
-  function provinceUnits(provinceName) {
-    return institutions.filter((institution) => institutionProvince(institution) === provinceName);
+  function institutionProvinceKey(institution) {
+    const province = institutionProvince(institution);
+    return province ? provinceKeyOf(institution.countryId, province) : null;
+  }
+
+  function provinceUnits(provinceKey) {
+    return institutions.filter((institution) => institutionProvinceKey(institution) === provinceKey);
+  }
+
+  function resolveProvinceKey(value) {
+    if (!value) return null;
+    return provinceByKey.has(value) ? value : provinceKeyOf("china", value);
+  }
+
+  function provinceSpeakerCount(provinceKey) {
+    const info = provinceDataByKey.get(provinceKey);
+    return info ? info.speakerCount : 0;
+  }
+
+  // 讲者人数 → 亮度：对数刻度，1 人最暗，讲者最多的省份最亮；同一暖金色系，越亮代表讲者越多。
+  function provinceBrightness(count) {
+    if (!count) return 0;
+    const t = Math.log1p(count) / Math.log1p(maxProvinceSpeakers);
+    return Math.min(1, Math.max(0, Math.pow(t, 0.72)));
+  }
+
+  function provinceColor(count, options = {}) {
+    const t = provinceBrightness(count);
+    const lift = options.selected ? 0.16 : options.hovered ? 0.08 : 0;
+    const hue = 42 - 4 * t;
+    const sat = Math.max(30, 92 - 34 * t);
+    const light = Math.min(93, 32 + 54 * t + lift * 42);
+    const fillAlpha = Math.min(0.95, 0.32 + 0.60 * t + lift);
+    const borderLight = Math.min(96, 57 + 36 * t);
+    const borderSat = Math.min(100, sat + 8);
+    return {
+      t,
+      areaColor: `hsla(${hue.toFixed(1)}, ${sat.toFixed(1)}%, ${light.toFixed(1)}%, ${fillAlpha.toFixed(3)})`,
+      borderColor: `hsla(${(hue + 4).toFixed(1)}, ${borderSat.toFixed(1)}%, ${borderLight.toFixed(1)}%, ${(0.72 + 0.28 * t).toFixed(3)})`,
+      shadowColor: `hsla(${hue.toFixed(1)}, 100%, 72%, ${(0.22 + 0.5 * t).toFixed(3)})`,
+      shadowBlur: 5 + 13 * t + lift * 24,
+      borderWidth: 0.6 + 0.9 * t + lift,
+      // 屏幕层标签与榜单色块沿用同一亮度。
+      chipBorder: `hsla(${(hue + 4).toFixed(1)}, ${borderSat.toFixed(1)}%, ${borderLight.toFixed(1)}%, ${(0.55 + 0.4 * t).toFixed(3)})`,
+      chipCount: `hsl(${hue.toFixed(1)}, 100%, ${(72 + 22 * t).toFixed(1)}%)`,
+      swatch: `hsl(${hue.toFixed(1)}, ${sat.toFixed(1)}%, ${light.toFixed(1)}%)`,
+    };
   }
 
   let denseProvinceCache = null;
 
   function denseProvinceSet() {
     if (!denseProvinceCache) {
-      denseProvinceCache = new Set(
-        Array.from(provinceByName.keys()).filter((name) => provinceUnits(name).length >= 3),
-      );
+      denseProvinceCache = new Set(provinces.filter((province) => province.unitCount >= 3).map((province) => province.id));
     }
     return denseProvinceCache;
   }
@@ -396,6 +468,7 @@
           city: institution.city,
           countryId: institution.countryId,
           provinceName: institutionProvince(institution),
+          provinceKey: institutionProvinceKey(institution),
           coord: institution.baseCoord.slice(),
           units: [],
         });
@@ -463,6 +536,22 @@
       const focus = Array.isArray(center) && center.length >= 2 ? center : geometryCenter(feature.geometry);
       provinceByName.set(name, { name, focus });
     });
+    // 其他国家的省级行政区（州 / 邦 / 省 / 大区）：只包含有讲者的地区。
+    const worldAdmin1 = echarts.getMap("world-admin1");
+    if (!worldAdmin1 || !worldAdmin1.geoJson) throw new Error("世界省级地图未正确载入。");
+    worldAdmin1.geoJson.features.forEach((feature) => {
+      const name = feature.properties && feature.properties.name;
+      if (!name) return;
+      const center = feature.properties.cp;
+      const focus = Array.isArray(center) && center.length >= 2 ? center : geometryCenter(feature.geometry);
+      admin1ByName.set(name, { name, focus });
+    });
+    provinces.forEach((province) => {
+      const geo = province.countryId === "china"
+        ? provinceByName.get(province.province)
+        : admin1ByName.get(province.province);
+      provinceByKey.set(province.id, { ...province, focus: geo ? geo.focus.slice() : null });
+    });
   }
 
   function closestTargetCoord(coord) {
@@ -516,6 +605,17 @@
     });
   }
 
+  function provinceDataItemStyle(count, selected) {
+    const tone = provinceColor(count, { selected });
+    return {
+      areaColor: tone.areaColor,
+      borderColor: tone.borderColor,
+      borderWidth: tone.borderWidth,
+      shadowBlur: tone.shadowBlur,
+      shadowColor: tone.shadowColor,
+    };
+  }
+
   function provinceSeriesOption() {
     const interactive = state.selectedCountryId === "china";
     return {
@@ -536,41 +636,78 @@
       itemStyle: { areaColor: "rgba(0,0,0,0)", borderColor: "rgba(0,0,0,0)", borderWidth: 0 },
       emphasis: { label: { show: false }, itemStyle: { areaColor: "rgba(0,0,0,0)", borderWidth: 0 } },
       data: Array.from(provinceByName.values()).map((province) => {
-        const selected = interactive && state.selectedProvinceName === province.name;
-        const unitCount = provinceUnits(province.name).length;
-        const tier = provinceTier(province.name);
-        const dense = unitCount >= 3;
-        // Only provinces with dense units glow. Country-level fill is disabled.
-        // Stronger than the first pass: Shanghai, Beijing and the other dense
-        // provinces must read at global zoom before the user opens an inset.
-        const areaAlpha = selected ? 0.2 : dense ? 0.085 : 0;
-        const borderAlpha = selected ? 1 : dense ? 0.85 : interactive ? 0.18 : 0;
+        const key = provinceKeyOf("china", province.name);
+        const count = provinceSpeakerCount(key);
+        const selected = interactive && state.selectedProvinceName === key;
+        if (!count) {
+          // 没有讲者的省份不着色，只在中国被选中时保留很淡的边界。
+          return {
+            name: province.name,
+            value: 0,
+            itemStyle: {
+              areaColor: "rgba(0,0,0,0)",
+              borderColor: interactive ? "rgba(158,205,224,.22)" : "rgba(0,0,0,0)",
+              borderWidth: interactive ? 0.22 : 0,
+            },
+            emphasis: {
+              label: { show: false },
+              itemStyle: { areaColor: "rgba(0,0,0,0)", borderColor: "rgba(190,228,240,.5)", borderWidth: 0.4 },
+            },
+            label: { show: false },
+          };
+        }
+        // 有讲者的省份：填充亮度随讲者人数递增，人越多越亮。
         return {
           name: province.name,
-          value: unitCount,
-          itemStyle: {
-            areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
-            borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.2 : dense ? 0.8 : interactive ? 0.14 : 0,
-            shadowBlur: selected ? 12 : dense ? 11 : 0,
-            shadowColor: selected ? hexToRgba(tier.color, 0.7) : hexToRgba(tier.color, 0.45),
-          },
+          value: count,
+          itemStyle: provinceDataItemStyle(count, selected),
           emphasis: {
             label: { show: false },
             itemStyle: {
-              areaColor: hexToRgba(tier.color, selected ? 0.3 : dense ? 0.1 : 0),
-              borderColor: tier.color,
-              borderWidth: selected ? 1.2 : 0.7,
+              areaColor: provinceColor(count, { selected: true }).areaColor,
+              borderColor: "#fff3d0",
+              borderWidth: 1.4,
             },
           },
-          label: {
-            show: selected,
-            color: "#f4fdff",
-            fontSize: 15,
-            fontWeight: 600,
-            textBorderColor: "#05202f",
-            textBorderWidth: 3,
+          label: { show: false },
+        };
+      }),
+    };
+  }
+
+  function admin1SeriesOption() {
+    return {
+      id: "world-admin1",
+      name: "世界省级讲者分布",
+      type: "map",
+      map: "world-admin1",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      boundingCoords: [[-180, 90], [180, -90]],
+      roam: false,
+      selectedMode: false,
+      silent: false,
+      z: 9,
+      label: { show: false },
+      itemStyle: { areaColor: "rgba(0,0,0,0)", borderColor: "rgba(0,0,0,0)", borderWidth: 0 },
+      emphasis: { label: { show: false }, itemStyle: { areaColor: "rgba(0,0,0,0)", borderWidth: 1 } },
+      data: admin1Provinces.map((province) => {
+        const selected = state.selectedProvinceName === province.id;
+        return {
+          name: province.province,
+          value: province.speakerCount,
+          itemStyle: provinceDataItemStyle(province.speakerCount, selected),
+          emphasis: {
+            label: { show: false },
+            itemStyle: {
+              areaColor: provinceColor(province.speakerCount, { selected: true }).areaColor,
+              borderColor: "#fff3d0",
+              borderWidth: 1.4,
+            },
           },
+          label: { show: false },
         };
       }),
     };
@@ -609,24 +746,49 @@
           itemStyle: { areaColor: "rgba(0,0,0,0)", borderColor: "#a8e3f0", borderWidth: 0.8 },
         },
         data: textureData(),
-      }, provinceSeriesOption()],
+      }, provinceSeriesOption(), admin1SeriesOption()],
     });
 
     // ECharts GL forwards globe mouse actions to this texture, enabling true polygon clicks.
     mapChart.on("click", (params) => {
       if (params.seriesId === "china-provinces" && state.selectedCountryId === "china") {
-        selectProvince(params.name);
+        selectProvince(provinceKeyOf("china", params.name));
+        return;
+      }
+      if (params.seriesId === "world-admin1") {
+        const province = admin1ProvinceByMapName.get(params.name);
+        // selectProvince 自己会切换国家并重绘面板，这里不再先调用 selectCountry，避免相机连续两次动画。
+        if (province) selectProvince(province.id);
         return;
       }
       const country = countryByMapName.get(params.name);
       if (country) selectCountry(country.id);
     });
     mapChart.on("mouseover", (params) => {
-      const provinceClickable = params.seriesId === "china-provinces" && state.selectedCountryId === "china";
-      if (countryByMapName.has(params.name) || provinceClickable) globeElement.style.cursor = "pointer";
+      if (params.seriesId === "world-admin1") {
+        const province = admin1ProvinceByMapName.get(params.name);
+        if (province) {
+          globeElement.style.cursor = "pointer";
+          showProvinceHover(province);
+          return;
+        }
+      }
+      if (params.seriesId === "china-provinces" && state.selectedCountryId === "china") {
+        const province = provinceDataByKey.get(provinceKeyOf("china", params.name));
+        if (province) {
+          globeElement.style.cursor = "pointer";
+          showProvinceHover(province);
+          return;
+        }
+      }
+      if (countryByMapName.has(params.name)) globeElement.style.cursor = "pointer";
     });
-    mapChart.on("mouseout", () => {
-      if (!pinElement.classList.contains("is-visible")) globeElement.style.cursor = "grab";
+    mapChart.on("mouseout", (params) => {
+      // 只清理省份悬停卡片，避免打断 3D 单位 / 城市点位的悬停；
+      // 从底层世界图移入中国省份时也会先收到 world-texture 的 mouseout，这种不算离开。
+      if (provinceHoverKey && (params.seriesId === "world-admin1" || params.seriesId === "china-provinces")) {
+        hideUnitHover();
+      }
     });
   }
 
@@ -667,7 +829,7 @@
     const denseProvinces = denseProvinceSet();
     const isHiddenDenseUnit = (item) => {
       if (item.countryId === "china") {
-        const province = institutionProvince(item);
+        const province = institutionProvinceKey(item);
         return Boolean(province && denseProvinces.has(province));
       }
       return denseCountries.has(item.countryId);
@@ -948,9 +1110,11 @@
           autoRotateDirection: "cw",
           autoRotateSpeed: 1.2,
           autoRotateAfterStill: 8,
-          damping: 0.18,
-          rotateSensitivity: 1.05,
-          zoomSensitivity: 1.55,
+          // 手感调校（原来为 0.18 / 1.05 / 1.55）：滚轮每格缩放幅度约为原来的 2.6 倍，
+          // 拖拽旋转约为原来的 1.7 倍；damping 略升，让惯性滑行更顺、不急停。
+          damping: 0.24,
+          rotateSensitivity: 1.7,
+          zoomSensitivity: 4,
         },
       },
       series: markerSeries(),
@@ -968,9 +1132,13 @@
     globeChart.on("mouseout", { seriesId: "dense-country-cluster" }, hideUnitHover);
     // Clear only over empty space; do not race the 3D hit area on the same mousemove.
     globeChart.getZr().on("mousemove", (event) => {
-      if (!event.target && performance.now() - lastUnitHoverAt > 90) hideUnitHover();
+      if (!event.target && !provinceHoverKey && performance.now() - lastUnitHoverAt > 90) hideUnitHover();
     });
-    globeChart.getZr().on("globalout", hideUnitHover);
+    // zrender 在指针移入 GL 代理图层（纹理省份）时也会触发 globalout；
+    // 省份悬停由 mapChart mouseout 与 #globe 的 pointerleave 清理，这里不打断它。
+    globeChart.getZr().on("globalout", () => {
+      if (!provinceHoverKey) hideUnitHover();
+    });
     globeChart.on("click", { seriesId: "institutions" }, (params) => {
       if (!params.data || !params.data.id) return;
       const institution = institutionById.get(params.data.id);
@@ -1007,7 +1175,7 @@
   function getInsetScopeClusters() {
     const clusters = getInsetCountryClusters();
     if (!state.selectedProvinceName) return clusters;
-    return clusters.filter((cluster) => cluster.provinceName === state.selectedProvinceName);
+    return clusters.filter((cluster) => cluster.provinceKey === state.selectedProvinceName);
   }
 
   function getActiveInsetCity() {
@@ -1142,7 +1310,8 @@
     const china = country.id === "china";
     const singapore = country.id === "singapore";
     const regions = [];
-    const highlightedProvince = state.selectedProvinceName || (activeCity && activeCity.provinceName);
+    const selectedProvince = china && state.selectedProvinceName ? provinceByKey.get(state.selectedProvinceName) : null;
+    const highlightedProvince = selectedProvince ? selectedProvince.province : (activeCity && activeCity.provinceName);
     if (china && highlightedProvince) {
       regions.push({
         name: highlightedProvince,
@@ -1425,13 +1594,14 @@
     panel.hidden = Boolean(state.selectedCountryId || state.selectedProvinceName || state.selectedCityKey);
   }
 
-  function showHoverAt(params, name, location, action) {
+  let lastPointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  let provinceHoverKey = null;
+
+  function showHoverAtPoint(clientX, clientY, name, location, action) {
     lastUnitHoverAt = performance.now();
-    const originalEvent = params.event && (params.event.event || params.event);
-    if (!originalEvent || typeof originalEvent.clientX !== "number") return;
     const bounds = globeElement.getBoundingClientRect();
-    const x = originalEvent.clientX - bounds.left;
-    const y = originalEvent.clientY - bounds.top;
+    const x = clientX - bounds.left;
+    const y = clientY - bounds.top;
 
     document.getElementById("hover-name").textContent = name;
     document.getElementById("hover-location").textContent = location;
@@ -1450,6 +1620,29 @@
     hoverCard.style.visibility = "visible";
     pinElement.classList.add("is-visible");
     globeElement.style.cursor = "pointer";
+  }
+
+  function showHoverAt(params, name, location, action) {
+    provinceHoverKey = null;
+    const originalEvent = params.event && (params.event.event || params.event);
+    if (originalEvent && typeof originalEvent.clientX === "number") {
+      lastPointer = { x: originalEvent.clientX, y: originalEvent.clientY };
+    }
+    showHoverAtPoint(lastPointer.x, lastPointer.y, name, location, action);
+  }
+
+  // 省级地区悬停卡：显示该省讲者人数、单位数与讲座数。
+  function showProvinceHover(province) {
+    const info = provinceByKey.get(province.id) || province;
+    const country = countryById.get(info.countryId);
+    provinceHoverKey = info.id;
+    showHoverAtPoint(
+      lastPointer.x,
+      lastPointer.y,
+      `${info.name} · ${info.speakerCount} 位讲者`,
+      `${country ? country.name + " · " : ""}${info.unitCount} 家单位 · ${info.talkCount} 场讲座`,
+      info.id === state.selectedProvinceName ? "当前已选中" : "点击放大到该省份",
+    );
   }
 
   function showUnitHover(params) {
@@ -1488,6 +1681,7 @@
   }
 
   function hideUnitHover() {
+    provinceHoverKey = null;
     pinElement.classList.remove("is-visible");
     hoverCard.classList.remove("is-visible");
     globeElement.style.cursor = "grab";
@@ -1498,6 +1692,7 @@
       series: [
         { id: "world-texture", data: textureData() },
         provinceSeriesOption(),
+        admin1SeriesOption(),
       ],
     });
     // Satellite stays the base; the transparent map chart is an interactive overlay.
@@ -1547,8 +1742,7 @@
     const focusedInstitution = requestedFocus && requestedFocus.countryId === countryId ? requestedFocus : null;
     stopFocusPulse();
     state.selectedCountryId = countryId;
-    state.selectedProvinceName = countryId === "china" && focusedInstitution
-      ? institutionProvince(focusedInstitution) : null;
+    state.selectedProvinceName = focusedInstitution ? institutionProvinceKey(focusedInstitution) : null;
     state.selectedCityKey = null;
     state.focusedUnitId = focusedInstitution ? focusedInstitution.id : null;
     if (!focusedInstitution) {
@@ -1584,11 +1778,32 @@
       : `${country.name} · 讲者单位星图`;
   }
 
-  function selectProvince(provinceName) {
-    const province = provinceByName.get(provinceName);
-    if (!province || state.selectedCountryId !== "china") return;
+  const PROVINCE_ZOOM_DISTANCE = {
+    "usa:US-CA": 98, "usa:US-WA": 92, "usa:US-NY": 92, "usa:US-OH": 92, "usa:US-AL": 92,
+    "usa:US-MD": 86, "usa:US-MA": 86, "germany:DE-SL": 84, "germany:DE-NW": 92,
+    "uk:GB-ENG": 94, "australia:AU-VIC": 92, "australia:AU-NSW": 94,
+    "canada:CA-ON": 98, "switzerland:CH-VD": 82, "singapore:SG": 82,
+  };
+
+  function provinceZoomDistance(province) {
+    if (province.countryId !== "china") return PROVINCE_ZOOM_DISTANCE[province.id] || 92;
+    const name = province.province;
+    const largeProvinces = ["新疆", "西藏", "青海", "甘肃", "内蒙古", "黑龙江", "四川"];
+    const municipalities = ["北京", "上海", "天津", "重庆", "香港", "澳门"];
+    return largeProvinces.includes(name) ? 104 : municipalities.includes(name) ? 86 : 94;
+  }
+
+  // 放大到某个省级地区。参数可以是省份 id（如 "usa:US-CA"），也兼容中国省名（如 "湖北"）。
+  function selectProvince(provinceRef) {
+    const key = resolveProvinceKey(provinceRef);
+    const province = key ? provinceByKey.get(key) : null;
+    if (!province) return;
+    const country = countryById.get(province.countryId);
+    if (!country) return;
     stopFocusPulse();
-    state.selectedProvinceName = provinceName;
+    // 允许从全球视角或别国直接跳到某个省：先把选中的国家切过去。
+    state.selectedCountryId = province.countryId;
+    state.selectedProvinceName = key;
     state.selectedCityKey = null;
     state.focusedUnitId = null;
     state.rotating = false;
@@ -1600,23 +1815,21 @@
     updateRotationButton();
     updateExitZoomButton();
     updateTexture();
-    const largeProvinces = ["新疆", "西藏", "青海", "甘肃", "内蒙古", "黑龙江", "四川"];
-    const municipalities = ["北京", "上海", "天津", "重庆", "香港", "澳门"];
-    const distance = largeProvinces.includes(provinceName) ? 104 : municipalities.includes(provinceName) ? 86 : 94;
+    const distance = provinceZoomDistance(province);
     globeChart.setOption({
       globe: {
         atmosphere: { show: false },
         viewControl: {
-          targetCoord: closestTargetCoord(province.focus),
+          targetCoord: closestTargetCoord(province.focus || country.focus),
           distance,
           autoRotate: false,
         },
       },
       series: markerSeries(),
     });
-    renderCountryPanel(countryById.get("china"));
+    renderCountryPanel(country);
     updateCountrySelection();
-    document.title = `${provinceName} · 中国省份分区`;
+    document.title = `${province.name} · 讲者分布`;
   }
 
   function zoomToCity(cityKey) {
@@ -1624,7 +1837,7 @@
     if (!cluster) return;
     stopFocusPulse();
     state.selectedCountryId = cluster.countryId;
-    state.selectedProvinceName = cluster.provinceName;
+    state.selectedProvinceName = cluster.provinceKey;
     state.selectedCityKey = cluster.key;
     state.focusedUnitId = null;
     state.rotating = false;
@@ -1756,12 +1969,18 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    // 全球视角显示「讲者分布 · 省级」榜单；进入某个国家后让位给国家面板。
+    const board = document.getElementById("province-board");
+    if (board) board.hidden = Boolean(state.selectedCountryId);
   }
 
   function renderProvinceControls(country) {
     const controls = document.getElementById("province-controls");
     const list = document.getElementById("province-list");
-    const visible = country.id === "china";
+    const countryProvinces = provinces
+      .filter((province) => province.countryId === country.id)
+      .sort((a, b) => b.speakerCount - a.speakerCount || a.name.localeCompare(b.name, "zh-CN"));
+    const visible = countryProvinces.length > 0;
     controls.hidden = !visible;
     document.getElementById("country-panel").classList.toggle("has-provinces", visible);
     list.replaceChildren();
@@ -1769,44 +1988,57 @@
 
     const all = createElement("button", `province-chip${state.selectedProvinceName || state.selectedCityKey ? "" : " is-active"}`);
     all.type = "button";
-    all.textContent = "全国";
-    all.addEventListener("click", () => selectCountry("china"));
+    all.textContent = "全部";
+    all.title = `查看${country.name}的全部讲者单位`;
+    all.addEventListener("click", () => selectCountry(country.id));
     list.append(all);
 
-    const names = Array.from(new Set(institutions.map(institutionProvince).filter(Boolean)));
-    if (state.selectedProvinceName && !names.includes(state.selectedProvinceName)) {
-      names.push(state.selectedProvinceName);
-    }
-    names.sort((a, b) => provinceUnits(b).length - provinceUnits(a).length || a.localeCompare(b, "zh-CN"));
-    names.forEach((name) => {
-      const button = createElement("button", `province-chip${state.selectedProvinceName === name && !state.selectedCityKey ? " is-active" : ""}`);
+    countryProvinces.forEach((province) => {
+      const active = state.selectedProvinceName === province.id && !state.selectedCityKey;
+      const button = createElement("button", `province-chip${active ? " is-active" : ""}`);
       button.type = "button";
-      button.textContent = name;
-      button.title = `${name}：${provinceUnits(name).length} 家讲者单位`;
-      button.addEventListener("click", () => selectProvince(name));
+      button.dataset.provinceId = province.id;
+      button.append(document.createTextNode(province.shortName || province.name));
+      button.append(createElement("b", "", province.speakerCount));
+      button.title = `${province.name}：${province.speakerCount} 位讲者 · ${province.unitCount} 家单位 · ${province.talkCount} 场讲座`;
+      button.addEventListener("click", () => selectProvince(province.id));
       list.append(button);
     });
   }
 
+  function unitCityLabel(institution, country) {
+    if (institution.locationPrecision === "country") return "城市未公开";
+    if (country.id === "china") return institution.city;
+    const province = provinceByKey.get(institutionProvinceKey(institution));
+    const provinceLabel = province ? province.shortName || province.name : "";
+    if (!provinceLabel || provinceLabel === institution.city) return institution.city;
+    return `${provinceLabel} · ${institution.city}`;
+  }
+
   function renderCountryPanel(country) {
     const panel = document.getElementById("country-panel");
-    const provinceName = country.id === "china" ? state.selectedProvinceName : null;
+    const provinceKey = state.selectedProvinceName;
+    const province = provinceKey ? provinceByKey.get(provinceKey) : null;
     const cityTarget = state.selectedCityKey ? cityClusters().find((cluster) => cluster.key === state.selectedCityKey) : null;
     const units = institutions
       .filter((institution) => institution.countryId === country.id)
-      .filter((institution) => !provinceName || institutionProvince(institution) === provinceName)
+      .filter((institution) => !provinceKey || institutionProvinceKey(institution) === provinceKey)
       .filter((institution) => !state.selectedCityKey || institutionCityKey(institution) === state.selectedCityKey)
       .sort((a, b) => Number(b.id === state.focusedUnitId) - Number(a.id === state.focusedUnitId)
         || b.talkCount - a.talkCount || a.name.localeCompare(b.name, "zh-CN"));
     document.getElementById("country-title").textContent = cityTarget
       ? `${cityTarget.city} · 局部放大`
-      : provinceName ? `中国 · ${provinceName}` : country.id === "china" ? "中国（含香港）" : country.name;
+      : province ? (province.name === country.name ? country.name : `${country.id === "china" ? "中国" : country.name} · ${province.name}`)
+      : country.id === "china" ? "中国（含香港）" : country.name;
     const talkCount = new Set(units.flatMap((institution) => institution.talks.map((talk) => talk.id))).size;
+    const speakerCount = new Set(units.flatMap((institution) => institution.speakerNames || [])).size;
     const summary = document.getElementById("country-summary");
     summary.replaceChildren(
-      document.createTextNode(cityTarget ? `${cityTarget.city}局部现有` : provinceName ? `${provinceName}现有` : "这里汇聚了"),
+      document.createTextNode(cityTarget ? `${cityTarget.city}局部现有` : province ? `${province.name}共有` : "这里汇聚了"),
+      createElement("strong", "", speakerCount),
+      document.createTextNode("位讲者、"),
       createElement("strong", "", units.length),
-      document.createTextNode("家讲者单位、"),
+      document.createTextNode("家单位、"),
       createElement("strong", "", talkCount),
       document.createTextNode("场讲座。"),
     );
@@ -1836,7 +2068,7 @@
       link.href = detailUrl(institution);
       link.append(createElement("strong", "", institution.name));
       const meta = createElement("span");
-      meta.append(createElement("span", "", institution.locationPrecision === "country" ? "城市未公开" : institution.city));
+      meta.append(createElement("span", "", unitCityLabel(institution, country)));
       meta.append(createElement("em", "", `${institution.talkCount} 场讲座 →`));
       link.append(meta);
       list.append(link);
@@ -2072,7 +2304,8 @@
     });
 
     institutionSearchIndex = institutions.map((institution) => {
-      const province = institutionProvince(institution);
+      const provinceKey = institutionProvinceKey(institution);
+      const province = provinceKey ? provinceByKey.get(provinceKey) : null;
       const fields = [];
       const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
       add(institution.name, 140, "name");
@@ -2081,8 +2314,11 @@
       add(institution.city, 70, "city");
       (CITY_SEARCH_ALIASES[institution.city] || []).forEach((alias) => add(alias, 65, "city"));
       if (province) {
-        add(province, 60, "province");
-        (PROVINCE_SEARCH_ALIASES[province] || []).forEach((alias) => add(alias, 55, "province"));
+        add(province.name, 60, "province");
+        if (province.shortName && province.shortName !== province.name) add(province.shortName, 60, "province");
+        if (province.enName) add(province.enName, 58, "province");
+        if (province.code) add(province.code, 55, "province");
+        (PROVINCE_SEARCH_ALIASES[province.id] || []).forEach((alias) => add(alias, 55, "province"));
       }
       add(institution.region, 50, "country");
       add(institution.country, 50, "country");
@@ -2118,6 +2354,8 @@
         add(talk.term, 45, "term");
         add(institution.name, 40, "unit");
         add(institution.city, 30, "city");
+        const lectureProvince = provinceByKey.get(institutionProvinceKey(institution));
+        if (lectureProvince) add(lectureProvince.name, 34, "province");
         (themesByTalk.get(talk.id) || []).forEach((name) => add(name, 72, "theme"));
         lectureSearchIndex.push({ talk, institution, fields });
       });
@@ -2313,7 +2551,7 @@
   function searchResultMeta(match) {
     const institution = match.institution;
     if (match.matchedSpeaker) {
-      return `讲者：${match.matchedSpeaker} · ${institution.region} · ${institution.city}`;
+      return `讲者：${match.matchedSpeaker} · ${displayLocation(institution)}`;
     }
     if (match.matchedTitle) {
       const title = match.matchedTitle.replace(/^【[^】]*】/, "").trim();
@@ -2321,9 +2559,9 @@
       return `讲题：${shortTitle} · ${institution.talkCount} 场`;
     }
     if (match.matchedTheme) {
-      return `主题：${match.matchedTheme} · ${institution.region} · ${institution.talkCount} 场讲座`;
+      return `主题：${match.matchedTheme} · ${displayLocation(institution)} · ${institution.talkCount} 场讲座`;
     }
-    return `${institution.region} · ${institution.city} · ${institution.talkCount} 场讲座`;
+    return `${displayLocation(institution)} · ${institution.talkCount} 场讲座`;
   }
 
   function lectureResultMeta(result) {
@@ -2607,6 +2845,22 @@
   }
 
   function bindInterface() {
+    // 纹理地图（省份多边形）的悬停事件不带稳定的鼠标坐标，这里持续记录指针位置。
+    globeElement.addEventListener("pointermove", (event) => {
+      lastPointer = { x: event.clientX, y: event.clientY };
+    });
+    // 省级省份悬停卡片：指针移到面板、标签或页面外时收起。
+    // 注意不能依赖 #globe 的 pointerleave —— echarts-gl 的代理图层会让它在地球内部误触发。
+    document.addEventListener("pointermove", (event) => {
+      if (!provinceHoverKey) return;
+      const target = event.target;
+      const onGlobe = target === globeElement
+        || (target && target.tagName === "CANVAS" && globeElement.contains(target));
+      if (!onGlobe) hideUnitHover();
+    }, true);
+    document.documentElement.addEventListener("pointerleave", () => {
+      if (provinceHoverKey) hideUnitHover();
+    });
     document.getElementById("reset-view").addEventListener("click", resetView);
     document.getElementById("zoom-in").addEventListener("click", () => zoomGlobe("in"));
     document.getElementById("zoom-out").addEventListener("click", () => zoomGlobe("out"));
@@ -2745,10 +2999,14 @@
     const clip = matrixMultiplyVector(camera.projectionMatrix.array, view);
     if (clip[3] <= 0) return null;
     const viewport = coordinateSystem.viewGL.viewport;
+    // limb：0 在可见半球边缘，1 在正对镜头的位置。省级标签用它做边缘淡出。
+    const cameraDistance = Math.hypot(cameraPosition[0], cameraPosition[1], cameraPosition[2]);
+    const limb = Math.max(0, Math.min(1, facing / Math.max(1, cameraDistance - (coordinateSystem.radius || 100))));
     return {
       x: viewport.x + (clip[0] / clip[3] * 0.5 + 0.5) * viewport.width,
       y: viewport.y + (1 - (clip[1] / clip[3] * 0.5 + 0.5)) * viewport.height,
       opacity: Math.min(1, Math.max(0, (facing - 1) / 10)),
+      limb,
     };
   }
 
@@ -2826,17 +3084,230 @@
     clusterLabelItems = cityClusters()
       .filter((cluster) => cluster.countryId === "china")
       .map((cluster) => {
-        const element = createElement("div", "cluster-label", `${cluster.city} ${cluster.units.length}`);
+        // “家”表示同城讲者单位数，与省级标签的“位”（讲者人数）区分开。
+        const element = createElement("div", "cluster-label", `${cluster.city} ${cluster.units.length} 家`);
         if (cluster.city === "深圳") element.classList.add("is-top");
         else if (cluster.city === "杭州") element.classList.add("is-bottom");
         clusterLabelLayer.append(element);
         return { cluster, element };
       });
     const frame = () => {
-      if (!document.hidden) updateClusterLabels();
+      if (!document.hidden) {
+        updateClusterLabels();
+        updateProvinceLabels();
+      }
       clusterLabelFrame = window.requestAnimationFrame(frame);
     };
     clusterLabelFrame = window.requestAnimationFrame(frame);
+  }
+
+  // ---------- 省级讲者标签（屏幕层，随地球缩放；背面或相互遮挡时自动隐藏） ----------
+  // 标签默认落在该省内部；东部沿海、美国东北部、西欧等拥挤地区的标签锚点移到附近海面或空旷处，
+  // 用一条细引线指回省份。坐标为 [经度, 纬度]。
+  const PROVINCE_LABEL_LAYOUT = {
+    "china:上海": { label: [130.5, 24.0], tip: [122.0, 31.1] },
+    "china:浙江": { label: [126.0, 36.5], tip: [120.3, 29.2] },
+    "china:北京": { label: [116.4, 45.2], tip: [116.5, 40.3] },
+    "china:河南": { label: [104.0, 37.2], tip: [113.5, 34.0] },
+    "china:湖北": { label: [106.8, 25.4], tip: [112.4, 31.0] },
+    "china:广东": { label: [108.0, 19.6], tip: [113.4, 23.4] },
+    "china:香港": { label: [121.8, 18.6], tip: [114.4, 22.2] },
+    "singapore:SG": { label: [110.0, 2.2], tip: [103.9, 1.4] },
+    "usa:US-WA": { label: [-132.0, 49.5], tip: [-120.8, 47.4] },
+    "usa:US-CA": { label: [-131.0, 35.0], tip: [-119.8, 37.0] },
+    "usa:US-OH": { label: [-90.5, 36.5], tip: [-82.8, 40.2] },
+    "usa:US-AL": { label: [-80.0, 27.5], tip: [-86.8, 32.8] },
+    "usa:US-NY": { label: [-76.0, 47.8], tip: [-75.5, 42.9] },
+    "usa:US-MA": { label: [-60.0, 45.5], tip: [-71.8, 42.3] },
+    "usa:US-MD": { label: [-62.0, 37.5], tip: [-76.7, 39.0] },
+    "canada:CA-ON": { label: [-73.0, 54.5], tip: [-85.0, 50.0] },
+    "germany:DE-NW": { label: [19.0, 55.5], tip: [7.6, 51.5] },
+    "germany:DE-SL": { label: [-6.0, 45.0], tip: [7.0, 49.4] },
+    "switzerland:CH-VD": { label: [18.5, 44.0], tip: [6.6, 46.6] },
+    "uk:GB-ENG": { label: [-18.0, 57.5], tip: [-1.5, 52.5] },
+    "australia:AU-VIC": { label: [144.0, -43.5], tip: [144.8, -36.8] },
+    "australia:AU-NSW": { label: [165.0, -30.5], tip: [146.5, -32.5] },
+  };
+
+  let provinceLabelLayer = null;
+  let provinceLeaderLayer = null;
+  let provinceLabelItems = [];
+  let provinceLabelScaleValue = 1;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function provinceLabelScale() {
+    const view = globeChart && globeChart.getOption().globe[0].viewControl;
+    const distance = Number(view && view.distance) || 172;
+    // 放大时标签适度变大，但封顶在 1.55 倍，避免近景时数字标签喧宾夺主。
+    return Math.min(1.55, Math.max(0.9, 172 / Math.max(distance, 1)));
+  }
+
+  function applyProvinceLabelScale(scale) {
+    provinceLabelItems.forEach(({ element }) => {
+      element.style.fontSize = `${(11 * scale).toFixed(2)}px`;
+      element.style.padding = `${(3 * scale).toFixed(2)}px ${(7 * scale).toFixed(2)}px`;
+      element.style.borderRadius = `${(7 * scale).toFixed(2)}px`;
+      element.style.gap = `${(4.5 * scale).toFixed(2)}px`;
+      const count = element.querySelector(".province-label-count");
+      if (count) count.style.fontSize = `${(12.5 * scale).toFixed(2)}px`;
+    });
+    if (provinceLeaderLayer) {
+      provinceLeaderLayer.style.setProperty("--leader-width", `${Math.max(1, 1.15 * scale).toFixed(2)}px`);
+    }
+  }
+
+  function updateProvinceLabels() {
+    if (!provinceLabelItems.length) return;
+    const scale = provinceLabelScale();
+    if (Math.abs(scale - provinceLabelScaleValue) > 0.015) {
+      provinceLabelScaleValue = scale;
+      applyProvinceLabelScale(scale);
+    }
+    const obstacles = clusterLabelObstacles();
+    const taken = [];
+    // 城市聚合标签优先保留，省级标签避让它们。
+    clusterLabelItems.forEach(({ element }) => {
+      if (element.style.visibility === "hidden") return;
+      const rect = element.getBoundingClientRect();
+      if (rect.width) taken.push(rect);
+    });
+    const ordered = provinceLabelItems.slice().sort((a, b) => b.province.speakerCount - a.province.speakerCount);
+    ordered.forEach((item) => {
+      const anchor = projectGlobePoint(item.labelCoord);
+      const tip = item.tipCoord ? projectGlobePoint(item.tipCoord) : null;
+      // 进入某个国家后只保留与该国相关的省级标签，避免球体边缘出现别国的“孤岛”标签。
+      const inScope = !state.selectedCountryId || item.province.countryId === state.selectedCountryId;
+      // 贴近球体边缘（limb 接近 0）时淡出并隐藏，避免标签挤在轮廓线上。
+      const LIMB_MIN = 0.22;
+      const fade = anchor ? Math.max(0, Math.min(1, (anchor.limb - 0.12) / 0.18)) : 0;
+      let visible = inScope && Boolean(anchor) && anchor.limb > LIMB_MIN && anchor.opacity > 0.05;
+      if (visible && item.tipCoord) visible = Boolean(tip) && tip.limb > 0.08 && tip.opacity > 0.05;
+      if (visible) {
+        item.element.style.visibility = "visible";
+        item.element.style.opacity = String(Math.min(anchor.opacity, fade));
+        item.element.style.left = `${anchor.x}px`;
+        item.element.style.top = `${anchor.y}px`;
+        const rect = item.element.getBoundingClientRect();
+        const covered = obstacles.some((obstacle) =>
+          rect.left < obstacle.right && rect.right > obstacle.left
+          && rect.top < obstacle.bottom && rect.bottom > obstacle.top)
+          || taken.some((other) =>
+            rect.left < other.right - 1 && rect.right > other.left + 1
+            && rect.top < other.bottom - 1 && rect.bottom > other.top + 1);
+        if (covered) visible = false;
+        else taken.push(rect);
+      }
+      if (!visible) item.element.style.visibility = "hidden";
+      const showLeader = visible && Boolean(item.line) && Boolean(tip);
+      if (item.line) {
+        item.line.style.visibility = showLeader ? "visible" : "hidden";
+        if (showLeader) {
+          item.line.setAttribute("x1", tip.x.toFixed(1));
+          item.line.setAttribute("y1", tip.y.toFixed(1));
+          item.line.setAttribute("x2", anchor.x.toFixed(1));
+          item.line.setAttribute("y2", anchor.y.toFixed(1));
+          item.line.style.opacity = String(Math.min(0.85, anchor.opacity, fade));
+        }
+      }
+      if (item.dot) {
+        item.dot.style.visibility = showLeader ? "visible" : "hidden";
+        if (showLeader) {
+          item.dot.style.left = `${tip.x}px`;
+          item.dot.style.top = `${tip.y}px`;
+          item.dot.style.opacity = String(Math.min(0.9, anchor.opacity, fade));
+        }
+      }
+    });
+  }
+
+  function initializeProvinceLabels() {
+    if (provinceLabelLayer) return;
+    provinceLabelLayer = createElement("div", "province-label-layer");
+    provinceLabelLayer.setAttribute("aria-hidden", "true");
+    provinceLeaderLayer = document.createElementNS(SVG_NS, "svg");
+    provinceLeaderLayer.setAttribute("class", "province-leader-layer");
+    provinceLeaderLayer.setAttribute("aria-hidden", "true");
+    provinceLabelLayer.append(provinceLeaderLayer);
+    document.body.append(provinceLabelLayer);
+    provinceLabelItems = provinces
+      .filter((province) => province.speakerCount > 0)
+      .map((province) => {
+        const info = provinceByKey.get(province.id) || province;
+        const layout = PROVINCE_LABEL_LAYOUT[province.id];
+        const tone = provinceColor(province.speakerCount, {});
+        const chip = createElement("button", "province-label");
+        chip.type = "button";
+        chip.dataset.provinceId = province.id;
+        chip.style.setProperty("--chip-border", tone.chipBorder);
+        chip.style.setProperty("--chip-count", tone.chipCount);
+        chip.style.setProperty("--chip-glow", tone.shadowColor);
+        chip.title = `${info.name}：${info.speakerCount} 位讲者 · ${info.unitCount} 家单位 · 点击放大`;
+        chip.setAttribute("aria-label", `${info.name}，${info.speakerCount} 位讲者，点击放大`);
+        chip.append(createElement("span", "province-label-name", info.shortName || info.name));
+        chip.append(createElement("span", "province-label-count", String(info.speakerCount)));
+        chip.append(createElement("span", "province-label-unit", "位"));
+        chip.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectProvince(info.id);
+        });
+        // 鼠标停在数字标签上滚动滚轮时，同样缩放地球，不让标签“吃掉”滚轮。
+        chip.addEventListener("wheel", (event) => {
+          event.preventDefault();
+          zoomGlobe(event.deltaY < 0 ? "in" : "out");
+        }, { passive: false });
+        provinceLabelLayer.append(chip);
+        const labelCoord = layout && Array.isArray(layout.label) ? layout.label : info.focus;
+        const tipCoord = layout && Array.isArray(layout.tip) ? layout.tip : null;
+        let line = null;
+        let dot = null;
+        if (tipCoord) {
+          line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("class", "province-leader");
+          line.setAttribute("stroke", tone.chipBorder);
+          provinceLeaderLayer.append(line);
+          dot = createElement("i", "province-leader-tip");
+          dot.style.setProperty("--tip-color", tone.chipCount);
+          provinceLabelLayer.append(dot);
+        }
+        return { province: info, element: chip, labelCoord, tipCoord, line, dot };
+      });
+    provinceLabelScaleValue = 1;
+    applyProvinceLabelScale(provinceLabelScale());
+  }
+
+  // 全球视角右侧的「讲者分布 · 省级」榜单：亮度、人数与地图上的省份一一对应。
+  function renderProvinceBoard() {
+    const board = document.getElementById("province-board");
+    const list = document.getElementById("province-board-list");
+    if (!board || !list) return;
+    const total = document.getElementById("province-board-total");
+    if (total) total.textContent = `${provinces.length} 个地区 · ${data.meta.speakerCount || 0} 位讲者`;
+    const rampMax = document.getElementById("legend-ramp-max");
+    if (rampMax) rampMax.textContent = `${maxProvinceSpeakers} 位`;
+    list.replaceChildren();
+    provinces.forEach((province) => {
+      const info = provinceByKey.get(province.id) || province;
+      const country = countryById.get(province.countryId);
+      const tone = provinceColor(province.speakerCount, {});
+      const row = createElement("button", "province-row");
+      row.type = "button";
+      row.dataset.provinceId = province.id;
+      row.title = `${province.name}：${province.speakerCount} 位讲者 · ${province.unitCount} 家单位 · ${province.talkCount} 场讲座`;
+      const swatch = createElement("i", "province-row-swatch");
+      swatch.style.setProperty("--swatch", tone.swatch);
+      swatch.style.setProperty("--swatch-alpha", (0.34 + 0.5 * tone.t).toFixed(3));
+      swatch.style.setProperty("--swatch-glow", tone.shadowColor);
+      row.append(swatch);
+      row.append(createElement("span", "province-row-name", info.shortName || info.name));
+      row.append(createElement("small", "province-row-country", country ? country.name : ""));
+      const count = createElement("b", "province-row-count", String(province.speakerCount));
+      count.append(createElement("em", "", "位"));
+      row.append(count);
+      row.addEventListener("click", () => {
+        selectProvince(province.id);
+      });
+      list.append(row);
+    });
   }
 
   function restoreReturnSelection() {
@@ -2851,8 +3322,8 @@
     if (state.selectedCityKey) {
       const city = cityClusters().find((cluster) => cluster.key === state.selectedCityKey);
       document.title = city ? `${city.city} · 局部区域放大` : `${country.name} · 讲者单位星图`;
-    } else if (state.selectedProvinceName) {
-      document.title = `${state.selectedProvinceName} · 中国省份分区`;
+    } else if (state.selectedProvinceName && provinceByKey.has(state.selectedProvinceName)) {
+      document.title = `${provinceByKey.get(state.selectedProvinceName).name} · 讲者分布`;
     } else if (state.focusedUnitId && institutionById.has(state.focusedUnitId)) {
       document.title = `${institutionById.get(state.focusedUnitId).name} · 已定位`;
     } else {
@@ -2871,6 +3342,8 @@
       createMapTexture();
       createGlobe();
       initializeClusterLabels();
+      initializeProvinceLabels();
+      renderProvinceBoard();
       initializeInsetCharts();
       initializeDenseInsets();
       bindInterface();
@@ -2895,9 +3368,12 @@
         get selectedCityKey() { return state.selectedCityKey; },
         get focusedUnitId() { return state.focusedUnitId; },
         get provinces() { return provinceByName; },
+        get provinceData() { return provinceByKey; },
+        get provinceLabels() { return provinceLabelItems; },
         get cityClusters() { return cityClusters(); },
         get chart() { return globeChart; },
         get textureChart() { return mapChart; },
+        projectGlobePoint,
         selectCountry,
         selectProvince,
         zoomToCity,

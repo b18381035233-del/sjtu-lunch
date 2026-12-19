@@ -1,11 +1,11 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261227b">
+  <link rel="stylesheet" href="styles.css?v=20261219province2">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -71,8 +71,8 @@
     <h2 id="country-title"></h2>
     <p id="country-summary" class="country-summary"></p>
     <div id="province-controls" class="province-controls" hidden>
-      <div class="province-heading"><span>省份分区</span><small>点击放大</small></div>
-      <div id="province-list" class="province-list" aria-label="中国省份分区"></div>
+      <div class="province-heading"><span>省级分布 · 讲者数</span><small>点击放大</small></div>
+      <div id="province-list" class="province-list" aria-label="该国各省级地区的讲者人数"></div>
     </div>
     <div id="focused-unit-card" class="focused-unit-card" hidden>
       <div><small>已定位单位</small><strong id="focused-unit-name"></strong></div>
@@ -81,6 +81,16 @@
     <div class="section-label"><span>单位列表</span><small>点击查看讲座</small></div>
     <div id="country-units" class="country-units"></div>
   </section>
+
+  <aside id="province-board" class="panel province-board" aria-label="全球省级讲者分布">
+    <header class="board-head">
+      <div><span class="eyebrow">SPEAKERS BY PROVINCE</span><h3>讲者分布 · 省级</h3></div>
+      <span id="province-board-total" class="board-total"></span>
+    </header>
+    <div class="board-ramp" aria-hidden="true"><span>少</span><i></i><span>多</span></div>
+    <p class="board-note">颜色越亮，讲者越多；数字是讲者人数。点一行，或直接点地球上的省份和数字标签，就能放大。</p>
+    <div id="province-board-list" class="province-board-list" role="list"></div>
+  </aside>
 
   <aside id="dense-insets" class="panel dense-insets" aria-label="密集城市局部图">
     <header class="inset-header">
@@ -120,12 +130,18 @@
     <div id="inset-unit-list" class="inset-unit-list" aria-label="局部单位列表"></div>
   </aside>
 
-  <div class="globe-legend" aria-label="讲座场次图例">
-    <span class="globe-legend-title">讲座场次</span>
+  <div class="globe-legend" aria-label="图例">
+    <span class="globe-legend-title">圆点 · 讲座场次</span>
     <span class="globe-legend-item"><i style="--dot-color:#fac858"></i>1 场</span>
     <span class="globe-legend-item"><i style="--dot-color:#91cc75"></i>2–3 场</span>
     <span class="globe-legend-item"><i style="--dot-color:#66ccff"></i>4+ 场</span>
-    <span class="globe-legend-item globe-legend-dense"><i class="legend-dense"></i>讲座密集地区</span>
+    <span class="globe-legend-ramp" title="省级地区按讲者人数由暗到亮着色，数字标签为讲者人数">
+      <span class="globe-legend-title">省份亮度 · 讲者数</span>
+      <i class="legend-ramp" aria-hidden="true"></i>
+      <small id="legend-ramp-min">1</small>
+      <small class="legend-ramp-arrow" aria-hidden="true">→</small>
+      <small id="legend-ramp-max">—</small>
+    </span>
   </div>
 
   <div class="view-controls" aria-label="地球视角控制">
@@ -187,14 +203,15 @@
   <script src="assets/pinyin-pro-3.27.0.min.js"></script>
   <script src="assets/world.js"></script>
   <script src="assets/china.js"></script>
+  <script src="assets/admin1.js?v=20261219province2"></script>
   <script src="assets/city-shanghai.js"></script>
   <script src="assets/city-beijing.js"></script>
   <script src="assets/city-shenzhen.js"></script>
   <script src="assets/city-hangzhou.js"></script>
   <script src="assets/city-singapore.js?v=20261208"></script>
   <script src="../catalog.js"></script>
-  <script src="locations.js"></script>
-  <script src="catalog-adapter.js"></script>
-  <script src="app.js?v=20261227y"></script>
+  <script src="locations.js?v=20261219province2"></script>
+  <script src="catalog-adapter.js?v=20261219province2"></script>
+  <script src="app.js?v=20261219province2"></script>
 </body>
 </html>

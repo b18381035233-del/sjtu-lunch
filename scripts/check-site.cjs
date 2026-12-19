@@ -52,7 +52,28 @@ for (const unit of units) {
   assert(unit.coord.length===2 && unit.coord.every(Number.isFinite),unit.name);
   assert(site.LUNCH_DATA.countries.some(c=>c.id===unit.countryId),unit.name);
   assert.equal(unit.lectureIds.length,new Set(unit.lectureIds).size,unit.name);
+  // Every speaker unit must carry a province-level region (province key, display name, English name, code).
+  assert(unit.province && unit.provinceName && unit.provinceShort && unit.provinceEn && unit.provinceCode,unit.name);
 }
+// Province-level speaker totals: each province groups its units and counts distinct speakers.
+const provinceSummary=site.LUNCH_DATA.provinces;
+assert(provinceSummary.length>0,'Province summary missing');
+assert.equal(new Set(provinceSummary.map(p=>p.id)).size,provinceSummary.length,'Repeated province ids');
+for (const prov of provinceSummary) {
+  const provUnits=site.LUNCH_DATA.institutions.filter(u=>`${u.countryId}:${u.province}`===prov.id);
+  assert.equal(prov.unitCount,provUnits.length,prov.id);
+  assert.equal(prov.speakerCount,new Set(provUnits.flatMap(u=>u.speakerNames)).size,prov.id);
+  assert(prov.speakerCount>0,prov.id);
+  assert.equal(prov.countryId,provUnits[0].countryId,prov.id);
+}
+// Non-China provinces drawn on the globe need a matching feature in the world-admin1 map.
+const registeredMaps={};
+vm.runInNewContext(file('public/atlas/assets/admin1.js'),{window:{echarts:{registerMap:(name,geo)=>registeredMaps[name]=geo}},echarts:{registerMap:(name,geo)=>registeredMaps[name]=geo}},{filename:'admin1.js',timeout:3000});
+const admin1Names=new Set((registeredMaps['world-admin1']?.features||[]).map(f=>f.properties.name));
+for (const prov of provinceSummary.filter(p=>p.countryId!=='china')) {
+  assert(admin1Names.has(prov.province),'Missing admin1 feature for '+prov.province);
+}
+assert.equal(site.LUNCH_DATA.meta.provinceCount,provinceSummary.length);
 for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','public/atlas/institution.html']) {
   for (const [,url] of file(name).matchAll(/(?:href|src)="([^"#?]+)[^"]*"/g)) {
     if (/^https?:/.test(url)) continue;
@@ -61,10 +82,9 @@ for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','
 }
 
 
-// Guide playback must be silent, including browsers that ignore muted autoplay.
+// Guide video loops stay video-only; the guide intro voice lives next to them as a separate file.
 const guideDir='public/guide/assets/';
-assert(!fs.readdirSync(guideDir).some(name=>/\.(wav|mp3|ogg|m4a)$/i.test(name)));
-assert(!/new Audio\(|<audio|playIntroVoice/.test(file('public/guide/components/mascot.js')));
+asset('guide/assets/intro_voice.wav');
 for (const name of ['mascot_btn.mp4','anim_bow.mp4','anim_search.mp4']) {
   const media=fs.readFileSync(guideDir+name);
   assert(media.includes('vide') && !media.includes('soun'),name+' must contain video only');
