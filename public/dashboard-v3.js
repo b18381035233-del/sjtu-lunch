@@ -789,7 +789,7 @@
   function syncRibbonLoop(){
     const ribbon=$('#speakerRibbon'),cards=ribbon._ribbonCards;
     const setArrows=on=>{
-      ['#ribbonPrev','#ribbonNext','#ribbonArrows'].forEach(s=>{const el=$(s);if(el)el.hidden=!on;});
+      ['#ribbonPrev','#ribbonNext'].forEach(s=>{const el=$(s);if(el)el.hidden=!on;});
     };
     if(!cards){
       ribbon.querySelector('.ribbon-clone')?.remove();

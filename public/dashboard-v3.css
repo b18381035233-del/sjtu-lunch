@@ -401,17 +401,16 @@ body.intro-open{overflow:hidden}
 
 /* 2026-12-20：讲者横栏放得下时只保留单份头像，不再展示重复的滚动克隆区 */
 .ribbon-clone{gap:inherit}
-.ribbon-next[hidden],.ribbon-prev[hidden],.ribbon-arrows[hidden]{display:none}
+.ribbon-next[hidden],.ribbon-prev[hidden]{display:none}
 /* 讲者横栏：无缝循环滚动，手动拖动到边缘时不触发浏览器返回手势 */
 .ribbon-portraits{overscroll-behavior-x:contain;scroll-behavior:auto}
-/* 讲者横栏：左右箭头与按住讲者拖动（滚轮/滚动条/触摸仍可用） */
-.ribbon-arrows{display:flex;align-items:center;gap:4px;flex:none}
+/* 讲者横栏：左箭头在讲者左侧、右箭头在讲者右侧；按住箭头快滑与按住讲者拖动（滚轮/滚动条/触摸仍可用） */
 .ribbon-next,.ribbon-prev{flex:none;width:26px;height:32px;font-size:22px;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
 .ribbon-portraits.can-slide{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ribbon-portraits.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .ribbon-portraits.is-dragging .ribbon-person{pointer-events:none}
 .ribbon-portraits.is-dragging .ribbon-image{transform:none;transition:none}
-@media(max-width:800px){.ribbon-arrows{display:none}}
+@media(max-width:800px){.ribbon-next,.ribbon-prev{display:none}}
 .map-lecture.is-focus{opacity:1!important;r:5.4;stroke:var(--solid);stroke-width:2}
 .spotlight.syncing{animation:spotlight-sync .55s ease-out}
 @keyframes spotlight-sync{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 42%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
