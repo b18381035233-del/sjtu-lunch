@@ -21,8 +21,11 @@
   background-repeat:no-repeat;
   background-size:600% 400%;
   background-position:0 0;
-  transition:opacity .12s linear}
+  transform-origin:50% 100%;
+  transition:opacity .12s linear,transform .2s ease-out}
 .pet-sprite.ghost{opacity:0}
+/* 被往左拽时整体镜像，让人物朝向和拖动方向一致 */
+#petWrap.face-left .pet-sprite{transform:scaleX(-1)}
 #petWrap.no-sheet .pet-sprite{
   background-image:url("../assets/cover_mascot.png");
   background-size:contain;background-position:center bottom;image-rendering:pixelated}

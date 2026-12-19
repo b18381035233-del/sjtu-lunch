@@ -55,7 +55,7 @@
     front: 0, left1: 0, left2: 0, right1: 0, right2: 0,
     up: 0, down: 0, tap: 0, away: 0, side: 0, sigh: 0,
     arms: 0, tablet: 0, sleepy: -1, crouch: 0, back: 0,
-    stretch: 0, drag1: 3, drag2: 1.5, drag3: 3.5,
+    stretch: 0, drag1: 0, drag2: 0, drag3: 0,
     annoyed: 0, shy: 0, happy: 0
   };
   var IDLE_POOL = ["front", "front", "arms", "tablet", "sleepy", "back", "crouch", "stretch", "up", "happy"];
@@ -64,7 +64,8 @@
   var S = {
     on: false, ready: false, pose: "front", dragging: false,
     lookTilt: 0, lookX: 0, idx: { idle: 0, click: 0, drag: 0 },
-    tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0
+    tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0,
+    face: 1, svx: 0, svy: 0, poseAt: 0
   };
   var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
@@ -131,6 +132,12 @@
   function backToFront() {
     clearTimeout(S.poseTimer);
     setPose("front");
+    /* 落地后才恢复成默认朝向，避免拖动中途被镜像回来 */
+    setTimeout(function () {
+      if (S.dragging) return;
+      S.face = 1;
+      if (wrap) wrap.classList.remove("face-left");
+    }, 220);
   }
 
   function say(text, ms) {
@@ -210,7 +217,7 @@
         S.dragging = true;
         wrap.classList.add("dragging");
         wrap.style.transition = "none";
-        setPose("drag2");
+        setPose("drag2", { force: true });
       }
       if (!S.dragging) return;
       S.moved = Math.max(S.moved, dist);
@@ -228,12 +235,28 @@
       var vy = (e.clientY - S.lastY) / dt * 16;
       S.lastX = e.clientX; S.lastY = e.clientY; S.lastT = now;
 
-      if (vy < -7) setPose("drag3");
-      else if (Math.abs(vx) > 6) setPose("drag1");
-      else setPose("drag2");
+      /* 平滑速度，避免一抖就换姿态 */
+      S.svx = S.svx * 0.65 + vx * 0.35;
+      S.svy = S.svy * 0.65 + vy * 0.35;
 
-      S.lookTilt = clamp(vy * 0.15, -2.5, 2.5);
-      S.lookX = clamp(vx * 0.12, -3, 3);
+      /* 被往哪边拽，就朝哪边侧过去（镜像不是翻转姿势，而是换朝向） */
+      if (Math.abs(S.svx) > 2.2 && now - S.poseAt > 120) {
+        var want = S.svx < 0 ? -1 : 1;
+        if (want !== S.face) {
+          S.face = want;
+          wrap.classList.toggle("face-left", S.face < 0);
+        }
+      }
+
+      var next = (S.svy < -6.5) ? "drag3" : (Math.abs(S.svx) > 4.5 ? "drag1" : "drag2");
+      if (next !== S.pose && now - S.poseAt > 130) {
+        S.poseAt = now;
+        setPose(next);
+      }
+
+      /* 位移滞后：拖得越急，人物越往反方向落在手后面，看起来才有重量 */
+      S.lookTilt = clamp(S.svy * 0.14 + S.svx * 0.18, -3, 3);
+      S.lookX = clamp(-S.svx * 0.75, -9, 9);
       applyTransform();
     });
 
@@ -246,7 +269,7 @@
         S.dragging = false;
         wrap.classList.remove("dragging");
         wrap.style.transition = "";
-        S.lookTilt = 0; S.lookX = 0;
+        S.lookTilt = 0; S.lookX = 0; S.svx = 0; S.svy = 0;
         setPose("drag2", { force: true });
         S.poseTimer = setTimeout(backToFront, 300);
         if (Math.random() < 0.55) say(pick("drag"), 3000);
