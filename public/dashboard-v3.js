@@ -47,14 +47,79 @@
     speakerBio: 8,
     speakerRole: 6,
   };
+  const pinyinFn = window.pinyinPro && window.pinyinPro.pinyin ? window.pinyinPro.pinyin : null;
+  const pinyinCache = new Map();
+  function compactForMatch(value) {
+    return String(value || '').toLocaleLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
+  }
+  function toPinyinText(value) {
+    if (!pinyinFn) return '';
+    const key = String(value || '');
+    if (!key) return '';
+    if (pinyinCache.has(key)) return pinyinCache.get(key);
+    try {
+      const result = compactForMatch(pinyinFn(key, { toneType: 'none', type: 'array' }).join(''));
+      pinyinCache.set(key, result);
+      return result;
+    } catch {
+      pinyinCache.set(key, '');
+      return '';
+    }
+  }
+  function editDistance(left, right) {
+    const a = Array.from(left);
+    const b = Array.from(right);
+    let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 0; i < a.length; i++) {
+      const current = [i + 1];
+      for (let j = 0; j < b.length; j++) {
+        current[j + 1] = Math.min(
+          previous[j + 1] + 1,
+          current[j] + 1,
+          previous[j] + (a[i] === b[j] ? 0 : 1),
+        );
+      }
+      previous = current;
+    }
+    return previous[b.length];
+  }
+  function fuzzyMatch(token, candidate) {
+    if (!token || !candidate || token.length < 3 || candidate.length < 3) return false;
+    const maxDistance = token.length <= 4 ? 1 : 2;
+    const words = candidate.split(' ').filter(word => word.length >= 3);
+    return [candidate, ...words].some(word => {
+      if (word[0] !== token[0]) return false;
+      if (Math.abs(word.length - token.length) > maxDistance) return false;
+      const distance = editDistance(token, word);
+      if (distance <= 1) return true;
+      return distance === 2 && token.slice(0, 3) === word.slice(0, 3);
+    });
+  }
+  function fieldPinyin(field) {
+    if (field.py === undefined) field.py = toPinyinText(field.raw);
+    return field.py;
+  }
+  const makeSearchField = (type, raw) => {
+    const text = String(raw || '');
+    const lower = text.toLocaleLowerCase();
+    return {
+      type,
+      weight: SEARCH_FIELD_WEIGHTS[type],
+      raw: text,
+      text: lower,
+      compact: compactForMatch(text),
+      fuzzyText: lower.replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim(),
+      py: undefined,
+    };
+  };
   const searchFields = new Map(events.map(e => [e.id, [
-    { type: 'title', weight: SEARCH_FIELD_WEIGHTS.title, text: String(e.title || '').toLocaleLowerCase() },
-    { type: 'speaker', weight: SEARCH_FIELD_WEIGHTS.speaker, text: String(e.speaker || '').toLocaleLowerCase() },
-    { type: 'categories', weight: SEARCH_FIELD_WEIGHTS.categories, text: (e.categories || []).join(' ').toLocaleLowerCase() },
-    { type: 'summary', weight: SEARCH_FIELD_WEIGHTS.summary, text: String(e.summary || '').toLocaleLowerCase() },
-    { type: 'videoTitle', weight: SEARCH_FIELD_WEIGHTS.videoTitle, text: String(e.videoTitle || '').toLocaleLowerCase() },
-    { type: 'speakerBio', weight: SEARCH_FIELD_WEIGHTS.speakerBio, text: String(e.speakerBio || '').toLocaleLowerCase() },
-    { type: 'speakerRole', weight: SEARCH_FIELD_WEIGHTS.speakerRole, text: String(e.speakerRole || '').toLocaleLowerCase() },
+    makeSearchField('title', e.title),
+    makeSearchField('speaker', e.speaker),
+    makeSearchField('categories', (e.categories || []).join(' ')),
+    makeSearchField('summary', e.summary),
+    makeSearchField('videoTitle', e.videoTitle),
+    makeSearchField('speakerBio', e.speakerBio),
+    makeSearchField('speakerRole', e.speakerRole),
   ].filter(field => field.text)]));
   const CJK_RE = /[\u4e00-\u9fff]/;
   const ALIAS_KEYS = Object.keys(SEARCH_ALIASES)
@@ -115,6 +180,21 @@
     if (!queryGroupCache.has(key)) queryGroupCache.set(key, key ? buildQueryGroups(key) : []);
     return queryGroupCache.get(key);
   }
+  function fieldScore(field, term, direct) {
+    const compactTerm = compactForMatch(term);
+    if (termMatches(field.text, term)) {
+      let score = field.weight * (direct ? 1 : 0.45);
+      if (direct && field.text === term) score += field.type === 'title' ? 60 : field.type === 'speaker' ? 50 : 10;
+      return score;
+    }
+    if (!direct) return 0;
+    const shortLatin = compactTerm.length <= 2 && !CJK_RE.test(compactTerm);
+    if (shortLatin) return 0;
+    const py = fieldPinyin(field);
+    if (py && (py === compactTerm || py.startsWith(compactTerm))) return field.weight * 0.6;
+    if (fuzzyMatch(compactTerm, field.fuzzyText)) return field.weight * 0.2;
+    return 0;
+  }
   function scoreRow(row, groups) {
     const fields = searchFields.get(row.id) || [];
     let total = 0;
@@ -125,10 +205,9 @@
         const term = group[index];
         const direct = index === 0;
         for (const field of fields) {
-          if (!termMatches(field.text, term)) continue;
+          const score = fieldScore(field, term, direct);
+          if (!score) continue;
           if (direct) directHit = true;
-          let score = field.weight * (direct ? 1 : 0.45);
-          if (direct && field.text === term) score += field.type === 'title' ? 60 : field.type === 'speaker' ? 50 : 10;
           if (score > best) best = score;
         }
       }
@@ -647,8 +726,8 @@
     const baseHint=()=>{
       const n=filteredRows().filter(row=>row.bvid).length;
       return n
-        ? `现在有 ${n} 场能回放。搜讲者、题目、主题，或用空格分隔多个关键词。`
-        : '现在没有能回放的场次。搜讲者、题目、主题，或用空格分隔多个关键词。';
+        ? `现在有 ${n} 场能回放。搜讲者、题目、主题，或用空格分隔多个关键词；支持拼音与模糊匹配。`
+        : '现在没有能回放的场次。搜讲者、题目、主题，或用空格分隔多个关键词；支持拼音与模糊匹配。';
     };
     const countSearch=query=>{
       if(!query.trim())return 0;

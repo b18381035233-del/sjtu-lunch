@@ -16,7 +16,8 @@
   <script src="public/lecture-notes.js?v=20261213h" defer></script>
   <script src="public/speaker-photos.js?v=20261213g" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
-  <script src="public/dashboard-v3.js?v=20261219a" defer></script>
+  <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
+  <script src="public/dashboard-v3.js?v=20261219c" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -59,7 +60,7 @@
       <button class="theme-switch tool" id="musicToggle" title="开关背景音乐" aria-pressed="false">音乐 关</button>
       <button class="theme-switch" id="topThemeToggle" aria-label="切换深色主题" title="切换深色主题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg><span>深色</span></button><button class="text-button top-watch" id="topWatch">观看回放</button><button class="outline-button" id="allRecords">全部记录</button></div></header>
   <div class="filterbar glass">
-    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索标题、讲者、主题、摘要；可用空格分隔多个关键词" aria-label="搜索标题、讲者、主题或摘要，支持多关键词与别名扩展"><kbd>/</kbd></label>
+    <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索标题、讲者、主题、摘要；支持拼音、模糊与多关键词" aria-label="搜索标题、讲者、主题或摘要，支持多关键词、别名、拼音和模糊匹配"><kbd>/</kbd></label>
     <label class="select-field"><span>学期</span><select id="term" aria-label="筛选学期"><option value="">全部学期</option></select></label>
     <label class="select-field scope-field"><span>范围</span><select id="scope" aria-label="选择数据范围"><option value="linked">附出处的记录</option><option value="all">全部记录（含旧记录）</option><option value="pending">出处不足及占位</option></select></label>
   </div>
@@ -141,7 +142,7 @@
   <div class="guide-recs-head"><span>AI 推荐 · 随机几场</span><button type="button" id="guideSwap">换一批 <b id="guideSwapCount">1</b></button></div>
   <div class="guide-recs" id="guideRecs" aria-live="polite" aria-label="AI 随机推荐的午餐会"></div>
   <form class="guide-search" id="guideSearchForm" role="search">
-    <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目或主题；可用空格分隔多个关键词" aria-label="搜索讲座，支持多关键词"></label>
+    <label class="guide-search-field" for="guideSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="guideSearch" type="search" autocomplete="off" placeholder="搜讲者、题目或主题；支持拼音、模糊与多关键词" aria-label="搜索讲座，支持多关键词、拼音和模糊匹配"></label>
     <button type="submit" class="outline-button">搜索</button>
   </form>
   <div class="guide-suggestions" id="guideSuggestions" aria-label="可以试这些词"></div>
