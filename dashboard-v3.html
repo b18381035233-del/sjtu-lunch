@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261215k">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219e">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219a">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261219b">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
   <script defer src="public/guide/components/pet.js?v=20261219e"></script>
   <script defer src="public/guide/components/mascot.js?v=20261215k"></script>
@@ -19,7 +19,7 @@
   <script src="public/speaker-photos.js?v=20261213g" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
   <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="public/dashboard-v3.js?v=20261219a" defer></script>
+  <script src="public/dashboard-v3.js?v=20261219b" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -77,15 +77,14 @@
         <div class="panel-heading atlas-heading">
           <div><span class="eyebrow">主题与时间</span><h2>七个主题的交叉与走势</h2></div>
           <div class="atlas-tools">
-            <div class="segmented atlas-sub" id="atlasSub" role="group" aria-label="热力图统计方式" hidden>
+            <div class="segmented atlas-sub" id="atlasSub" role="group" aria-label="时间表统计方式" hidden>
               <button class="active" data-heat="count" aria-pressed="true">场次</button>
               <button data-heat="share" aria-pressed="false">学期内占比</button>
             </div>
             <div class="segmented atlas-tabs" id="atlasTabs" role="tablist" aria-label="切换图表类型">
               <button class="active" data-atlas="network" role="tab" aria-selected="true" aria-controls="atlasStage">交叉网络</button>
-              <button data-atlas="heat" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">热力图</button>
+              <button data-atlas="heat" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">时间表</button>
               <button data-atlas="line" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">折线图</button>
-              <button data-atlas="table" role="tab" aria-selected="false" aria-controls="atlasStage" tabindex="-1">时间表</button>
             </div>
           </div>
         </div>

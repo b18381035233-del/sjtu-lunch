@@ -295,7 +295,6 @@ body.intro-open{overflow:hidden}
 .note-links small{font-size:10px;letter-spacing:.08em;color:var(--muted)}
 .note-links .note-event{font-size:12px}
 .note-links a{margin-top:0!important}
-
 /* —— 2026-12-19：合并“主题与时间”到研究总览，新增整合图表与主题手记 —— */
 .overview-grid{align-items:stretch}
 .overview-grid .notebook{margin:0}
@@ -307,41 +306,17 @@ body.intro-open{overflow:hidden}
 .atlas-stage .topic-map{height:330px;margin:4px 0 8px}
 .atlas-stage .heatmap{margin-top:16px;margin-bottom:4px}
 .atlas-stage .heat-reading{margin-top:4px}
+.atlas-stage .ridge-chart{margin-top:2px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.atlas-stage .ridge-chart svg{min-width:560px}
+.atlas-stage .ridge-band .line-point{cursor:pointer;transition:r .15s}
+.atlas-stage .ridge-band .line-point:hover,.atlas-stage .ridge-band .line-point:focus{r:5.6}
+.atlas-stage .ridge-band .line-point.is-zero{pointer-events:none}
+.atlas-stage .ridge-band.is-hover .ridge-fill{opacity:.75}
+.atlas-stage .ridge-band text:focus-visible{text-decoration:underline}
 .atlas-focus{margin-top:14px}
 .atlas-focus .atlas-jump{display:inline-block;margin-top:7px;font-size:12px;color:var(--blue);font-weight:550}
 .atlas-focus .atlas-jump:hover{text-decoration:underline}
 .atlas-panel .chart-footnote{margin-top:10px}
-.line-chart{width:100%;margin-top:6px;overflow-x:auto}
-.line-chart svg{width:100%;height:auto;display:block;overflow:visible;min-width:540px}
-.line-series .line-point{cursor:pointer;transition:r .15s,opacity .15s}
-.line-series .line-point:hover,.line-series .line-point:focus{r:5.6;opacity:1!important}
-.line-series.is-dim .line-point{pointer-events:none}
-.line-series.hover-on path{stroke-width:3}
-.line-series .line-point.is-focus{stroke:var(--solid);stroke-width:2}
-.line-legend{margin-top:8px}
-.time-table-wrap{overflow-x:auto;margin-top:12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.time-table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px}
-.time-table th,.time-table td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.time-table thead th{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--blue) 26%,var(--line))}
-.time-table tbody tr{transition:background .15s;cursor:pointer}
-.time-table tbody tr:hover,.time-table tbody tr.is-active{background:color-mix(in srgb,var(--blue) 6%,transparent)}
-.time-table tbody tr:last-child th,.time-table tbody tr:last-child td{border-bottom:0}
-.time-table .table-term{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap}
-.time-table .table-term:hover{color:var(--blue)}
-.table-total{font-family:'Segoe UI Variable Text','Segoe UI',var(--ui);font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.table-total small{font-size:10px;font-weight:400;color:var(--muted);margin-left:2px}
-.table-chips{display:flex;flex-wrap:wrap;gap:4px}
-.table-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--topic) 32%,var(--line));background:color-mix(in srgb,var(--topic) 7%,var(--solid));color:var(--text);border-radius:14px;padding:2px 7px;font-size:10.5px;white-space:nowrap;transition:border-color .15s,background .15s}
-.table-chip i{width:5px;height:5px;border-radius:50%;background:var(--topic);flex:none}
-.table-chip b{font-weight:650;color:var(--topic)}
-.table-chip:hover,.table-chip:focus-visible{border-color:var(--topic);background:color-mix(in srgb,var(--topic) 15%,var(--solid));outline:none}
-.table-sample{border:0;background:none;padding:0;text-align:left;color:var(--text);font:inherit;font-size:12px;line-height:1.6;display:block}
-.table-sample small{display:block;font-size:10px;color:var(--muted);margin-bottom:1px}
-.table-sample:hover span,.table-sample:focus-visible span{color:var(--blue)}
-.table-sample:focus-visible{outline:none}
-.table-action{white-space:nowrap}
-.table-action .text-button{font-size:11px;color:var(--blue)}
-.table-none{color:var(--soft);font-size:11px}
 .pair-panel{display:flex;flex-direction:column}
 .pair-panel .pair-list{gap:13px;margin:14px 0 8px}
 .pair-panel .chart-footnote{display:block;margin-top:auto}
@@ -379,8 +354,6 @@ body.intro-open{overflow:hidden}
 @media(max-width:480px){
   .atlas-heading{gap:8px}
   .atlas-tabs button{font-size:10px;padding:5px 8px}
-  .time-table{min-width:560px}
-  .line-chart svg{min-width:500px}
   #noteContent article p,#noteContent .note-intro{font-size:13px}
   #noteContent .note-actions .outline-button{width:100%}
 }

@@ -330,8 +330,8 @@
   }
   function pairs(rows){ const list=[];topics.forEach((a,i)=>topics.slice(i+1).forEach(b=>{const count=rows.filter(e=>e.categories.includes(a)&&e.categories.includes(b)).length;if(count)list.push({a,b,count});}));return list.sort((a,b)=>b.count-a.count||a.a.localeCompare(b.a)); }
   function hash(text){let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-  // ——— 主题与时间：整合图表（交叉网络 / 热力图 / 折线图 / 时间表） ———
-  const atlasModes = ['network','heat','line','table'];
+  // ——— 主题与时间：整合图表（交叉网络 / 时间表 / 折线图） ———
+  const atlasModes = ['network','heat','line'];
   function atlasRows(){ return chartRows().filter(e=>!state.videoOnly||e.bvid); }
   function jumpToLectures(patch, message){
     update({query:'',scope:'linked',videoOnly:false,...patch}, message);
@@ -361,9 +361,8 @@
     const stage=$('#atlasStage');
     stage.className='atlas-stage mode-'+mode;
     if(mode==='network') stage.innerHTML='<div class="topic-map" id="topicMap" role="group" aria-label="七个主题的交叉与讲座关系图"></div><div id="topicLegend" class="topic-legend"></div>';
-    else if(mode==='heat') stage.innerHTML='<div class="heat-reading"><p class="chart-intro" id="heatDescription"></p><div id="heatScale" class="heat-scale" aria-label="热力图统一色阶"></div></div><div id="heatmap" class="heatmap"></div>';
-    else if(mode==='line') stage.innerHTML='<div id="lineChart" class="line-chart"></div><div id="lineLegend" class="topic-legend line-legend"></div>';
-    else stage.innerHTML='<div id="timeTable" class="time-table-wrap"></div>';
+    else if(mode==='heat') stage.innerHTML='<div class="heat-reading"><p class="chart-intro" id="heatDescription"></p><div id="heatScale" class="heat-scale" aria-label="时间表统一色阶"></div></div><div id="heatmap" class="heatmap"></div>';
+    else stage.innerHTML='<div id="lineChart" class="ridge-chart"></div>';
   }
   function renderAtlas(){
     const mode = atlasModes.includes(state.atlas) ? state.atlas : 'network';
@@ -371,8 +370,7 @@
     atlasShell(mode);
     if(mode==='network') paintNetwork();
     else if(mode==='heat') paintHeatmap();
-    else if(mode==='line') paintLine();
-    else paintTable();
+    else paintLine();
   }
   function paintNetwork(){
     const rows=atlasRows().filter(e=>(!state.term||e.term===state.term));
@@ -456,9 +454,9 @@
     const palette=dark?['#25394a','#294757','#30586a','#3d6b80','#56869b','#7aa1b5','#b2cbdc']:['#f3f6f8','#e6eef2','#d3e3e9','#b4cedb','#91b2c8','#698da9','#426683'];
     const shade=ratio=>palette[Math.min(6,Math.max(0,Math.ceil(ratio*6)))];
     $('#atlasSub').hidden=false;
-    $('#atlasIntro').textContent='横向读时间，纵向比主题。每格数字是该学期收录的主题场次，可切换“场次 / 学期内占比”，所有格子共用同一套色阶；悬停看示例，点击格子筛选，再用下方按钮进入讲座目录。';
+    $('#atlasIntro').textContent='横向读学期，纵向看主题。每一格是该主题在该学期收录的场次，可切换“场次 / 学期内占比”，所有格子共用同一套色阶；悬停看示例，点击格子筛选，再用下方按钮进入讲座目录。';
     $('#heatScale').innerHTML='<span>少</span>'+palette.map(c=>`<i style="background:${c}"></i>`).join('')+`<span>${state.heat==='count'?peak+' 场':'100%'}</span>`;
-    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题与${terms.length}个学期的热力矩阵，统一${state.heat==='count'?'场次':'占比'}色阶"><rect id="crossRow" class="cross-line" x="0" y="0" width="${width}" height="${ch}" rx="7"/><rect id="crossCol" class="cross-line" x="0" y="0" width="${cw}" height="${height}" rx="7"/>`;
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题与${terms.length}个学期的场次时间表，统一${state.heat==='count'?'场次':'占比'}色阶"><rect id="crossRow" class="cross-line" x="0" y="0" width="${width}" height="${ch}" rx="7"/><rect id="crossCol" class="cross-line" x="0" y="0" width="${cw}" height="${height}" rx="7"/>`;
     svg+='<text x="7" y="23" fill="var(--muted)" font-size="10">编辑主题</text><text x="7" y="43" fill="var(--soft)" font-size="9">主题数可交叉</text>';
     terms.forEach((term,j)=>{
       const x=left+j*cw+cw/2,selected=state.term===term;
@@ -481,7 +479,7 @@
     const cells=[...$('#heatmap').querySelectorAll('.heat-cell')];
     const cellItem=el=>{
       const term=el.dataset.heatTerm,topic=el.dataset.heatTopic,list=rows.filter(r=>r.term===term&&r.categories.includes(topic));
-      return {data:{label:`${topic} · ${term}`,sub:'热力图单元格 · 点击格子筛选',value:Number(el.dataset.count),unit:`场 · 占该学期 ${el.dataset.share}%`,sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term,topics:[topic]}};
+      return {data:{label:`${topic} · ${term}`,sub:'时间表单元格 · 点击格子筛选',value:Number(el.dataset.count),unit:`场 · 占该学期 ${el.dataset.share}%`,sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term,topics:[topic]}};
     };
     const selected=cells.find(el=>el.dataset.heatTerm===state.term&&state.topics.includes(el.dataset.heatTopic));
     const example=cells.slice().sort((a,b)=>Number(b.dataset.count)-Number(a.dataset.count)||termNumber(b.dataset.heatTerm)-termNumber(a.dataset.heatTerm))[0];
@@ -497,83 +495,60 @@
   }
   function paintLine(){
     const rows=atlasRows();
-    const width=860,height=372,left=46,right=838,top=30,bottom=318;
-    const stepX=(right-left)/Math.max(1,terms.length-1);
+    const width=850,height=396,left=113,right=815,step=(right-left)/Math.max(1,terms.length-1),gap=49,first=58,amp=36;
     const values=topics.map(t=>terms.map(term=>rows.filter(e=>e.term===term&&e.categories.includes(t)).length));
     const peak=Math.max(1,...values.flat());
-    const tick=peak<=5?1:2;
-    const yMax=Math.max(4,Math.ceil(peak/tick)*tick);
-    const y=value=>bottom-value/yMax*(bottom-top);
-    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题逐学期场次折线图，共用纵轴最大${yMax}场"><defs>`;
-    topics.forEach((t,i)=>svg+=`<linearGradient id="line-fill-${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color(t)}" stop-opacity=".14"/><stop offset="1" stop-color="${color(t)}" stop-opacity="0"/></linearGradient>`);
+    const baseLast=first+gap*(topics.length-1);
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="七个主题逐学期场次折线图，每个主题一条平滑曲线并共用刻度，峰值${peak}场"><defs>`;
+    topics.forEach((t,i)=>svg+=`<linearGradient id="ridge-fill-${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color(t)}" stop-opacity=".36"/><stop offset="1" stop-color="${color(t)}" stop-opacity=".03"/></linearGradient>`);
     svg+='</defs>';
-    svg+=`<text x="${right}" y="14" text-anchor="end" fill="var(--muted)" font-size="10">统一纵轴 · 峰值 ${peak} 场</text>`;
-    for(let v=0;v<=yMax;v+=tick){const yy=y(v);svg+=`<line x1="${left}" y1="${yy}" x2="${right}" y2="${yy}" stroke="var(--grid)" stroke-width="${v===0?1:.7}" stroke-dasharray="${v===0?'0':'2 5'}"/><text x="${left-9}" y="${yy+3.5}" text-anchor="end" fill="var(--muted)" font-size="10">${v}</text>`;}
-    terms.forEach((term,j)=>{const x=left+j*stepX,on=state.term===term;svg+=`<line x1="${x}" y1="${top-4}" x2="${x}" y2="${bottom}" stroke="${on?'var(--blue)':'var(--grid)'}" stroke-width="${on?1.3:.6}" stroke-dasharray="${on?'0':'2 5'}" opacity="${on?.55:.75}"/><text x="${x}" y="${bottom+22}" text-anchor="middle" fill="${on?'var(--blue)':'var(--muted)'}" font-size="10.5" font-weight="${on?650:400}">${term}</text>`;});
+    svg+=`<text x="${right}" y="14" text-anchor="end" fill="var(--muted)" font-size="10">统一尺度 · 峰值 ${peak} 场</text>`;
+    terms.forEach((term,j)=>{
+      const x=left+j*step,on=state.term===term;
+      svg+=`<line x1="${x}" y1="24" x2="${x}" y2="${baseLast+8}" stroke="${on?'var(--blue)':'var(--grid)'}" stroke-width="${on?1.3:.7}" stroke-dasharray="${on?'0':'2 5'}" opacity="${on?.6:.8}"/><text x="${x}" y="${baseLast+28}" text-anchor="middle" fill="${on?'var(--blue)':'var(--muted)'}" font-size="10.5" font-weight="${on?650:400}">${term}</text>`;
+    });
     topics.forEach((t,i)=>{
-      const dim=state.topics.length>0&&!state.topics.includes(t),on=state.topics.includes(t);
-      const pts=values[i].map((n,j)=>[left+j*stepX,y(n)]);
-      const line=pts.map((p,j)=>`${j?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-      svg+=`<g class="line-series${dim?' is-dim':''}${on?' is-on':''}" data-line-series="${esc(t)}"><path d="${line} L${right},${bottom} L${left},${bottom} Z" fill="url(#line-fill-${i})" opacity="${dim?.22:.8}"/><path d="${line}" fill="none" stroke="${color(t)}" stroke-width="${on?2.8:2}" stroke-linecap="round" stroke-linejoin="round" opacity="${dim?.22:1}"/>`;
-      values[i].forEach((n,j)=>{if(!n)return;const x=left+j*stepX,yy=y(n),focusDot=state.term===terms[j]&&on;svg+=`<circle class="line-point${focusDot?' is-focus':''}" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${focusDot?5:3.4}" fill="${color(t)}" stroke="var(--solid)" stroke-width="1.4" data-line-topic="${esc(t)}" data-line-term="${terms[j]}" data-value="${n}" tabindex="0" role="button" aria-label="${terms[j]}，${t}，${n}场" opacity="${dim?.25:1}"><title>${terms[j]} · ${t} · ${n} 场</title></circle>`;});
+      const y=first+i*gap,dim=state.topics.length>0&&!state.topics.includes(t),on=state.topics.includes(t),v=values[i];
+      let line=`M${left},${(y-v[0]/peak*amp).toFixed(1)}`;
+      for(let j=1;j<terms.length;j++){
+        const x=left+j*step,prev=x-step,py=y-v[j-1]/peak*amp,ny=y-v[j]/peak*amp;
+        line+=` C${(prev+step/3).toFixed(1)},${py.toFixed(1)} ${(x-step/3).toFixed(1)},${ny.toFixed(1)} ${x.toFixed(1)},${ny.toFixed(1)}`;
+      }
+      svg+=`<g class="ridge-band${dim?' is-dim':''}${on?' is-on':''}" data-band-topic="${esc(t)}" opacity="${dim?.26:1}">`;
+      svg+=`<text x="0" y="${y+4}" fill="${color(t)}" font-size="12" font-weight="550" data-topic="${esc(t)}" tabindex="0" role="button" style="cursor:pointer">${esc(t)}</text>`;
+      svg+=`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="${color(t)}" stroke-opacity=".32" stroke-width=".8"/>`;
+      svg+=`<path class="ridge-fill" d="${line} L${right},${y} L${left},${y} Z" fill="url(#ridge-fill-${i})"/>`;
+      svg+=`<path d="${line}" fill="none" stroke="${color(t)}" stroke-width="${on?2.6:2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      v.forEach((n,j)=>{
+        const x=left+j*step,py=y-n/peak*amp,focusDot=state.term===terms[j]&&on&&n>0;
+        svg+=`<circle class="line-point${n?'':' is-zero'}${focusDot?' is-focus':''}" cx="${x.toFixed(1)}" cy="${py.toFixed(1)}" r="${focusDot?5:(n?3.2:2.4)}" fill="${n?color(t):'var(--solid)'}" stroke="${n?'var(--solid)':color(t)}" stroke-width="${n?1.1:1}" data-line-topic="${esc(t)}" data-line-term="${terms[j]}" data-value="${n}" tabindex="${n?0:-1}" role="button" aria-label="${terms[j]}，${t}，${n}场"><title>${terms[j]} · ${t} · ${n} 场</title></circle>`;
+      });
       svg+='</g>';
     });
     svg+='</svg>';
-    $('#lineChart').innerHTML=svg;
-    $('#lineLegend').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" style="--topic:${color(t)}" data-topic="${esc(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${esc(t)}<strong>${rows.filter(e=>e.categories.includes(t)).length}</strong></button>`).join('');
-    bindTopics($('#lineLegend'));
-    $('#atlasIntro').textContent='七条折线分别代表七个主题：横轴是学期，纵轴是该学期收录的场次，各主题共用同一刻度。悬停看某一点，点击数据点选中并筛选，再用下方按钮进入讲座目录；带多个标签的讲座会在多条线上各计一次。';
-    $('#atlasFootnote').textContent=`统一纵轴 0—${yMax} 场 · 峰值 ${peak} 场 · ${terms.length} 个已收录学期 · 0 或空缺表示该学期未收录此主题`;
+    const chart=$('#lineChart');chart.innerHTML=svg;
+    $('#atlasIntro').textContent='七个主题各占一条横向基线，每一行是一条平滑的场次曲线：山峰越高，说明这个主题在该学期收录的讲座越多。七条曲线共用同一高度刻度、彼此分开，悬停看数据点，点击数据点筛选，再用下方按钮进入讲座目录。';
+    $('#atlasFootnote').textContent=`统一尺度 0—${peak} 场 · ${terms.length} 个已收录学期 · 曲线只连接离散学期，0 表示该学期未收录此主题 · 多标签讲座会在多条线上各计一次`;
     $('#atlasJumpAll').textContent='进入讲座目录 →';
     const pointItem=(topic,term)=>{
       const list=rows.filter(e=>e.term===term&&e.categories.includes(topic));
       const total=rows.filter(e=>e.term===term).length,share=total?Math.round(list.length/total*100):0;
-      return {data:{label:`${topic} · ${term}`,sub:'折线图数据点 · 点击数据点筛选',value:list.length,unit:`场 · 占该学期 ${share}%`,sample:list[0],jumpLabel:`查看这 ${list.length} 场讲座 →`},jump:{term,topics:[topic]}};
+      return {data:{label:`${topic} · ${term}`,sub:'折线图数据点 · 点击数据点筛选',value:list.length,unit:`场 · 占该学期 ${share}%`,sample:list[0],jumpLabel:list.length?`查看这 ${list.length} 场讲座 →`:''},jump:list.length?{term,topics:[topic]}:null};
     };
     let peakTopic=topics[0],peakTerm=terms[terms.length-1],peakN=-1;
     values.forEach((arr,i)=>arr.forEach((n,j)=>{if(n>peakN||(n===peakN&&termNumber(terms[j])>termNumber(peakTerm))){peakN=n;peakTopic=topics[i];peakTerm=terms[j];}}));
     const selected=state.term&&terms.includes(state.term)&&state.topics.length===1&&topics.includes(state.topics[0])?{topic:state.topics[0],term:state.term}:null;
     const showDefault=()=>{const p=selected||{topic:peakTopic,term:peakTerm};const item=pointItem(p.topic,p.term);setAtlasFocus(item.data,item.jump);};
     showDefault();
-    $('#lineChart').querySelectorAll('.line-point').forEach(el=>{
+    bindTopics(chart);
+    chart.querySelectorAll('.line-point').forEach(el=>{
+      if(el.classList.contains('is-zero'))return;
       const topic=el.dataset.lineTopic,term=el.dataset.lineTerm,item=pointItem(topic,term);
-      const group=el.closest('.line-series');
+      const group=el.closest('.ridge-band');
       const apply=()=>{noteTopic=topic;update({term,topics:[topic]},`已筛选 ${term} · ${topic}`);};
-      const enter=()=>{setAtlasFocus(item.data,item.jump);group?.classList.add('hover-on');};
-      const leave=()=>{showDefault();group?.classList.remove('hover-on');};
-      el.onclick=apply;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apply();}};el.onmouseenter=enter;el.onfocus=enter;el.onmouseleave=leave;el.onblur=leave;
-    });
-  }
-  function paintTable(){
-    const rows=atlasRows();
-    const body=terms.map(term=>{
-      const list=rows.filter(e=>e.term===term);
-      const tally=topics.map(t=>({t,n:list.filter(e=>e.categories.includes(t)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||topics.indexOf(a.t)-topics.indexOf(b.t));
-      const sample=list[0];
-      return `<tr class="time-row${state.term===term?' is-active':''}" data-table-term="${term}"><th scope="row"><button class="table-term" data-table-go="${term}">${term}</button></th><td class="table-total">${list.length}<small>场</small></td><td><div class="table-chips">${tally.map(x=>`<button class="table-chip" data-table-chip-term="${term}" data-table-chip-topic="${esc(x.t)}" style="--topic:${color(x.t)}"><i></i>${esc(x.t)}<b>${x.n}</b></button>`).join('')||'<span class="table-none">暂无收录</span>'}</div></td><td>${sample?`<button class="table-sample" data-sample-event="${sample.id}"><small>${esc(sample.speaker||'讲者未载明')}</small><span>${esc(sample.title)}</span></button>`:'<span class="table-none">—</span>'}</td><td class="table-action"><button class="text-button" data-table-go="${term}">进入目录 →</button></td></tr>`;
-    }).join('');
-    $('#timeTable').innerHTML=`<table class="time-table"><caption class="sr-only">各学期收录场次、主题分布与代表讲座</caption><thead><tr><th scope="col">学期</th><th scope="col">收录</th><th scope="col">主题分布（场次）</th><th scope="col">代表讲座</th><th scope="col"><span class="sr-only">进入目录</span></th></tr></thead><tbody>${body}</tbody></table>`;
-    $('#atlasIntro').textContent='按学期从早到晚列出收录场次、主题分布和一场代表讲座。点主题标签直接查看该学期这个方向的讲座；点学期或“进入目录”查看该学期全部讲座；点代表讲座打开介绍与回放。';
-    $('#atlasFootnote').textContent=`共 ${rows.length} 场 · 主题标签可重叠，同一场讲座会按标签计入多个主题 · 按已收录学期排列`;
-    $('#atlasJumpAll').textContent='进入讲座目录 →';
-    const latest=rows.slice().sort((a,b)=>termNumber(b.term)-termNumber(a.term)||b.issue-a.issue)[0];
-    const defTerm=(state.term&&terms.includes(state.term))?state.term:(latest?latest.term:terms[terms.length-1]);
-    const termItem=term=>{
-      const list=rows.filter(e=>e.term===term),topicsN=topics.filter(t=>list.some(e=>e.categories.includes(t))).length;
-      return {data:{label:`${term} · 学期概览`,sub:'时间表 · 点击学期查看全部讲座',value:list.length,unit:`场收录 · 涉及 ${topicsN} 个主题`,sample:list[0],jumpLabel:`查看 ${term} 全部 ${list.length} 场讲座 →`},jump:{term,topics:[]}};
-    };
-    const showDefault=()=>{const item=termItem(defTerm);setAtlasFocus(item.data,item.jump);};
-    showDefault();
-    $('#timeTable').querySelectorAll('[data-table-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();jumpToLectures({term:b.dataset.tableGo,topics:[]});});
-    $('#timeTable').querySelectorAll('[data-table-chip-topic]').forEach(b=>b.onclick=e=>{e.stopPropagation();jumpToLectures({term:b.dataset.tableChipTerm,topics:[b.dataset.tableChipTopic]});});
-    $('#timeTable').querySelectorAll('[data-sample-event]').forEach(b=>b.onclick=e=>{e.stopPropagation();openLecture(b.dataset.sampleEvent);});
-    $('#timeTable').querySelectorAll('.time-row').forEach(tr=>{
-      const rowTerm=tr.dataset.tableTerm,item=termItem(rowTerm);
-      const go=()=>jumpToLectures({term:rowTerm,topics:[]});
-      const enter=()=>setAtlasFocus(item.data,item.jump);
-      tr.onclick=go;
-      tr.onkeydown=e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go();}};
-      tr.addEventListener('mouseenter',enter);tr.addEventListener('focusin',enter);tr.addEventListener('mouseleave',showDefault);tr.addEventListener('focusout',showDefault);
+      const enter=()=>{setAtlasFocus(item.data,item.jump);group?.classList.add('is-hover');};
+      const leave=()=>{showDefault();group?.classList.remove('is-hover');};
+      el.onclick=e=>{e.stopPropagation();apply();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();apply();}};el.onmouseenter=enter;el.onfocus=enter;el.onmouseleave=leave;el.onblur=leave;
     });
   }
   function bindTopics(root){root.querySelectorAll('[data-topic]').forEach(el=>{el.onclick=()=>toggleTopic(el.dataset.topic);if(el.tagName.toLowerCase()!=='button')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTopic(el.dataset.topic);}};});}
@@ -1194,7 +1169,8 @@
     state.topics=topics.filter(t=>params.getAll('topic').includes(t));
     state.videoOnly=params.get('video')==='1';
     if(params.get('heat')==='share')state.heat='share';
-    if(['network','heat','line','table'].includes(params.get('atlas')))state.atlas=params.get('atlas');
+    const sharedAtlas = params.get('atlas')==='table' ? 'heat' : params.get('atlas');
+    if(['network','heat','line'].includes(sharedAtlas))state.atlas=sharedAtlas;
     syncControls();
     setView(Object.hasOwn(labels,view)?view:'overview');
     const talk=params.get('talk');
