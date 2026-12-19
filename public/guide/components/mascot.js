@@ -293,10 +293,18 @@
     });
   }
 
+  const INTRO_SEEN_KEY = "sjtu-lunch:intro-seen-v2";
+
   function initIntro(done = () => {}) {
     const template = document.getElementById("introTemplate");
     if (!template) return done();
-    /* 每次打开/刷新都放一次开场层，不再记录“看过” */
+    /* 只有“点开网站”那一次放开场层：同一标签里刷新/回点链接都不再弹，新开标签仍会放。
+       想强制看一次可以在地址后加 ?intro=1 */
+    let seen = false;
+    try { seen = sessionStorage.getItem(INTRO_SEEN_KEY) === "1"; } catch (e) {}
+    if (/[?&]intro=1(?:&|$)/.test(location.search)) seen = false;
+    if (seen) return done();
+    try { sessionStorage.setItem(INTRO_SEEN_KEY, "1"); } catch (e) {}
 
     function show() {
       const overlay = template.content.firstElementChild.cloneNode(true);
