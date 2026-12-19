@@ -1,0 +1,45 @@
+/* ---------- 组件 3：陪伴桌宠 ---------- */
+.pet-btn{padding:0}
+.pet-btn[aria-pressed="true"]{background:rgba(42,120,214,.16);color:#1E5FBF}
+
+#petWrap{
+  position:fixed;left:18px;bottom:14px;z-index:150;width:128px;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+  filter:drop-shadow(0 8px 14px rgba(30,95,191,.22));
+  transition:opacity .26s ease,transform .26s ease;
+  will-change:transform,opacity;
+}
+#petWrap.leaving{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
+#petWrap.dragging{cursor:grabbing;filter:drop-shadow(0 14px 20px rgba(30,95,191,.3))}
+
+.pet-stage{position:relative;cursor:grab;transform-origin:50% 94%;transition:transform .16s ease-out}
+#petWrap.dragging .pet-stage{cursor:grabbing}
+.pet-img{display:block;width:100%;height:auto;image-rendering:pixelated;pointer-events:none;
+  transition:opacity .14s linear}
+.pet-img.ghost{position:absolute;inset:0;opacity:0}
+
+.pet-shadow{position:absolute;left:50%;bottom:-6px;width:64px;height:11px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse,rgba(30,95,191,.22),transparent 72%);pointer-events:none}
+
+.pet-bubble{
+  position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px);
+  width:max-content;max-width:186px;padding:8px 11px;border-radius:12px;
+  background:rgba(255,255,255,.96);border:1px solid rgba(42,120,214,.38);
+  color:#153255;font-size:12.5px;line-height:1.6;letter-spacing:.2px;
+  box-shadow:0 10px 22px rgba(30,95,191,.16);opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;z-index:2;
+}
+.pet-bubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;
+  transform:translateX(-50%) rotate(45deg);background:rgba(255,255,255,.96);
+  border-right:1px solid rgba(42,120,214,.38);border-bottom:1px solid rgba(42,120,214,.38)}
+.pet-bubble.show{opacity:1;transform:translate(-50%,0)}
+
+#petWrap.dragging .pet-bubble{opacity:0}
+
+@media (max-width:800px){
+  #petWrap{width:96px;left:10px;bottom:10px}
+  .pet-bubble{max-width:150px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  #petWrap,.pet-stage,.pet-img,.pet-bubble{transition:none!important}
+}
