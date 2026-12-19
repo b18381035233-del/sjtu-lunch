@@ -29,15 +29,10 @@
   }
 
   function displayLocation(item) {
-    const parts = [item.region];
-    if (item.provinceName && !parts.includes(item.provinceName)) parts.push(item.provinceName);
     if (item.locationPrecision === "country") {
-      parts.push("城市未公开");
-      return `${parts.join(" · ")}（使用国家代表位置）`;
+      return `${item.region} · 城市未公开（使用国家代表位置）`;
     }
-    const city = item.sourceCity || item.city;
-    if (city && !parts.includes(city)) parts.push(city);
-    return parts.join(" · ");
+    return `${item.region} · ${item.sourceCity || item.city}`;
   }
 
   function createLectureVideo(lecture, bv) {

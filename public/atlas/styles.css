@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: dark;
   --bg: #050b14;
   --panel: rgba(7, 20, 34, 0.82);
@@ -610,20 +610,6 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 .inset-canvas { width: 100%; border-radius: 5px; overflow: hidden; }
 #inset-overview { height: 92px; }
 #inset-detail { height: 124px; }
-.inset-detail-wrap { position: relative; }
-#inset-detail { cursor: grab; }
-#inset-detail:active { cursor: grabbing; }
-.inset-zoom-controls { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
-.inset-zoom-controls button {
-  width: 18px; height: 18px; padding: 0; display: grid; place-items: center;
-  border: 1px solid rgba(160, 200, 224, .26); border-radius: 4px;
-  background: rgba(7, 19, 32, .82); color: #d6e9f4; font-size: 12px; line-height: 1;
-  cursor: pointer; transition: border-color .15s, color .15s, background .15s;
-}
-.inset-zoom-controls button:hover, .inset-zoom-controls button:focus-visible {
-  border-color: rgba(255, 214, 148, .62); background: rgba(21, 42, 61, .95); color: #fff5dd; outline: 0;
-}
-.inset-zoom-controls button:active { transform: translateY(1px); }
 .inset-connector { height: 28px; display: flex; align-items: center; justify-content: center; gap: 5px; color: rgba(167, 202, 224, .52); }
 .inset-connector svg { width: 17px; height: 25px; }
 .inset-connector span { color: #71899a; font-size: 6.5px; letter-spacing: .08em; }
@@ -722,7 +708,6 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 /* Persistent mini maps for the dense cities, visible before any country is opened. */
 .dense-insets {
   right: 28px; bottom: 82px; width: 262px; padding: 11px;
-  max-height: 310px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #294453 transparent;
   border-radius: 14px; background: linear-gradient(155deg, rgba(10, 26, 43, .94), rgba(6, 15, 28, .9));
 }
 .dense-insets[hidden] { display: none; }
@@ -736,9 +721,7 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 }
 .dense-card:hover, .dense-card:focus-visible { border-color: rgba(255, 210, 136, .52); outline: 0; }
 .dense-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px; color: #c7d8e2; font-size: 9px; }
-.dense-card-count { display: inline-flex; align-items: baseline; gap: 2px; }
 .dense-card-head b { color: #f0c879; font-size: 10px; font-weight: 550; }
-.dense-card-head em { color: #8a9dab; font-size: 7.5px; font-style: normal; }
 .dense-map { height: 62px; margin-top: 4px; border-radius: 4px; overflow: hidden; }
 .search-result.is-lecture { border-left: 2px solid rgba(115, 185, 214, .65); background: rgba(82, 150, 184, .05); padding-right: 44px; }
 .search-result.is-lecture::after { content: "打开"; color: #9fd0e4; }
@@ -751,94 +734,3 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 #atlasFallback { display: grid; gap: 8px; max-height: 48vh; overflow: auto; margin-top: 20px; }
 #atlasFallback a { padding: 8px; background: #213248; color: #d4e7fc; border-radius: 8px; }
 .atlas-page .topbar .brand { pointer-events: auto; }
-
-/* ---------- 省级讲者分布：省份亮度随讲者人数递增；数字标签、引线与右侧榜单 ---------- */
-.province-label-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
-.province-leader-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.province-leader { stroke-width: var(--leader-width, 1.15px); stroke-dasharray: 3 3; stroke-linecap: round; }
-.province-label {
-  position: absolute; left: 0; top: 0; display: inline-flex; align-items: baseline; gap: 4.5px;
-  padding: 3px 7px; border: 1px solid var(--chip-border, rgba(250, 200, 88, .6)); border-radius: 7px;
-  background: rgba(4, 13, 24, .86); color: #fff3d6; font-size: 11px; font-weight: 600; line-height: 1.2;
-  white-space: nowrap; cursor: pointer; pointer-events: auto;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .32), 0 0 14px var(--chip-glow, rgba(250, 200, 88, .2));
-  transform: translate(-50%, -50%); transform-origin: 50% 50%;
-  will-change: transform, opacity; transition: background .15s, border-color .15s;
-}
-.province-label:hover, .province-label:focus-visible { background: rgba(18, 30, 46, .96); outline: 0; border-color: #fff3d0; }
-.province-label-name { letter-spacing: .02em; }
-.province-label-count { color: var(--chip-count, #ffe08a); font-size: 12.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.province-label-unit { margin-left: -2.5px; color: #a9bcc9; font-size: .8em; font-weight: 500; }
-.province-leader-tip {
-  position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
-  background: var(--tip-color, #ffe08a); box-shadow: 0 0 8px var(--tip-color, #ffe08a);
-}
-
-.globe-legend-ramp {
-  display: inline-flex; align-items: center; gap: 6px; padding-left: 12px; white-space: nowrap;
-  border-left: 1px solid rgba(158, 197, 216, .18);
-}
-.legend-ramp {
-  display: inline-block; width: 72px; height: 9px; border-radius: 5px;
-  background: linear-gradient(90deg, hsla(42, 88%, 36%, .4) 0%, hsla(41, 78%, 47%, .58) 38%, hsla(40, 70%, 62%, .78) 72%, hsla(38, 58%, 86%, .95) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 164, .3), 0 0 8px rgba(250, 200, 88, .22);
-}
-.globe-legend-ramp small { color: #a9bcc9; font-size: 8.5px; font-variant-numeric: tabular-nums; }
-.globe-legend-ramp small:first-of-type { margin-left: 2px; }
-.globe-legend-ramp .legend-ramp-arrow { color: #6f8597; font-size: 8px; }
-.globe-legend-ramp small:last-child { color: #ffe2a4; }
-
-.province-board {
-  top: 92px; right: 28px; width: 262px; padding: 11px; border-radius: 14px;
-  display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 492px);
-  background: linear-gradient(155deg, rgba(10, 26, 43, .94), rgba(6, 15, 28, .9));
-}
-.province-board[hidden] { display: none; }
-.board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-.board-head .eyebrow { font-size: 6.5px; letter-spacing: .17em; }
-.board-head h3 { margin: 3px 0 0; color: #edf6fa; font-size: 14px; font-weight: 520; letter-spacing: .03em; }
-.board-total { color: #8fa7b7; font-size: 8px; white-space: nowrap; }
-.board-ramp { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #8fa7b7; font-size: 8px; }
-.board-ramp i {
-  flex: 1; height: 6px; border-radius: 3px;
-  background: linear-gradient(90deg, hsla(42, 88%, 36%, .42) 0%, hsla(41, 78%, 47%, .62) 38%, hsla(40, 70%, 62%, .82) 72%, hsla(38, 58%, 86%, .96) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 164, .24);
-}
-.board-note { margin: 6px 0; color: #7f97a7; font-size: 8.5px; line-height: 1.6; }
-.province-board-list { min-height: 0; overflow-y: auto; padding-right: 3px; display: grid; gap: 2px; scrollbar-width: thin; scrollbar-color: #294453 transparent; }
-.province-row {
-  display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 6px; border: 1px solid transparent;
-  border-radius: 6px; background: transparent; color: #c9d9e3; font-size: 9.5px; text-align: left; cursor: pointer;
-  transition: background .14s, border-color .14s;
-}
-.province-row:hover, .province-row:focus-visible { background: rgba(114, 201, 213, .08); border-color: rgba(148, 181, 224, .22); outline: 0; }
-.province-row-swatch {
-  flex: 0 0 auto; width: 11px; height: 11px; border-radius: 3px;
-  background: color-mix(in srgb, var(--swatch) calc(var(--swatch-alpha, .5) * 100%), transparent);
-  border: 1px solid rgba(255, 232, 180, .55); box-shadow: 0 0 8px var(--swatch-glow, transparent);
-}
-.province-row-name { color: #e6f0f5; font-weight: 550; white-space: nowrap; }
-.province-row-country { color: #71889a; font-size: 8px; white-space: nowrap; }
-.province-row-count { margin-left: auto; color: #ffe0a0; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.province-row-count em { margin-left: 1px; color: #8a9dab; font-size: 7.5px; font-style: normal; font-weight: 400; }
-.province-chip b { margin-left: 3px; color: #f2c879; font-size: 7.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
-/* 省级胶囊换行展示，避免横向滚动把省份截断。 */
-.atlas-page .province-list { flex-wrap: wrap; gap: 4px; overflow-x: visible; }
-.atlas-page .country-panel.has-provinces { max-height: 340px; }
-.atlas-page .country-panel.has-provinces .country-units { max-height: 64px; }
-.atlas-page .country-panel.has-provinces.has-focused-unit .country-units { max-height: 44px; }
-
-@media (max-width: 1100px) {
-  .province-board { right: 18px; width: 246px; }
-  .globe-legend-ramp { padding-left: 8px; gap: 4px; }
-  .legend-ramp { width: 54px; }
-}
-@media (max-width: 900px) {
-  .province-board { display: none; }
-  .globe-legend { height: auto; min-height: 30px; flex-wrap: wrap; padding: 4px 9px; row-gap: 3px; }
-  .globe-legend-ramp { border-left: 0; padding-left: 0; }
-  .atlas-page .country-panel.has-provinces { max-height: 300px; }
-}
-@media (max-height: 760px) and (min-width: 901px) {
-  .province-board { top: 100px; max-height: calc(100vh - 502px); }
-}
