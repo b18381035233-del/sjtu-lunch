@@ -81,7 +81,7 @@
     tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0,
     face: 1, svx: 0, svy: 0, poseAt: 0,
     tx: 0, ty: 0, rx: 0, ry: 0, running: false, lastFrame: 0,
-    voiceOn: true, audio: null, voiceTimer: 0
+    voiceOn: false, audio: null, voiceTimer: 0
   };
   var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
@@ -134,22 +134,40 @@
       S.audio.volume = 0.85;
     } catch (e) { S.audio = null; }
     try {
-      if (localStorage.getItem("sjtu-lunch:pet-voice") === "0") S.voiceOn = false;
+      /* 默认静音，只有上次手动开过才出声 */
+      if (localStorage.getItem("sjtu-lunch:pet-voice") === "1") S.voiceOn = true;
     } catch (e) {}
     var vb = wrap.querySelector("#petVoice");
-    if (vb) {
-      vb.setAttribute("aria-pressed", S.voiceOn ? "true" : "false");
-      vb.textContent = S.voiceOn ? "🔈" : "🔇";
-      vb.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        S.voiceOn = !S.voiceOn;
+
+    function setVoice(on) {
+      S.voiceOn = !!on;
+      if (vb) {
         vb.setAttribute("aria-pressed", S.voiceOn ? "true" : "false");
         vb.textContent = S.voiceOn ? "🔈" : "🔇";
-        if (!S.voiceOn) { try { S.audio.pause(); } catch (e) {} }
-        try { localStorage.setItem("sjtu-lunch:pet-voice", S.voiceOn ? "1" : "0"); } catch (e) {}
+      }
+      if (!S.voiceOn) { try { S.audio.pause(); } catch (e) {} }
+      try { localStorage.setItem("sjtu-lunch:pet-voice", S.voiceOn ? "1" : "0"); } catch (e) {}
+    }
+    setVoice(S.voiceOn);
+
+    if (vb) {
+      vb.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        setVoice(!S.voiceOn);
       });
       /* 别让按钮的点击被当成戳桌宠 */
       vb.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    }
+
+    /* 顶栏「陪伴💕」右键：开/关语音（默认静音，右键就有声音） */
+    var toggleBtn = document.getElementById("petToggle");
+    if (toggleBtn && !toggleBtn.dataset.voiceBound) {
+      toggleBtn.dataset.voiceBound = "1";
+      toggleBtn.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        setVoice(!S.voiceOn);
+        say(S.voiceOn ? "……声音，开了。" : "……静音。", 2400, S.voiceOn ? VOICE.click[0] : null);
+      });
     }
     bindPet();
   }
