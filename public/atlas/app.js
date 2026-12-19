@@ -208,8 +208,11 @@
   // lifting markers above displaced terrain.
   const POINT_ALTITUDE = 0;
   const localFile = location.protocol === "file:";
-  const earthUrl = "assets/earth-day-graded-seamless.jpg?v=8k";
+  // 4K WebP keeps desktop sharpness without the memory and decode spike of the
+  // old 8K JPEG, and is loaded only after the map is already interactive.
+  const earthUrl = "assets/earth-day-graded-seamless-4k.webp?v=1";
   let earthImage, heightImage, starImage;
+  let textureUpgradePending = false;
 
   // A file:// WebGL canvas cannot use neighbouring JPEGs or load HDR via XHR.
   // The small data URLs also let slow connections show a textured globe first.
@@ -244,10 +247,46 @@
     delete window.ATLAS_PREVIEW;
   }
 
+  function yieldToPaint() {
+    return new Promise((resolve) => {
+      if (document.hidden) {
+        setTimeout(resolve, 0);
+        return;
+      }
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
+  }
+
+  function scheduleIdleTask(task, timeout = 1200) {
+    const run = () => {
+      try {
+        task();
+      } catch (error) {
+        console.warn("讲者星图后台任务失败", error);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout });
+    } else {
+      window.setTimeout(run, 180);
+    }
+  }
+
   async function upgradeTextures(maxTextureSize) {
     const connection = navigator.connection;
-    if (localFile || innerWidth < 800 || maxTextureSize < 8192 || connection?.saveData ||
-        /(^|-)2g|3g/.test(connection?.effectiveType || "") || earthImage.naturalWidth >= 8192) return;
+    if (localFile || innerWidth < 800 || maxTextureSize < 4096 || connection?.saveData ||
+        /(^|-)2g|3g/.test(connection?.effectiveType || "") || earthImage.naturalWidth >= 4096) return;
+    if (document.hidden) {
+      if (!textureUpgradePending) {
+        textureUpgradePending = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) return;
+          textureUpgradePending = false;
+          scheduleIdleTask(() => upgradeTextures(maxTextureSize), 1200);
+        }, { once: true });
+      }
+      return;
+    }
     // A failed HD download must leave the already working map in place.
     const image = await loadImage(earthUrl).catch(() => null);
     if (!image || globeChart.isDisposed()) return;
@@ -305,7 +344,9 @@
   let mapChart;
   let insetOverviewChart = null;
   let insetDetailChart = null;
+  let insetChartsReady = false;
   let denseCharts = [];
+  let pendingDenseInsets = [];
   let focusPulseTimer = null;
   let focusPulseExpanded = false;
   let lastUnitHoverAt = 0;
@@ -591,17 +632,19 @@
         // Only provinces with dense units glow. Country-level fill is disabled.
         // Stronger than the first pass: Shanghai, Beijing and the other dense
         // provinces must read at global zoom before the user opens an inset.
-        const areaAlpha = selected ? 0.2 : dense ? 0.085 : 0;
-        const borderAlpha = selected ? 1 : dense ? 0.85 : interactive ? 0.18 : 0;
+        // Canvas shadowBlur on every dense province made the offscreen map
+        // texture take far longer to draw; use fill and border contrast instead.
+        const areaAlpha = selected ? 0.22 : dense ? 0.12 : 0;
+        const borderAlpha = selected ? 1 : dense ? 0.92 : interactive ? 0.18 : 0;
         return {
           name: province.name,
           value: unitCount,
           itemStyle: {
             areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
             borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.2 : dense ? 0.8 : interactive ? 0.14 : 0,
-            shadowBlur: selected ? 12 : dense ? 11 : 0,
-            shadowColor: selected ? hexToRgba(tier.color, 0.7) : hexToRgba(tier.color, 0.45),
+            borderWidth: selected ? 1.2 : dense ? 0.9 : interactive ? 0.14 : 0,
+            shadowBlur: selected ? 12 : 0,
+            shadowColor: selected ? hexToRgba(tier.color, 0.7) : "transparent",
           },
           emphasis: {
             label: { show: false },
@@ -626,7 +669,7 @@
 
   function createMapTexture(maxTextureSize) {
     const canvas = document.createElement("canvas");
-    const width = Math.min(maxTextureSize, innerWidth < 800 ? 2048 : 4096);
+    const width = Math.min(maxTextureSize, innerWidth < 800 ? 1024 : 2048);
     mapChart = echarts.init(canvas, null, {
       renderer: "canvas",
       width,
@@ -1344,6 +1387,7 @@
       panel.hidden = true;
       return;
     }
+    ensureInsetCharts();
     const activeCity = getActiveInsetCity() || scopeClusters[0];
     panel.hidden = false;
     document.getElementById("inset-title").textContent = `${activeCity.city} · 局部放大`;
@@ -1367,7 +1411,9 @@
     renderInsetUnitList(activeCity);
   }
 
-  function initializeInsetCharts() {
+  function ensureInsetCharts() {
+    if (insetChartsReady) return;
+    insetChartsReady = true;
     const overviewElement = document.getElementById("inset-overview");
     const detailElement = document.getElementById("inset-detail");
     const insetDpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
@@ -1433,6 +1479,22 @@
       }
       const count = card.querySelector("b");
       if (count) count.textContent = cluster.units.length;
+      card.addEventListener("click", () => zoomToCity(cluster.key));
+      pendingDenseInsets.push({ element, map, cluster });
+    });
+  }
+
+  function renderDenseInsetCharts() {
+    if (!pendingDenseInsets.length) return;
+    const panel = document.getElementById("dense-insets");
+    if (panel?.hidden) return;
+    const entries = pendingDenseInsets;
+    pendingDenseInsets = [];
+    entries.forEach(({ element, map, cluster }) => {
+      if (!element.clientWidth) {
+        pendingDenseInsets.push({ element, map, cluster });
+        return;
+      }
       const chart = echarts.init(element, null, { renderer: "canvas" });
       const points = cluster.units.map((unit, index) => ({
         value: cityScatterCoord(cluster, index, unit),
@@ -1449,7 +1511,7 @@
           map,
           roam: false,
           silent: true,
-          boundingCoords: CITY_INSET_BOUNDS[city],
+          boundingCoords: CITY_INSET_BOUNDS[cluster.city],
           label: { show: false },
           itemStyle: { areaColor: "#0d2637", borderColor: "rgba(132,187,211,.45)", borderWidth: 0.4 },
           emphasis: { disabled: true },
@@ -1466,7 +1528,6 @@
         tooltip: { show: false },
       });
       chart.on("click", () => zoomToCity(cluster.key));
-      card.addEventListener("click", () => zoomToCity(cluster.key));
       denseCharts.push({ chart, cluster });
     });
   }
@@ -1474,7 +1535,12 @@
   function updateDenseInsets() {
     const panel = document.getElementById("dense-insets");
     if (!panel) return;
+    const wasHidden = panel.hidden;
     panel.hidden = Boolean(state.selectedCountryId || state.selectedProvinceName || state.selectedCityKey);
+    if (!panel.hidden && wasHidden) {
+      if (pendingDenseInsets.length) scheduleIdleTask(renderDenseInsetCharts, 300);
+      window.requestAnimationFrame(() => denseCharts.forEach(({ chart }) => chart.resize()));
+    }
   }
 
   function showHoverAt(params, name, location, action) {
@@ -2730,7 +2796,8 @@
     window.addEventListener("resize", () => {
       globeChart.resize();
       denseCharts.forEach(({ chart }) => chart.resize());
-      if (!document.getElementById("zoom-inset").hidden) {
+      if (pendingDenseInsets.length) scheduleIdleTask(renderDenseInsetCharts, 300);
+      if (!document.getElementById("zoom-inset").hidden && insetOverviewChart && insetDetailChart) {
         insetOverviewChart.resize();
         insetDetailChart.resize();
       }
@@ -2752,7 +2819,7 @@
       globeElement.style.inset = "0";
       window.requestAnimationFrame(() => {
         globeChart.resize();
-        if (!document.getElementById("zoom-inset").hidden) {
+        if (!document.getElementById("zoom-inset").hidden && insetOverviewChart && insetDetailChart) {
           insetOverviewChart.resize();
           insetDetailChart.resize();
         }
@@ -2944,11 +3011,13 @@
       testGL.getExtension("WEBGL_lose_context")?.loseContext();
       await prepareTextures();
       stage.textContent = "标注讲者所在的地区和单位…";
+      await yieldToPaint();
       createMapTexture(maxTextureSize);
+      stage.textContent = "点亮三维地球…";
+      await yieldToPaint();
       createGlobe();
       await waitForGlobeFrame();
       initializeClusterLabels();
-      initializeInsetCharts();
       initializeDenseInsets();
       bindInterface();
       updateRotationButton();
@@ -2965,7 +3034,6 @@
         }
       }
       loadingElement.classList.add("is-loaded");
-      upgradeTextures(maxTextureSize);
       // Exposed read-only references make browser smoke tests and future maintenance easier.
       window.lunchAtlas = {
         get selectedCountryId() { return state.selectedCountryId; },
@@ -2984,6 +3052,10 @@
         resetView,
         exitZoom,
       };
+      scheduleIdleTask(renderDenseInsetCharts, 500);
+      // Let the first visible frame and the dense-city mini maps settle before
+      // fetching and swapping in the sharper desktop texture.
+      window.setTimeout(() => scheduleIdleTask(() => upgradeTextures(maxTextureSize), 1500), 1800);
     } catch (error) {
       showFatalError(error);
     }
