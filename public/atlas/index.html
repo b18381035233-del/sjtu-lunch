@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261219revert">
+  <link rel="stylesheet" href="styles.css?v=20261220atlas3">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -86,7 +86,7 @@
     <header class="inset-header">
       <div><span class="eyebrow">城市分布</span><h3>密集城市</h3></div>
     </header>
-    <p class="dense-note">上海、北京、深圳、杭州的单位最多。点小图放大；同城单位按近似真实地点显示，同址单位稍作避让，标签随地球缩放。</p>
+    <p class="dense-note">地球上有讲座的国家以浅蓝色高亮，中国讲座密集省份的高亮更明显。上海、北京、深圳、杭州的单位最多；点小图放大，同城单位按近似真实地点显示，同址单位稍作避让，标签随地球缩放。</p>
     <div class="dense-grid">
       <button class="dense-card" type="button" data-dense-city="上海"><span class="dense-card-head">上海 <b>—</b></span><div id="dense-map-shanghai" class="dense-map" role="img" aria-label="上海讲者单位分布小图"></div></button>
       <button class="dense-card" type="button" data-dense-city="北京"><span class="dense-card-head">北京 <b>—</b></span><div id="dense-map-beijing" class="dense-map" role="img" aria-label="北京讲者单位分布小图"></div></button>
@@ -120,12 +120,13 @@
     <div id="inset-unit-list" class="inset-unit-list" aria-label="局部单位列表"></div>
   </aside>
 
-  <div class="globe-legend" aria-label="讲座场次图例">
-    <span class="globe-legend-title">讲座场次</span>
+  <div class="globe-legend" aria-label="讲座场次与地区高亮图例">
+    <span class="globe-legend-title">图例</span>
     <span class="globe-legend-item"><i style="--dot-color:#fac858"></i>1 场</span>
     <span class="globe-legend-item"><i style="--dot-color:#91cc75"></i>2–3 场</span>
     <span class="globe-legend-item"><i style="--dot-color:#66ccff"></i>4+ 场</span>
-    <span class="globe-legend-item globe-legend-dense"><i class="legend-dense"></i>讲座密集地区</span>
+    <span class="globe-legend-item"><i class="legend-has-talk"></i>有讲座国家</span>
+    <span class="globe-legend-item globe-legend-dense"><i class="legend-dense"></i>讲座密集省份</span>
   </div>
 
   <div class="view-controls" aria-label="地球视角控制">
@@ -203,6 +204,6 @@
   <script defer src="../catalog.js"></script>
   <script defer src="locations.js?v=20261219revert"></script>
   <script defer src="catalog-adapter.js?v=20261219revert"></script>
-  <script defer src="app.js?v=20261220search4" onerror="atlasScriptFailed()"></script>
+  <script defer src="app.js?v=20261220atlas3" onerror="atlasScriptFailed()"></script>
 </body>
 </html>

@@ -536,6 +536,20 @@
     return [coord[0] + turns * 360, coord[1]];
   }
 
+  // Set camera angles directly instead of via targetCoord. ECharts GL keeps a
+  // stale targetCoord in the option after selection, which would snap the globe
+  // back whenever the chart is re-rendered (returning from a detail page, etc.).
+  function cameraViewControl(coord, distance) {
+    const [longitude, latitude] = closestTargetCoord(coord);
+    return {
+      targetCoord: null,
+      alpha: latitude,
+      beta: longitude + 90,
+      distance,
+      autoRotate: false,
+    };
+  }
+
   function renderCountryList() {
     const list = document.getElementById("country-list");
     list.replaceChildren();
@@ -554,25 +568,27 @@
   }
 
   function textureData() {
-    // Country-level highlight is intentionally off. Dense provinces are
-    // highlighted individually by the China province layer below.
+    // Countries with lectures get a subtle highlight; dense China provinces
+    // below stay stronger so they remain the primary emphasis.
+    const countryHighlight = "#68b8c8";
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
+      const hasTalks = country.talkCount > 0;
       return {
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
-          areaColor: "rgba(0,0,0,0)",
-          borderColor: selected ? "#8fe4ff" : "rgba(0,0,0,0)",
-          borderWidth: selected ? 1 : 0,
-          shadowBlur: selected ? 9 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.58)" : "transparent",
+          areaColor: hexToRgba(countryHighlight, selected ? 0.14 : hasTalks ? 0.06 : 0),
+          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.62 : 0),
+          borderWidth: selected ? 1 : hasTalks ? 0.65 : 0,
+          shadowBlur: selected ? 9 : hasTalks ? 6 : 0,
+          shadowColor: selected ? "rgba(96,210,255,.58)" : hexToRgba(countryHighlight, hasTalks ? 0.35 : 0),
         },
         emphasis: {
           itemStyle: {
-            areaColor: "rgba(0,0,0,0)",
+            areaColor: hexToRgba(countryHighlight, selected ? 0.16 : hasTalks ? 0.08 : 0),
             borderColor: "#c9f5ff",
-            borderWidth: selected ? 1 : 0.8,
+            borderWidth: selected ? 1 : hasTalks ? 0.7 : 0.8,
           },
         },
       };
@@ -1005,15 +1021,15 @@
           intensity: 0.95,
         }],
         viewControl: {
-          targetCoord: returnView ? null : [105, 20],
-          alpha: returnView ? returnView.alpha : undefined,
-          beta: returnView ? returnView.beta : undefined,
+          targetCoord: null,
+          alpha: returnView ? returnView.alpha : 20,
+          beta: returnView ? returnView.beta : 195,
           distance: returnView ? returnView.distance : 172,
           minDistance: 60,
           maxDistance: 320,
           autoRotate: state.rotating,
           autoRotateDirection: "cw",
-          autoRotateSpeed: 1.2,
+          autoRotateSpeed: 2.4,
           autoRotateAfterStill: 8,
           damping: 0.18,
           rotateSensitivity: 1.05,
@@ -1637,11 +1653,10 @@
     globeChart.setOption({
       globe: {
         atmosphere: { show: false },
-        viewControl: {
-          targetCoord: closestTargetCoord(focusedInstitution ? focusedInstitution.baseCoord : country.focus),
-          distance: focusedInstitution ? 92 : closeDistance,
-          autoRotate: false,
-        },
+        viewControl: cameraViewControl(
+          focusedInstitution ? focusedInstitution.baseCoord : country.focus,
+          focusedInstitution ? 92 : closeDistance,
+        ),
       },
       series: markerSeries(),
     });
@@ -1675,11 +1690,7 @@
     globeChart.setOption({
       globe: {
         atmosphere: { show: false },
-        viewControl: {
-          targetCoord: closestTargetCoord(province.focus),
-          distance,
-          autoRotate: false,
-        },
+        viewControl: cameraViewControl(province.focus, distance),
       },
       series: markerSeries(),
     });
@@ -1708,11 +1719,7 @@
     globeChart.setOption({
       globe: {
         atmosphere: { show: false },
-        viewControl: {
-          targetCoord: closestTargetCoord(cluster.coord),
-          distance: 68,
-          autoRotate: false,
-        },
+        viewControl: cameraViewControl(cluster.coord, 68),
       },
       series: markerSeries(),
     });
@@ -1752,8 +1759,7 @@
       globe: {
         atmosphere: { show: true },
         viewControl: {
-          targetCoord: closestTargetCoord([105, 20]),
-          distance: 172,
+          ...cameraViewControl([105, 20], 172),
           autoRotate: state.rotating,
         },
       },
@@ -1943,13 +1949,10 @@
   function toggleRotation() {
     state.rotating = !state.rotating;
     state.rotationPreferred = state.rotating;
-    // targetCoord pins the camera to the last selected country. Clear it when
-    // starting rotation so the globe turns from the user's current position
-    // instead of animating back to that old target first.
     globeChart.setOption({
       globe: {
         viewControl: {
-          targetCoord: state.rotating ? null : globeChart.getOption().globe[0].viewControl.targetCoord,
+          targetCoord: null,
           autoRotate: state.rotating,
         },
       },
@@ -2719,7 +2722,7 @@
     document.getElementById("zoom-in").addEventListener("click", () => zoomGlobe("in"));
     document.getElementById("zoom-out").addEventListener("click", () => zoomGlobe("out"));
     document.getElementById("exit-zoom").addEventListener("click", exitZoom);
-    document.getElementById("close-country").addEventListener("click", resetView);
+    document.getElementById("close-country").addEventListener("click", exitZoom);
     document.getElementById("rotate-toggle").addEventListener("click", toggleRotation);
     const search = document.getElementById("unit-search");
     const countryToggle = document.getElementById("country-toggle");

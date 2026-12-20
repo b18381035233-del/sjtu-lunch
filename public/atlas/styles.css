@@ -657,6 +657,12 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
   box-shadow: 0 0 6px color-mix(in srgb, var(--dot-color) 68%, transparent), 0 0 2px var(--dot-color);
 }
 .globe-legend-dense { padding-left: 12px; border-left: 1px solid rgba(158, 197, 216, .18); }
+.globe-legend-item i.legend-has-talk {
+  width: 12px; height: 9px; border-radius: 2px;
+  border: 1px solid rgba(104, 184, 200, .5);
+  background: rgba(104, 184, 200, .09);
+  box-shadow: 0 0 5px rgba(104, 184, 200, .22);
+}
 .globe-legend-item i.legend-dense {
   width: 12px; height: 9px; border-radius: 2px;
   border: 1px solid rgba(242, 200, 121, .72);
