@@ -227,9 +227,9 @@
     "理论计算": ["theoretical computer science", "TCS", "计算理论", "理论计算机科学", "theory"],
   };
   const TALK_TIERS = [
-    { id: "low", label: "1 场", min: 1, max: 1, color: "#fac858", glow: "rgba(250,200,88,.72)" },
+    { id: "low", label: "1 场", min: 1, max: 1, color: "#5cc8ff", glow: "rgba(92,200,255,.78)" },
     { id: "mid", label: "2–3 场", min: 2, max: 3, color: "#91cc75", glow: "rgba(145,204,117,.72)" },
-    { id: "high", label: "4+ 场", min: 4, max: Infinity, color: "#66ccff", glow: "rgba(102,204,255,.78)" },
+    { id: "high", label: "4+ 场", min: 4, max: Infinity, color: "#ffb454", glow: "rgba(255,180,84,.8)" },
   ];
   // Keep points on the sphere surface; use bump mapping for relief instead of
   // lifting markers above displaced terrain.
@@ -421,8 +421,20 @@
     return `rgba(${red},${green},${blue},${alpha})`;
   }
 
+  const provinceTalkCache = new Map();
+
+  function provinceTalkCount(provinceName) {
+    if (!provinceTalkCache.has(provinceName)) {
+      provinceTalkCache.set(
+        provinceName,
+        provinceUnits(provinceName).reduce((sum, institution) => sum + (institution.talkCount || 0), 0),
+      );
+    }
+    return provinceTalkCache.get(provinceName);
+  }
+
   function provinceTier(provinceName) {
-    return dominantTier(provinceUnits(provinceName));
+    return talkTier(provinceTalkCount(provinceName));
   }
 
   function institutionProvince(institution) {
@@ -493,7 +505,8 @@
   }
 
   function countryTier(countryId) {
-    return dominantTier(countryUnits(countryId));
+    const country = countryById.get(countryId);
+    return talkTier(country ? country.talkCount : 0);
   }
 
   function geometryCenter(geometry) {
@@ -568,26 +581,26 @@
   }
 
   function textureData() {
-    // Countries with lectures get a subtle highlight; dense China provinces
-    // below stay stronger so they remain the primary emphasis.
-    const countryHighlight = "#ff4fd8";
+    // Countries with lectures use the cool-to-warm talk-count scale: more
+    // lectures warmer, fewer cooler. Dense China provinces stay stronger.
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
       const hasTalks = country.talkCount > 0;
+      const highlightColor = countryTier(country.id).color;
       return {
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
-          areaColor: hexToRgba(countryHighlight, selected ? 0.24 : hasTalks ? 0.13 : 0),
-          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.92 : 0),
+          areaColor: hexToRgba(highlightColor, selected ? 0.24 : hasTalks ? 0.13 : 0),
+          borderColor: selected ? "#8fe4ff" : hexToRgba(highlightColor, hasTalks ? 0.92 : 0),
           borderWidth: selected ? 1.3 : hasTalks ? 1 : 0,
           shadowBlur: selected ? 14 : hasTalks ? 12 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.72)" : hexToRgba(countryHighlight, hasTalks ? 0.55 : 0),
+          shadowColor: selected ? "rgba(96,210,255,.72)" : hexToRgba(highlightColor, hasTalks ? 0.55 : 0),
         },
         emphasis: {
           itemStyle: {
-            areaColor: hexToRgba(countryHighlight, selected ? 0.26 : hasTalks ? 0.18 : 0),
-            borderColor: "#ffd1f5",
+            areaColor: hexToRgba(highlightColor, selected ? 0.26 : hasTalks ? 0.18 : 0),
+            borderColor: "#fff1d6",
             borderWidth: selected ? 1.3 : hasTalks ? 1.15 : 0.8,
           },
         },
@@ -767,11 +780,10 @@
     const focusedItems = focusedInstitution ? [markerItem(focusedInstitution)] : [];
     const countryClusterItems = cityClusters()
       .map((cluster) => {
-        const tier = dominantTier(cluster.units);
+        const clusterTalkCount = cluster.units.reduce((sum, unit) => sum + (unit.talkCount || 0), 0);
+        const tier = talkTier(clusterTalkCount);
         const isChina = cluster.countryId === "china";
-        // Singapore is the only non-China dense city. Keep its single cluster
-        // marker blue so it reads as a "4+ lectures" hub, not as a yellow unit.
-        const color = cluster.countryId === "singapore" ? "#66ccff" : tier.color;
+        const color = tier.color;
         const clusterCoord = cluster.city === "深圳"
           ? shenzhenHkDisplayCoord(cluster.coord, 1)
           : cluster.coord;
