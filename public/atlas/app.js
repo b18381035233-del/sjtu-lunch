@@ -1568,9 +1568,11 @@
       ],
     });
     // Satellite stays the base; the transparent map chart is an interactive overlay.
+    // Re-assign the texture by URL so ECharts GL re-uploads it; passing the already
+    // loaded image element again leaves the globe washed out after zooming.
     globeChart.setOption({
       globe: {
-        baseTexture: earthImage,
+        baseTexture: earthUrl,
         layers: [{
           type: "blend",
           blendTo: "emission",
