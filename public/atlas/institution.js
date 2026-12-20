@@ -42,7 +42,7 @@
     button.title = "播放回放";
 
     const cover = document.createElement("img");
-    cover.src = `assets/covers/${bv}.jpg`;
+    cover.src = "../" + lecture.cover;
     cover.alt = `${lecture.title} 原视频封面`;
     cover.loading = "lazy";
     cover.addEventListener("error", () => {
@@ -92,7 +92,7 @@
     iframe.loading = "eager";
     frame.append(iframe);
     modal.querySelector(".video-modal-meta strong").textContent = lecture.title;
-    modal.querySelector(".video-modal-meta span").textContent = `${lecture.speakers} · ${lecture.date}`;
+    modal.querySelector(".video-modal-meta span").textContent = `${lecture.speakers} · ${lecture.date || lecture.term}`;
     const external = modal.querySelector(".video-modal-meta a");
     external.href = lecture.url || `https://www.bilibili.com/video/${bv}/`;
     modal.hidden = false;
@@ -114,12 +114,16 @@
     article.dataset.lectureId = lecture.id;
 
     const date = makeElement("time", "lecture-date");
-    date.dateTime = lecture.date;
-    date.append(makeElement("strong", "", `${month}.${day}`));
-    date.append(makeElement("span", "", year));
+    if (lecture.date) date.dateTime = lecture.date;
+    date.append(makeElement("strong", "", lecture.date ? `${month}.${day}` : lecture.term.slice(4) + "季"));
+    date.append(makeElement("span", "", year || lecture.term.slice(0,4)));
 
     const content = makeElement("div", "lecture-content");
-    content.append(makeElement("h3", "", lecture.title));
+    const heading = makeElement("h3");
+    const detail = makeElement("a", "lecture-internal", lecture.title + " ↗");
+    detail.href = "../../dashboard-v3.html?talk=" + encodeURIComponent(lecture.id);
+    heading.append(detail);
+    content.append(heading);
     const speakers = makeElement("p", "lecture-speakers");
     speakers.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 20c.4-4.1 2.8-6.2 6.5-6.2s6.1 2.1 6.5 6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     speakers.append(document.createTextNode(`讲者：${lecture.speakers}`));
@@ -167,7 +171,7 @@
     const normalized = query.trim().toLocaleLowerCase();
     const talks = institution.talks.filter((lecture) => {
       if (!normalized) return true;
-      return `${lecture.title} ${lecture.speakers} ${lecture.date}`.toLocaleLowerCase().includes(normalized);
+      return `${lecture.title} ${lecture.speakers} ${lecture.term} ${lecture.date}`.toLocaleLowerCase().includes(normalized);
     });
     const list = document.getElementById("lecture-list");
     list.replaceChildren();
@@ -191,7 +195,7 @@
       : "城市级定位 · 主地球使用城市坐标";
     document.getElementById("institution-talks").textContent = institution.talkCount;
     document.getElementById("institution-speakers").textContent = institution.speakerCount;
-    const years = institution.talks.map((lecture) => Number(lecture.date.slice(0, 4)));
+    const years = institution.talks.map((lecture) => Number(lecture.term.slice(0, 4)));
     const earliest = Math.min(...years);
     const latest = Math.max(...years);
     document.getElementById("institution-years").textContent = earliest === latest ? earliest : `${earliest}—${latest}`;

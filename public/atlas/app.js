@@ -18,6 +18,31 @@
   const countryById = new Map(countries.map((country) => [country.id, country]));
   const countryByMapName = new Map(countries.map((country) => [country.mapName, country]));
   const institutionById = new Map(institutions.map((institution) => [institution.id, institution]));
+  const HONG_KONG_UNIT = institutions.find((institution) => institution.city === "香港") || null;
+  // 深圳与香港在球面尺度上几乎重合。绘制时以两地中点为重心，把深圳聚合点
+  // 和香港单位点沿连线向相反方向平移，避免两个点位互相覆盖。
+  const SHENZHEN_HK_DISPLAY_PUSH = 0.6;
+
+  function shenzhenHkDisplayCoord(coord, outward) {
+    if (!HONG_KONG_UNIT) return coord.slice();
+    const shenzhen = cityClusters().find((cluster) => cluster.city === "深圳");
+    if (!shenzhen) return coord.slice();
+    const shenzhenLon = shenzhen.coord[0];
+    const shenzhenLat = shenzhen.coord[1];
+    const hongKongLon = HONG_KONG_UNIT.coord[0];
+    const hongKongLat = HONG_KONG_UNIT.coord[1];
+    const midLat = (shenzhenLat + hongKongLat) / 2;
+    const longitudeScale = Math.max(Math.cos(midLat * Math.PI / 180), 0.25);
+    let dx = (shenzhenLon - hongKongLon) * longitudeScale;
+    let dy = shenzhenLat - hongKongLat;
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    return [
+      coord[0] + outward * dx * SHENZHEN_HK_DISPLAY_PUSH / longitudeScale,
+      coord[1] + outward * dy * SHENZHEN_HK_DISPLAY_PUSH,
+    ];
+  }
   const CITY_PROVINCE = {
     "上海": "上海", "北京": "北京", "深圳": "广东", "成都": "四川",
     "杭州": "浙江", "郑州": "河南", "武汉": "湖北", "香港": "香港",
@@ -29,10 +54,6 @@
     "杭州": { map: "city-hangzhou", radius: 0.12 },
     "新加坡": { map: "city-singapore", radius: 0.02 },
   };
-  // Official English names, abbreviations and common Chinese short names.
-  // University abbreviations were checked against official charters/sites
-  // (for example SJTU's charter: 中文简称“上海交大”, 英文缩写“SJTU”) and ROR
-  // records; company names use their public English brand names.
   const COUNTRY_SEARCH_ALIASES = {
     china: ["中国", "china", "prc", "中华人民共和国", "中国大陆"],
     usa: ["美国", "usa", "us", "u.s.", "united states", "united states of america", "america", "美利坚"],
@@ -148,6 +169,63 @@
     "Viggle AI": ["Viggle"],
     "EPFL": ["洛桑联邦理工学院", "EPFL", "Swiss Federal Institute of Technology Lausanne", "École Polytechnique Fédérale de Lausanne"],
   };
+  const THEME_SEARCH_ALIASES = {
+    "安全与可信": ["安全", "可信", "隐私", "security", "trust", "privacy"],
+    "系统与算力": ["系统", "算力", "芯片", "硬件", "GPU", "FPGA", "systems", "computing"],
+    "视觉与生成": ["视觉", "生成", "视频", "图像", "vision", "generative", "video"],
+    "大模型与语言": ["大模型", "语言", "LLM", "语言模型", "大语言模型", "AI", "language"],
+    "智能体与决策": ["智能体", "决策", "自动驾驶", "机器人", "agent", "decision"],
+    "科学与生命": ["科学", "生命", "医学", "医疗", "影像", "健康", "生物", "science", "life", "medical"],
+    "理论计算": ["理论", "计算", "算法", "图", "theory"],
+  };
+  // 查询扩展与看板搜索保持一致；地图自身的单位/城市/省份别名仍保存在各自的表里。
+  const QUERY_SEARCH_ALIASES = {
+    "午餐会": [""], "午餐": [""], "午间": [""], "讲座": [""], "报告": [""], "讲者": [""],
+    "音乐": ["语音", "音频", "声音", "声学", "语音编辑", "music", "audio", "sound"],
+    "声音": ["语音", "音频", "声学", "sound", "audio", "voice"],
+    "语音": ["speech", "voice", "audio", "语音识别", "speech recognition", "ASR", "语音合成", "speech synthesis", "TTS", "语音处理", "speech processing"],
+    "视频": ["回放", "视觉", "生成", "video", "videos", "movie", "film", "影片", "录像"],
+    "电影": ["视觉", "生成", "movie", "film", "video"],
+    "机器人": ["具身", "具身智能", "操作", "3D感知", "自动驾驶", "机械臂", "robot", "robots", "robotics", "embodied ai", "embodied intelligence", "embodied artificial intelligence", "eai"],
+    "具身智能": ["embodied AI", "embodied intelligence", "embodied artificial intelligence", "EAI", "physical AI", "物理智能", "具身"],
+    "医疗": ["医学", "影像", "健康", "生物", "medical", "healthcare", "health", "medicine", "clinical", "临床"],
+    "医学影像": ["medical imaging", "medical image", "medical images", "医学成像", "影像医学", "影像学", "radiology", "放射学"],
+    "农业": ["智慧农业", "强化学习", "agriculture", "agricultural", "farming"],
+    "芯片": ["算力", "硬件", "FPGA", "GPU", "chip", "chips", "semiconductor", "semiconductors", "integrated circuit", "ic", "集成电路", "半导体", "微芯片"],
+    "隐私": ["安全", "可信", "对抗", "privacy", "data privacy", "data protection", "information privacy", "个人信息保护", "数据隐私", "隐私保护", "隐私计算", "privacy-preserving computation", "privacy preserving computation", "privacy computing", "pets", "privacy-enhancing technologies", "privacy enhancing technologies", "隐私增强技术"],
+    "自动驾驶": ["驾驶", "BEV", "感知", "智能体", "autonomous driving", "self-driving", "self driving", "driverless", "automated driving", "autonomous vehicle", "autonomous vehicles", "无人驾驶", "智能驾驶", "自动驾驶汽车", "辅助驾驶", "adas"],
+    "推荐": ["推荐系统", "个性化", "recommendation", "recommender system", "recommender systems", "recommendation system", "recommendation systems", "personalization", "个性化推荐"],
+    "大模型": ["大语言模型", "LLM", "LLMs", "语言模型", "foundation model", "foundation models", "large language model", "large language models", "large model", "large models", "基础模型", "基座模型", "预训练大模型"],
+    "人工智能": ["AI", "大模型", "机器学习", "machine learning", "artificial intelligence", "machine intelligence"],
+    "机器学习": ["ML", "machine learning", "统计学习", "统计机器学习"],
+    "深度学习": ["DL", "deep learning", "深度神经网络", "DNN", "神经网络", "neural network", "neural networks"],
+    "计算机视觉": ["CV", "computer vision", "机器视觉", "machine vision", "视觉", "vision"],
+    "自然语言处理": ["NLP", "natural language processing", "自然语言理解", "natural language understanding", "NLU", "语言理解"],
+    "强化学习": ["RL", "reinforcement learning", "深度强化学习", "deep reinforcement learning", "DRL"],
+    "图神经网络": ["GNN", "GNNs", "graph neural network", "graph neural networks"],
+    "多模态": ["multimodal", "multi-modal", "multi modal", "多模态大模型", "MLLM", "LMM", "VLM", "vision-language model", "vision language model", "视觉语言模型", "跨模态"],
+    "生成式人工智能": ["生成式AI", "AIGC", "generative AI", "GenAI", "generative artificial intelligence"],
+    "智能体": ["agent", "agents", "AI agent", "AI agents", "多智能体", "multi-agent", "multi agent"],
+    "检索增强生成": ["RAG", "retrieval-augmented generation", "retrieval augmented generation"],
+    "安全": ["可信", "隐私", "对抗", "security", "safety", "cybersecurity", "cyber security", "information security", "data security", "network security", "信息安全", "网络安全", "数据安全", "可信计算"],
+    "可信": ["trust", "trustworthy", "trusted", "trusted computing", "可信计算"],
+    "密码学": ["cryptography", "crypto", "加密", "密码"],
+    "联邦学习": ["联邦", "联邦机器学习", "联合学习", "federated learning", "federated", "federated machine learning", "FL"],
+    "量子": ["量子计算", "量子性质", "量子信息", "量子技术", "quantum", "quantum computing", "quantum information", "quantum technology"],
+    "图": ["图神经网络", "图论", "图表示", "graph", "graph theory", "graph neural network", "graph neural networks", "GNN", "GNNs"],
+    "算法": ["algorithm", "algorithms", "算法设计", "algorithm design"],
+    "系统": ["system", "systems", "计算机系统", "computer system", "computer systems"],
+    "算力": ["计算力", "computing power", "computing", "compute", "HPC", "high performance computing", "高性能计算"],
+    "操作系统": ["OS", "operating system", "operating systems", "系统软件", "system software"],
+    "软件工程": ["SE", "software engineering", "软件开发", "software development"],
+    "数据库": ["DB", "database", "databases", "DBMS", "数据库系统"],
+    "计算机网络": ["computer network", "computer networks", "networking", "网络"],
+    "计算机体系结构": ["computer architecture", "体系结构", "computer organization"],
+    "人机交互": ["HCI", "human-computer interaction", "human computer interaction", "人机协同", "human-ai collaboration", "human ai collaboration"],
+    "计算机图形学": ["computer graphics", "graphics", "图形学", "CG"],
+    "机器翻译": ["machine translation", "MT", "翻译"],
+    "理论计算": ["theoretical computer science", "TCS", "计算理论", "理论计算机科学", "theory"],
+  };
   const TALK_TIERS = [
     { id: "low", label: "1 场", min: 1, max: 1, color: "#fac858", glow: "rgba(250,200,88,.72)" },
     { id: "mid", label: "2–3 场", min: 2, max: 3, color: "#91cc75", glow: "rgba(145,204,117,.72)" },
@@ -156,8 +234,41 @@
   // Keep points on the sphere surface; use bump mapping for relief instead of
   // lifting markers above displaced terrain.
   const POINT_ALTITUDE = 0;
-  const BASE_TEXTURE = "assets/earth-day-graded-seamless.webp?v=20261220";
-  const HEIGHT_TEXTURE = "assets/earth-height-seamless.webp?v=20261220";
+  const localFile = location.protocol === "file:";
+  const earthUrl = "assets/earth-day-graded-seamless.webp?v=20261220";
+  const heightUrl = "assets/earth-height-seamless.webp?v=20261220";
+  const starUrl = "assets/starfield.webp?v=20261220";
+  let earthImage, heightImage, starImage;
+
+  // A file:// WebGL canvas cannot use neighbouring JPEGs or load HDR via XHR.
+  // The small data URLs also let slow connections show a textured globe first.
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      const timer = setTimeout(() => finish(false), 15000);
+      function finish(ok) {
+        clearTimeout(timer);
+        image.onload = image.onerror = null;
+        if (ok) resolve(image);
+        else reject(new Error("地球贴图未能载入。"));
+      }
+      image.onload = () => finish(true);
+      image.onerror = () => finish(false);
+      image.src = src;
+    });
+  }
+
+  async function prepareTextures() {
+    [earthImage, heightImage, starImage] = await Promise.all([
+      loadImage(earthUrl),
+      loadImage(heightUrl).catch(() => null),
+      loadImage(starUrl).catch(() => null),
+    ]);
+  }
+
+  async function upgradeTextures() {
+    // Optimized WebP textures are already loaded; skip the 6 MB HD replacement.
+  }
   const RETURN_VIEW_KEY = "lunchAtlas:returnView";
   const RETURN_VIEW_TTL = 30 * 60 * 1000;
   const provinceByName = new Map();
@@ -168,6 +279,7 @@
     focusedUnitId: null,
     searchMatches: [],
     searchCountries: [],
+    searchLectures: [],
     searchExpanded: false,
     searchActiveIndex: -1,
     searchResultElements: [],
@@ -190,15 +302,25 @@
     state.rotationPreferred = state.rotating;
   }
 
+  const ATLAS_CJK_RE = /[\u4e00-\u9fff]/;
   const pinyinFn = window.pinyinPro && window.pinyinPro.pinyin ? window.pinyinPro.pinyin : null;
+  const ATLAS_FUZZY_FIELD_TYPES = new Set([
+    "name", "alias", "speaker", "city", "province", "country", "theme", "title", "unit",
+  ]);
+  const PINYIN_WEIGHT = 0.6;
+  const PINYIN_INNER_WEIGHT = 0.4;
+  const FUZZY_WEIGHT = 0.15;
   let institutionSearchIndex = null;
   let countrySearchIndex = null;
+  let lectureSearchIndex = null;
+  let themeSearchIndex = null;
   let citySearchCache = null;
 
   let globeChart;
   let mapChart;
   let insetOverviewChart = null;
   let insetDetailChart = null;
+  let denseCharts = [];
   let focusPulseTimer = null;
   let focusPulseExpanded = false;
   let lastUnitHoverAt = 0;
@@ -246,7 +368,18 @@
     loadingElement.classList.add("is-loaded");
     document.getElementById("fatal-error").hidden = false;
     document.getElementById("error-detail").textContent = String(error && error.message ? error.message : error);
-    console.error(error);
+    const fallback = document.getElementById("atlasFallback");
+    if (data?.institutions?.length) {
+      document.getElementById("error-message").textContent = error.message === "WebGL unavailable"
+        ? "浏览器未能启动 WebGL。你可以从下方的单位列表直接查看讲座。"
+        : "地图暂时未能加载。你可以重试，也可以从下方的单位列表直接查看讲座。";
+    }
+    fallback.replaceChildren();
+    for (const unit of data?.institutions || []) {
+      const link = createElement("a", "", unit.name + " · " + unit.talkCount + " 场");
+      link.href = detailUrl(unit);
+      fallback.append(link);
+    }
   }
 
   function detailUrl(institution) {
@@ -471,25 +604,26 @@
         const tier = provinceTier(province.name);
         const dense = unitCount >= 3;
         // Only provinces with dense units glow. Country-level fill is disabled.
-        // Keep the tint translucent so the satellite relief remains readable.
-        const areaAlpha = selected ? 0.18 : dense ? 0.09 : 0;
-        const borderAlpha = selected ? 1 : dense ? 0.95 : interactive ? 0.12 : 0;
+        // Stronger than the first pass: Shanghai, Beijing and the other dense
+        // provinces must read at global zoom before the user opens an inset.
+        const areaAlpha = selected ? 0.2 : dense ? 0.085 : 0;
+        const borderAlpha = selected ? 1 : dense ? 0.85 : interactive ? 0.18 : 0;
         return {
           name: province.name,
           value: unitCount,
           itemStyle: {
             areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
             borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.5 : dense ? 0.95 : interactive ? 0.12 : 0,
-            shadowBlur: selected ? 18 : dense ? 12 : 0,
-            shadowColor: selected ? hexToRgba(tier.color, 0.82) : hexToRgba(tier.color, 0.58),
+            borderWidth: selected ? 1.2 : dense ? 0.8 : interactive ? 0.14 : 0,
+            shadowBlur: selected ? 12 : dense ? 11 : 0,
+            shadowColor: selected ? hexToRgba(tier.color, 0.7) : hexToRgba(tier.color, 0.45),
           },
           emphasis: {
             label: { show: false },
             itemStyle: {
-              areaColor: hexToRgba(tier.color, selected ? 0.28 : dense ? 0.15 : 0),
+              areaColor: hexToRgba(tier.color, selected ? 0.3 : dense ? 0.1 : 0),
               borderColor: tier.color,
-              borderWidth: selected ? 1.5 : dense ? 1.05 : 0.7,
+              borderWidth: selected ? 1.2 : 0.7,
             },
           },
           label: {
@@ -505,12 +639,14 @@
     };
   }
 
-  function createMapTexture() {
+  function createMapTexture(maxTextureSize) {
     const canvas = document.createElement("canvas");
+    const width = Math.min(maxTextureSize, innerWidth < 800 ? 2048 : 4096);
     mapChart = echarts.init(canvas, null, {
       renderer: "canvas",
-      width: 4096,
-      height: 2048,
+      width,
+      height: width / 2,
+      devicePixelRatio: 1,
     });
     mapChart.setOption({
       animation: false,
@@ -560,6 +696,11 @@
   }
 
   function markerItem(institution) {
+    // Hong Kong is pushed away from the Shenzhen cluster along the line through
+    // their midpoint; the cluster uses the opposite direction.
+    const coord = institution.city === "香港"
+      ? shenzhenHkDisplayCoord(institution.coord, -1)
+      : institution.coord;
     return {
       id: institution.id,
       name: institution.name,
@@ -567,7 +708,7 @@
       // tiny display-only offset for units sharing the exact same city point,
       // so overlapping tiers (for example Saarbrücken) remain separately
       // legible and keep their own legend color.
-      value: [institution.coord[0], institution.coord[1], POINT_ALTITUDE],
+      value: [coord[0], coord[1], POINT_ALTITUDE],
     };
   }
 
@@ -610,25 +751,35 @@
     const backgroundItems = backgroundUnits.map(markerItem);
     const focusedItems = focusedInstitution ? [markerItem(focusedInstitution)] : [];
     const countryClusterItems = cityClusters()
-      .filter((cluster) => cluster.countryId !== "china")
       .map((cluster) => {
         const tier = dominantTier(cluster.units);
+        const isChina = cluster.countryId === "china";
         // Singapore is the only non-China dense city. Keep its single cluster
         // marker blue so it reads as a "4+ lectures" hub, not as a yellow unit.
         const color = cluster.countryId === "singapore" ? "#66ccff" : tier.color;
+        const clusterCoord = cluster.city === "深圳"
+          ? shenzhenHkDisplayCoord(cluster.coord, 1)
+          : cluster.coord;
         return {
           id: `country-cluster:${cluster.key}`,
           name: `${cluster.city} ${cluster.units.length} 家单位`,
-          value: [cluster.coord[0], cluster.coord[1], POINT_ALTITUDE],
+          value: [clusterCoord[0], clusterCoord[1], POINT_ALTITUDE],
           countryId: cluster.countryId,
           cityKey: cluster.key,
+          cityName: cluster.city,
           unitCount: cluster.units.length,
+          symbolSize: isChina ? 13 : 10,
           itemStyle: {
             color,
             borderColor: "rgba(255,255,255,.88)",
             borderWidth: 1,
             opacity: 1,
+            shadowBlur: isChina ? 18 : 0,
+            shadowColor: isChina ? hexToRgba(color, 0.85) : "transparent",
           },
+          // Dense city labels are rendered in a DOM overlay so they cannot
+          // intersect or be clipped by the globe surface.
+          label: { show: false },
         };
       });
     const tierGroups = TALK_TIERS.map((tier) => ({
@@ -697,6 +848,20 @@
         label: { show: false },
       },
       ...cores,
+      {
+        id: "dense-city-halo",
+        name: "密集城市光晕",
+        type: "scatter3D",
+        coordinateSystem: "globe",
+        data: withInteractionFallback(countryClusterItems
+          .filter((item) => item.countryId === "china")
+          .map((item) => ({ ...item, symbolSize: 38, label: { show: false }, itemStyle: { color: "rgba(255,199,111,.13)" } }))),
+        symbol: "circle",
+        distanceToGlobe: 1.2,
+        silent: true,
+        blendMode: "lighter",
+        label: { show: false },
+      },
       {
         id: "dense-country-cluster",
         name: "密集城市单位",
@@ -783,7 +948,9 @@
   }
 
   function createGlobe() {
-    globeChart = echarts.init(globeElement, null, { renderer: "canvas" });
+    globeChart = echarts.init(globeElement, null, {
+      renderer: "canvas", devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    });
     globeChart.setOption({
       animation: !reducedMotion,
       backgroundColor: "transparent",
@@ -791,8 +958,8 @@
       // chart-level tooltip so hovering a cluster never shows a raw "0".
       tooltip: { show: false },
       globe: {
-        baseTexture: BASE_TEXTURE,
-        heightTexture: HEIGHT_TEXTURE,
+        baseTexture: earthImage,
+        heightTexture: heightImage || "none",
         displacementScale: 0.005,
         displacementQuality: "high",
         globeRadius: 100,
@@ -802,7 +969,7 @@
           roughness: 0.96,
           metalness: 0,
         },
-        environment: "assets/starfield.webp?v=20261220",
+        environment: starImage || "#050b14",
         atmosphere: {
           show: returnView ? returnView.distance > 150 : true,
           offset: 0.08,
@@ -823,8 +990,8 @@
         },
         light: {
           main: { color: "#ffffff", intensity: 0.42, alpha: 35, beta: -25, shadow: false },
-          ambient: { color: "#e4f0ff", intensity: 0.16 },
-          ambientCubemap: {
+          ambient: { color: "#e4f0ff", intensity: localFile ? 0.93 : 0.16 },
+          ambientCubemap: localFile ? {} : {
             texture: "assets/lake.hdr",
             exposure: 1.1,
             diffuseIntensity: 1.0,
@@ -849,8 +1016,8 @@
           autoRotateSpeed: 1.2,
           autoRotateAfterStill: 8,
           damping: 0.18,
-          rotateSensitivity: 0.85,
-          zoomSensitivity: 1.05,
+          rotateSensitivity: 1.05,
+          zoomSensitivity: 1.55,
         },
       },
       series: markerSeries(),
@@ -877,7 +1044,13 @@
       if (institution) window.location.href = detailUrl(institution);
     });
     globeChart.on("click", { seriesId: "dense-country-cluster" }, (params) => {
-      const countryId = params.data && params.data.countryId;
+      if (!params.data) return;
+      if (params.data.cityKey) {
+        showClusterHover(params);
+        zoomToCity(params.data.cityKey);
+        return;
+      }
+      const countryId = params.data.countryId;
       if (!countryId || !countryById.has(countryId)) return;
       // Show the water-drop label at the cluster before the camera moves.
       showClusterHover(params);
@@ -930,20 +1103,81 @@
     "杭州": [120.19, 30.31],
   };
   const CITY_INSET_RADIUS_SCALE = { "杭州": 1.7, "北京": 1.5 };
+  // 近似真实校区/办公地点坐标。只用于密集城市的局部放大图；
+  // 同一地点或距离过近的单位会适度拉开，保证圆点不重叠。
+  const CITY_UNIT_COORDS = {
+    "上海": {
+      "上海交通大学": [121.437, 31.025],
+      "复旦大学": [121.503, 31.300],
+      "上海人工智能实验室": [121.443, 31.209],
+      "沐曦集成电路": [121.583, 31.220],
+      "XYZ Robotics（星猿哲科技）": [121.420, 31.163],
+      "上海交通大学医学院松江研究院": [121.227, 31.032],
+      "上海人工智能实验室 Shark-NLP": [121.499, 31.205],
+      "中国科学院微小卫星创新研究院": [121.594, 31.111],
+      "华东师范大学": [121.396, 31.232],
+      "商汤": [121.476, 31.166],
+      "沐曦股份": [121.622, 31.190],
+    },
+    "北京": {
+      "字节跳动 ByteDance Research": [116.397, 39.984],
+      "微软亚洲研究院 MSRA": [116.340, 39.983],
+      "沐曦北京 AI 研究院": [116.296, 39.986],
+      "点点互动": [116.481, 39.997],
+    },
+    "深圳": {
+      "中兴通讯": [113.944, 22.535],
+      "华为终端": [114.038, 22.665],
+      "华为（ICT）": [114.078, 22.665],
+      "华为（无线网络研究部）": [114.038, 22.635],
+      "华为（昇腾 CANN）": [114.078, 22.635],
+      "南方科技大学": [113.999, 22.600],
+      "深圳计算科学研究院": [114.057, 22.545],
+    },
+    "杭州": {
+      "阿里云": [120.006, 30.295],
+      "阿里巴巴": [120.046, 30.295],
+      "浙江大学": [120.087, 30.263],
+      "蚂蚁技术研究院": [120.026, 30.263],
+    },
+  };
   // The detail inset zooms to the urban core instead of the whole prefecture.
   // Each bound is [top-left, bottom-right] and leaves room around the dots.
   const CITY_INSET_BOUNDS = {
-    "上海": [[121.20, 31.40], [121.62, 31.08]],
+    "上海": [[121.18, 31.36], [121.66, 30.98]],
     "北京": [[116.20, 40.05], [116.60, 39.75]],
     "深圳": [[113.90, 22.75], [114.28, 22.48]],
     "杭州": [[119.98, 30.43], [120.40, 30.16]],
   };
+
+  function denseCityUnitCoord(cluster, institution) {
+    if (!institution) return null;
+    const cityCoords = CITY_UNIT_COORDS[cluster.city];
+    return cityCoords && cityCoords[institution.name] ? cityCoords[institution.name].slice() : null;
+  }
 
   function cityScatterCoord(cluster, index, institution) {
     // Singapore units use their known campus coordinates in the enlargement.
     if (cluster.city === "新加坡" && institution) {
       const campus = singaporeCampusCoord(institution);
       if (campus) return campus;
+    }
+    const exact = denseCityUnitCoord(cluster, institution);
+    if (exact) {
+      const sameBefore = cluster.units.slice(0, index).filter((unit) => {
+        const coord = denseCityUnitCoord(cluster, unit);
+        return coord && coord[0] === exact[0] && coord[1] === exact[1];
+      }).length;
+      if (!sameBefore) return exact;
+      const ring = Math.floor(sameBefore / 4);
+      const position = sameBefore % 4;
+      const angle = position * Math.PI / 2 + Math.PI / 4;
+      const radius = 0.0035 + ring * 0.003;
+      const longitudeScale = Math.max(Math.cos(exact[1] * Math.PI / 180), 0.25);
+      return [
+        exact[0] + radius * Math.cos(angle) / longitudeScale,
+        exact[1] + radius * Math.sin(angle),
+      ];
     }
     const anchor = CITY_INSET_ANCHORS[cluster.city];
     if (!anchor) return cluster.coord.slice();
@@ -1130,7 +1364,7 @@
     document.getElementById("inset-title").textContent = `${activeCity.city} · 局部放大`;
     document.getElementById("inset-overview-caption").textContent = country.id === "china" ? "点击省份放大 / 切换城市" : "点击城市放大";
     document.getElementById("inset-detail-title").textContent = `${activeCity.city} 城市细节`;
-    document.getElementById("inset-detail-caption").textContent = `${activeCity.units.length} 家单位 · 同城单位按显示位置展开`;
+    document.getElementById("inset-detail-caption").textContent = `${activeCity.units.length} 家单位 · 按近似地点显示，同址单位稍作避让`;
 
     const tabs = document.getElementById("inset-city-tabs");
     tabs.replaceChildren();
@@ -1197,6 +1431,67 @@
     });
   }
 
+  function initializeDenseInsets() {
+    const cards = [
+      ["上海", "shanghai", "city-shanghai"],
+      ["北京", "beijing", "city-beijing"],
+      ["深圳", "shenzhen", "city-shenzhen"],
+      ["杭州", "hangzhou", "city-hangzhou"],
+    ];
+    cards.forEach(([city, slug, map]) => {
+      const card = document.querySelector(`.dense-card[data-dense-city="${city}"]`);
+      const element = document.getElementById(`dense-map-${slug}`);
+      const cluster = cityClusters().find((item) => item.city === city && item.countryId === "china");
+      if (!card || !element || !cluster) {
+        if (card) card.remove();
+        return;
+      }
+      const count = card.querySelector("b");
+      if (count) count.textContent = cluster.units.length;
+      const chart = echarts.init(element, null, { renderer: "canvas" });
+      const points = cluster.units.map((unit, index) => ({
+        value: cityScatterCoord(cluster, index, unit),
+        symbolSize: 4,
+        itemStyle: {
+          color: talkTier(unit.talkCount).color,
+          borderColor: "rgba(255,255,255,.72)",
+          borderWidth: 0.4,
+        },
+      }));
+      chart.setOption({
+        animation: false,
+        geo: {
+          map,
+          roam: false,
+          silent: true,
+          boundingCoords: CITY_INSET_BOUNDS[city],
+          label: { show: false },
+          itemStyle: { areaColor: "#0d2637", borderColor: "rgba(132,187,211,.45)", borderWidth: 0.4 },
+          emphasis: { disabled: true },
+        },
+        series: [{
+          type: "scatter",
+          coordinateSystem: "geo",
+          data: points,
+          symbol: "circle",
+          silent: true,
+          label: { show: false },
+          emphasis: { disabled: true },
+        }],
+        tooltip: { show: false },
+      });
+      chart.on("click", () => zoomToCity(cluster.key));
+      card.addEventListener("click", () => zoomToCity(cluster.key));
+      denseCharts.push({ chart, cluster });
+    });
+  }
+
+  function updateDenseInsets() {
+    const panel = document.getElementById("dense-insets");
+    if (!panel) return;
+    panel.hidden = Boolean(state.selectedCountryId || state.selectedProvinceName || state.selectedCityKey);
+  }
+
   function showHoverAt(params, name, location, action) {
     lastUnitHoverAt = performance.now();
     const originalEvent = params.event && (params.event.event || params.event);
@@ -1236,7 +1531,20 @@
   }
 
   function showClusterHover(params) {
-    const country = params.data && countryById.get(params.data.countryId);
+    const data = params.data || {};
+    if (data.cityKey) {
+      const cluster = cityClusters().find((item) => item.key === data.cityKey);
+      if (!cluster) return;
+      const talks = new Set(cluster.units.flatMap((unit) => unit.talks.map((talk) => talk.id))).size;
+      showHoverAt(
+        params,
+        `${cluster.city} ${cluster.units.length} 家单位`,
+        `${talks} 场讲座 · 同城单位按近似地点显示`,
+        "点击进入局部放大",
+      );
+      return;
+    }
+    const country = countryById.get(data.countryId);
     if (!country) return;
     showHoverAt(
       params,
@@ -1262,7 +1570,7 @@
     // Satellite stays the base; the transparent map chart is an interactive overlay.
     globeChart.setOption({
       globe: {
-        baseTexture: BASE_TEXTURE,
+        baseTexture: earthImage,
         layers: [{
           type: "blend",
           blendTo: "emission",
@@ -1437,7 +1745,6 @@
     clearSearchResults();
     updateCountrySelection();
     updateRotationButton();
-    updateExitZoomButton();
     updateTexture();
     globeChart.setOption({
       globe: {
@@ -1450,7 +1757,11 @@
       },
       series: markerSeries(),
     });
+    // The camera distance is reset above; update the button afterwards so it
+    // does not stay enabled at the global view.
+    updateExitZoomButton();
     document.title = "全球午餐会 · 讲者单位星图";
+    updateDenseInsets();
   }
 
   function isZoomedView() {
@@ -1502,6 +1813,7 @@
     updateTexture();
     updateRotationButton();
     updateExitZoomButton();
+    updateDenseInsets();
     document.title = "全球午餐会 · 讲者单位星图";
   }
 
@@ -1598,6 +1910,7 @@
     });
     panel.hidden = false;
     updateZoomInset();
+    updateDenseInsets();
   }
 
   function updateRotationButton() {
@@ -1613,8 +1926,7 @@
       globe: {
         atmosphere: { show: distance > 150 },
         viewControl: {
-          // Do not re-apply a saved country/initial target here: zoom should
-          // keep the camera's current alpha/beta and only change the distance.
+          // Keep the current camera angle; only change the distance.
           targetCoord: null,
           distance,
           autoRotate: false,
@@ -1647,6 +1959,7 @@
   function clearSearchResults() {
     state.searchMatches = [];
     state.searchCountries = [];
+    state.searchLectures = [];
     state.searchExpanded = false;
     state.searchActiveIndex = -1;
     state.searchResultElements = [];
@@ -1684,21 +1997,30 @@
   }
 
   const pinyinCache = new Map();
+  const EMPTY_PINYIN = { text: "", syllables: [] };
 
-  function toPinyinText(value) {
-    if (!pinyinFn) return "";
+  function toPinyinData(value) {
+    if (!pinyinFn) return EMPTY_PINYIN;
     const key = String(value || "");
-    if (!key) return "";
+    if (!key) return EMPTY_PINYIN;
     if (pinyinCache.has(key)) return pinyinCache.get(key);
     try {
-      const result = compactSearchText(
-        pinyinFn(key, { toneType: "none", type: "array" }).join(""),
-      );
+      const syllables = [];
+      for (const chunk of key.match(/[\u4e00-\u9fff]+/g) || []) {
+        for (const piece of pinyinFn(chunk, { toneType: "none", type: "array" })) {
+          const syllable = String(piece || "").toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+          if (syllable) syllables.push(syllable);
+        }
+      }
+      const result = {
+        text: compactSearchText(syllables.join("")),
+        syllables,
+      };
       pinyinCache.set(key, result);
       return result;
     } catch (error) {
-      pinyinCache.set(key, "");
-      return "";
+      pinyinCache.set(key, EMPTY_PINYIN);
+      return EMPTY_PINYIN;
     }
   }
 
@@ -1720,11 +2042,17 @@
     return previous[b.length];
   }
 
+  function fuzzyMinLength(token) {
+    return ATLAS_CJK_RE.test(token) ? 3 : 5;
+  }
+
   function fuzzyMatch(token, candidate) {
-    if (!token || !candidate || token.length < 3 || candidate.length < 3) return false;
+    if (!token || !candidate) return false;
+    const minLength = fuzzyMinLength(token);
+    if (token.length < minLength) return false;
     const maxDistance = token.length <= 4 ? 1 : 2;
-    const words = candidate.split(" ").filter((word) => word.length >= 3);
-    return [candidate, ...words].some((word) => {
+    const words = candidate.split(" ").filter((word) => word.length >= minLength);
+    return words.some((word) => {
       if (word[0] !== token[0]) return false;
       if (Math.abs(word.length - token.length) > maxDistance) return false;
       const distance = editDistance(token, word);
@@ -1750,21 +2078,73 @@
       raw: text,
       norm,
       compact: norm.replace(/\s+/g, ""),
-      py: toPinyinText(text),
+      fuzzyText: norm,
+      hasCjk: ATLAS_CJK_RE.test(text),
+      fuzzy: ATLAS_FUZZY_FIELD_TYPES.has(type),
+      pyData: undefined,
       weight,
       type,
     });
   }
 
+  function atlasFieldPinyin(field) {
+    if (field.pyData === undefined) {
+      field.pyData = field.hasCjk ? toPinyinData(field.raw) : EMPTY_PINYIN;
+    }
+    return field.pyData;
+  }
+
+  function atlasPinyinScore(field, compactTerm) {
+    if (!field.hasCjk || !compactTerm || ATLAS_CJK_RE.test(compactTerm)) return 0;
+    const py = atlasFieldPinyin(field);
+    if (!py.text && !py.syllables.length) return 0;
+    if (py.text === compactTerm || py.text.startsWith(compactTerm)) {
+      return field.weight * PINYIN_WEIGHT;
+    }
+    if (compactTerm.length >= 3 && py.syllables.some((syllable) =>
+      syllable === compactTerm || syllable.startsWith(compactTerm))) {
+      return field.weight * PINYIN_INNER_WEIGHT;
+    }
+    if (compactTerm.length < 4) return 0;
+    if (py.text.includes(compactTerm)) return field.weight * PINYIN_INNER_WEIGHT;
+    return 0;
+  }
+
   function buildSearchIndexes() {
-    if (institutionSearchIndex && countrySearchIndex) return;
+    if (institutionSearchIndex && countrySearchIndex && lectureSearchIndex && themeSearchIndex) return;
+    const catalog = window.CATALOG || {};
+    const catalogEvents = Array.isArray(catalog.events)
+      ? catalog.events.filter((row) => row && row.status === "linked")
+      : [];
+    const themesByTalk = new Map();
+    catalogEvents.forEach((row) => {
+      const categories = Array.isArray(row.categories)
+        ? row.categories.filter(Boolean)
+        : [];
+      if (categories.length) themesByTalk.set(row.id, categories);
+    });
+
+    const talkToUnits = new Map();
+    institutions.forEach((institution) => {
+      (institution.talks || []).forEach((talk) => {
+        let entry = talkToUnits.get(talk.id);
+        if (!entry) {
+          entry = { talk, units: [] };
+          talkToUnits.set(talk.id, entry);
+        }
+        if (!entry.units.some((unit) => unit.id === institution.id)) {
+          entry.units.push(institution);
+        }
+      });
+    });
+
     institutionSearchIndex = institutions.map((institution) => {
       const province = institutionProvince(institution);
       const fields = [];
       const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
-      add(institution.name, 130, "name");
+      add(institution.name, 140, "name");
       (UNIT_SEARCH_ALIASES[institution.name] || []).forEach((alias) => add(alias, 120, "alias"));
-      (institution.speakerNames || []).forEach((speaker) => add(speaker, 80, "speaker"));
+      (institution.speakerNames || []).forEach((speaker) => add(speaker, 120, "speaker"));
       add(institution.city, 70, "city");
       (CITY_SEARCH_ALIASES[institution.city] || []).forEach((alias) => add(alias, 65, "city"));
       if (province) {
@@ -1774,9 +2154,15 @@
       add(institution.region, 50, "country");
       add(institution.country, 50, "country");
       (COUNTRY_SEARCH_ALIASES[institution.countryId] || []).forEach((alias) => add(alias, 45, "country"));
-      (institution.talks || []).forEach((talk) => add(cleanTalkTitle(talk.title), 40, "title"));
+      const themeNames = new Set();
+      (institution.talks || []).forEach((talk) => {
+        (themesByTalk.get(talk.id) || []).forEach((name) => themeNames.add(name));
+      });
+      themeNames.forEach((name) => add(name, 72, "theme"));
+      (institution.talks || []).forEach((talk) => add(cleanTalkTitle(talk.title), 140, "title"));
       return { institution, fields };
     });
+
     countrySearchIndex = countries.map((country) => {
       const fields = [];
       const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
@@ -1784,6 +2170,67 @@
       add(country.mapName, 130, "country");
       (COUNTRY_SEARCH_ALIASES[country.id] || []).forEach((alias) => add(alias, 120, "country"));
       return { country, fields };
+    });
+
+    lectureSearchIndex = [];
+    const lectureSeen = new Set();
+    institutions.forEach((institution) => {
+      (institution.talks || []).forEach((talk) => {
+        if (lectureSeen.has(talk.id)) return;
+        lectureSeen.add(talk.id);
+        const fields = [];
+        const add = (raw, weight, type) => addSearchField(fields, raw, weight, type);
+        add(cleanTalkTitle(talk.title), 140, "title");
+        add(talk.speakers, 120, "speaker");
+        add(talk.term, 45, "term");
+        add(institution.name, 40, "unit");
+        add(institution.city, 30, "city");
+        (themesByTalk.get(talk.id) || []).forEach((name) => add(name, 72, "theme"));
+        lectureSearchIndex.push({ talk, institution, fields });
+      });
+    });
+
+    const themeColors = catalog.topicColors && typeof catalog.topicColors === "object"
+      ? catalog.topicColors
+      : {};
+    const themeNames = new Set(Object.keys(themeColors));
+    catalogEvents.forEach((row) => {
+      (row.categories || []).forEach((name) => {
+        if (name) themeNames.add(name);
+      });
+    });
+    if (!themeNames.size) Object.keys(THEME_SEARCH_ALIASES).forEach((name) => themeNames.add(name));
+    const themeMap = new Map();
+    themeNames.forEach((name) => {
+      const fields = [];
+      addSearchField(fields, name, 72, "theme");
+      (THEME_SEARCH_ALIASES[name] || []).forEach((alias) => addSearchField(fields, alias, 72, "theme"));
+      themeMap.set(name, {
+        name,
+        color: themeColors[name] || "#f2c879",
+        fields,
+        unitIds: new Set(),
+        talks: [],
+        talkIds: new Set(),
+      });
+    });
+    catalogEvents.forEach((row) => {
+      (row.categories || []).forEach((name) => {
+        const theme = themeMap.get(name);
+        const talkEntry = talkToUnits.get(row.id);
+        if (!theme || !talkEntry) return;
+        talkEntry.units.forEach((unit) => theme.unitIds.add(unit.id));
+        if (!theme.talkIds.has(row.id)) {
+          theme.talkIds.add(row.id);
+          theme.talks.push(talkEntry);
+        }
+      });
+    });
+    themeSearchIndex = Array.from(themeMap.values()).map((theme) => {
+      theme.talks.sort((a, b) =>
+        String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+        || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+      return theme;
     });
   }
 
@@ -1808,37 +2255,165 @@
     return matches;
   }
 
-  function scoreSearchRecord(record, tokens, compactQuery) {
+  const ATLAS_ALIAS_GROUPS = new Map(Object.entries(QUERY_SEARCH_ALIASES).map(([key, aliases]) => [
+    normalizeSearchText(key),
+    [...new Set((aliases || []).map(normalizeSearchText).filter(Boolean))],
+  ]));
+  const ATLAS_ALIAS_REVERSE = new Map();
+  for (const [key, aliases] of ATLAS_ALIAS_GROUPS) {
+    for (const alias of aliases) {
+      if (alias === key) continue;
+      if (!ATLAS_ALIAS_REVERSE.has(alias)) ATLAS_ALIAS_REVERSE.set(alias, new Set());
+      ATLAS_ALIAS_REVERSE.get(alias).add(key);
+    }
+  }
+  const ATLAS_MULTI_WORD_ALIASES = [...new Set([
+    ...ATLAS_ALIAS_GROUPS.keys(),
+    ...[...ATLAS_ALIAS_GROUPS.values()].flat(),
+  ])].filter((alias) => /\s/.test(alias)).sort((a, b) => b.length - a.length);
+  const ATLAS_ALIAS_KEYS = [...ATLAS_ALIAS_GROUPS.keys()]
+    .filter((key) => key.length > 1 && ATLAS_CJK_RE.test(key))
+    .sort((a, b) => b.length - a.length);
+  const atlasTermRegexCache = new Map();
+  const escapeAtlasRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function protectAtlasAliasPhrases(text) {
+    let working = text;
+    const placeholders = new Map();
+    for (const phrase of ATLAS_MULTI_WORD_ALIASES) {
+      if (!working.includes(phrase.split(" ")[0])) continue;
+      const pattern = new RegExp(`(^|[^a-z0-9])(${escapeAtlasRegex(phrase).replace(/\s+/g, "\\s+")})(?=$|[^a-z0-9])`, "gi");
+      working = working.replace(pattern, (match, prefix) => {
+        const token = `\uE000${placeholders.size}\uE001`;
+        placeholders.set(token, phrase);
+        return `${prefix} ${token} `;
+      });
+    }
+    return { text: working, placeholders };
+  }
+
+  function normalizeQueryForGroups(query) {
+    return normalizeSearchText(query)
+      .replace(/([\u4e00-\u9fff])[与和及或](?=[\u4e00-\u9fff])/g, "$1 ")
+      .replace(/([\u4e00-\u9fff])的(?=[\u4e00-\u9fff])/g, "$1 ")
+      .replace(/\s*[与和及或]\s+/g, " ");
+  }
+
+  function segmentAtlasToken(token) {
+    if (!ATLAS_CJK_RE.test(token) || ATLAS_ALIAS_GROUPS.has(token)) return [token];
+    let rest = token;
+    const parts = [];
+    while (rest) {
+      const key = ATLAS_ALIAS_KEYS.find((candidate) => rest.startsWith(candidate));
+      if (!key) return [token];
+      parts.push(key);
+      rest = rest.slice(key.length);
+    }
+    return parts.length > 1 ? parts : [token];
+  }
+
+  const atlasQueryGroupCache = new Map();
+  function searchQueryGroups(query) {
+    const normalized = normalizeQueryForGroups(query);
+    if (!normalized) return [];
+    if (atlasQueryGroupCache.has(normalized)) return atlasQueryGroupCache.get(normalized);
+    const protectedQuery = protectAtlasAliasPhrases(normalized);
+    const tokens = [...new Set(
+      protectedQuery.text.split(/\s+/).filter(Boolean)
+        .map((token) => protectedQuery.placeholders.get(token) || token)
+        .flatMap(segmentAtlasToken),
+    )].filter((token) => !["与", "和", "及", "或", "的"].includes(token));
+    if (!tokens.length) {
+      atlasQueryGroupCache.set(normalized, []);
+      return [];
+    }
+    const directTokens = new Set(tokens);
+    const groups = tokens.map((term) => {
+      const canonicalKeys = new Set();
+      if (ATLAS_ALIAS_GROUPS.has(term)) canonicalKeys.add(term);
+      else (ATLAS_ALIAS_REVERSE.get(term) || []).forEach((key) => canonicalKeys.add(key));
+      const aliases = [];
+      canonicalKeys.forEach((key) => {
+        if (key !== term) aliases.push(key);
+        for (const alias of ATLAS_ALIAS_GROUPS.get(key) || []) if (alias !== term) aliases.push(alias);
+      });
+      return [term, ...new Set(aliases.filter((alias) => alias && !directTokens.has(alias)))];
+    });
+    const result = groups.length > 1
+      ? groups.map((group) => {
+        const aliasCount = new Map();
+        groups.forEach((other) => other.slice(1).forEach((alias) => {
+          aliasCount.set(alias, (aliasCount.get(alias) || 0) + 1);
+        }));
+        return [group[0], ...group.slice(1).filter((alias) => aliasCount.get(alias) === 1)];
+      })
+      : groups;
+    atlasQueryGroupCache.set(normalized, result);
+    return result;
+  }
+
+  function atlasTermMatches(field, term) {
+    if (!field || !term) return false;
+    if (!ATLAS_CJK_RE.test(term) && /[a-z0-9]/.test(term)) {
+      let pattern = atlasTermRegexCache.get(term);
+      if (!pattern) {
+        pattern = new RegExp(`(^|[^a-z0-9])${escapeAtlasRegex(term)}(?=$|[^a-z0-9])`, "i");
+        atlasTermRegexCache.set(term, pattern);
+      }
+      return pattern.test(field.norm);
+    }
+    return field.norm.includes(term) || field.compact.includes(term);
+  }
+
+  function atlasFieldScore(field, term, direct) {
+    const compactTerm = compactSearchText(term);
+    if (atlasTermMatches(field, term)) {
+      let score = field.weight * (direct ? 1 : 0.45);
+      if (direct && (field.norm === term || field.compact === compactTerm)) {
+        if (["title", "name", "theme", "country"].includes(field.type)) score += 60;
+        else if (field.type === "speaker") score += 50;
+        else score += 10;
+      }
+      return score;
+    }
+    if (!direct) return 0;
+    const shortLatin = compactTerm.length <= 2 && !ATLAS_CJK_RE.test(compactTerm);
+    if (shortLatin) return 0;
+    const pyScore = atlasPinyinScore(field, compactTerm);
+    if (pyScore) return pyScore;
+    if (field.fuzzy && fuzzyMatch(compactTerm, field.fuzzyText)) return field.weight * FUZZY_WEIGHT;
+    return 0;
+  }
+
+  function scoreSearchRecord(record, groups, compactQuery) {
     let total = 0;
     let matchedTitle = "";
     let matchedSpeaker = "";
-    for (const token of tokens) {
+    let matchedTheme = "";
+    for (const group of groups) {
       let best = 0;
       let bestField = null;
-      const shortLatin = token.length <= 2 && !/[\u4e00-\u9fff]/.test(token);
-      for (const field of record.fields) {
-        let score = 0;
-        const shortWordStart = shortLatin
-          && field.norm.startsWith(token)
-          && (field.norm.length === token.length || !/[a-z0-9]/.test(field.norm[token.length]));
-        if (field.norm === token || field.compact === token) score = field.weight + 360;
-        else if (shortWordStart) score = field.weight + 220;
-        else if (!shortLatin && (field.norm.startsWith(token) || field.compact.startsWith(token))) score = field.weight + 240;
-        else if (!shortLatin && (field.norm.includes(token) || field.compact.includes(token))) score = field.weight + 130;
-        else if (!shortLatin && field.py && (field.py === token || field.py.startsWith(token))) score = field.weight + 90;
-        else if (!shortLatin && fuzzyMatch(token, field.compact)) score = field.weight + 25;
-        if (score > best) {
-          best = score;
-          bestField = field;
+      let directHit = false;
+      for (let index = 0; index < group.length; index += 1) {
+        const term = group[index];
+        const direct = index === 0;
+        for (const field of record.fields) {
+          const score = atlasFieldScore(field, term, direct);
+          if (!score) continue;
+          if (direct) directHit = true;
+          if (score > best) {
+            best = score;
+            bestField = field;
+          }
         }
       }
       if (!best) return null;
-      total += best;
+      total += best + (directHit ? 20 : 0);
       if (bestField && bestField.type === "title" && !matchedTitle) matchedTitle = bestField.raw;
       if (bestField && bestField.type === "speaker" && !matchedSpeaker) matchedSpeaker = bestField.raw;
+      if (bestField && bestField.type === "theme" && !matchedTheme) matchedTheme = bestField.raw;
     }
-    if (record.fields.some((field) => field.compact === compactQuery)) total += 2000;
-    return { score: total, matchedTitle, matchedSpeaker };
+    return { score: total, matchedTitle, matchedSpeaker, matchedTheme };
   }
 
   function searchResultMeta(match) {
@@ -1851,7 +2426,18 @@
       const shortTitle = title.length > 30 ? `${title.slice(0, 29)}…` : title;
       return `讲题：${shortTitle} · ${institution.talkCount} 场`;
     }
+    if (match.matchedTheme) {
+      return `主题：${match.matchedTheme} · ${institution.region} · ${institution.talkCount} 场讲座`;
+    }
     return `${institution.region} · ${institution.city} · ${institution.talkCount} 场讲座`;
+  }
+
+  function lectureResultMeta(result) {
+    const talk = result.talk;
+    const institution = result.institution;
+    const speaker = talk.speakers || "讲者未公开";
+    const themeText = result.matchedTheme ? `主题：${result.matchedTheme} · ` : "";
+    return `${themeText}${speaker} · ${talk.term || "期次未公开"} · ${institution ? institution.name : ""}`;
   }
 
   function setActiveSearchIndex(index) {
@@ -1883,6 +2469,11 @@
     buildSearchIndexes();
     const tokens = normalized.split(" ").filter(Boolean);
     const compactQuery = tokens.join("");
+    const groups = searchQueryGroups(query);
+    if (!groups.length) {
+      clearSearchResults();
+      return;
+    }
     if (normalized !== state.searchQuery) {
       state.searchQuery = normalized;
       state.searchExpanded = false;
@@ -1891,7 +2482,7 @@
 
     const countryResults = countrySearchIndex
       .map((record) => {
-        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        const scored = scoreSearchRecord(record, groups, compactQuery);
         if (!scored) return null;
         const exact = record.fields.some((field) =>
           field.compact === compactQuery || field.norm === normalized);
@@ -1905,9 +2496,23 @@
     const exactCountry = countryResults.some((result) => result.exact);
     const exactCities = exactCountry ? new Set() : exactCitySet(normalized, compactQuery);
 
+    const themeResults = exactCountry ? [] : themeSearchIndex
+      .map((theme) => {
+        const scored = scoreSearchRecord(theme, groups, compactQuery);
+        if (!scored) return null;
+        const exact = theme.fields.some((field) =>
+          field.compact === compactQuery || field.norm === normalized);
+        return { theme, score: scored.score, exact };
+      })
+      .filter(Boolean)
+      .sort((a, b) =>
+        Number(b.exact) - Number(a.exact)
+        || b.score - a.score
+        || b.theme.unitIds.size - a.theme.unitIds.size);
+
     const institutionResults = exactCountry ? [] : institutionSearchIndex
       .map((record) => {
-        const scored = scoreSearchRecord(record, tokens, compactQuery);
+        const scored = scoreSearchRecord(record, groups, compactQuery);
         if (!scored) return null;
         return { institution: record.institution, ...scored };
       })
@@ -1917,8 +2522,72 @@
         || b.institution.talkCount - a.institution.talkCount
         || a.institution.name.localeCompare(b.institution.name, "zh-CN"));
 
+    const themeUnitScores = new Map();
+    themeResults.forEach((result) => {
+      result.theme.unitIds.forEach((id) => {
+        const institution = institutionById.get(id);
+        if (!institution) return;
+        const previous = themeUnitScores.get(id);
+        if (!previous || result.score > previous.score) {
+          themeUnitScores.set(id, {
+            institution,
+            score: result.score,
+            matchedTitle: "",
+            matchedSpeaker: "",
+            matchedTheme: result.theme.name,
+          });
+        }
+      });
+    });
+    const institutionMap = new Map();
+    institutionResults.forEach((match) => institutionMap.set(match.institution.id, match));
+    themeUnitScores.forEach((match, id) => {
+      const existing = institutionMap.get(id);
+      if (!existing) institutionMap.set(id, match);
+      else if (!existing.matchedTheme) existing.matchedTheme = match.matchedTheme;
+    });
+    const mergedInstitutions = Array.from(institutionMap.values()).sort((a, b) =>
+      b.score - a.score
+      || b.institution.talkCount - a.institution.talkCount
+      || a.institution.name.localeCompare(b.institution.name, "zh-CN"));
+
+    const lectureResults = exactCountry ? [] : lectureSearchIndex
+      .map((record) => {
+        const scored = scoreSearchRecord(record, groups, compactQuery);
+        if (!scored) return null;
+        return {
+          talk: record.talk,
+          institution: record.institution,
+          score: scored.score,
+          matchedTheme: scored.matchedTheme,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) =>
+        b.score - a.score
+        || String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+        || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+    const lectureMap = new Map();
+    lectureResults.forEach((result) => lectureMap.set(result.talk.id, result));
+    themeResults.forEach((result) => {
+      result.theme.talks.forEach((entry) => {
+        if (lectureMap.has(entry.talk.id)) return;
+        lectureMap.set(entry.talk.id, {
+          talk: entry.talk,
+          institution: entry.units[0],
+          score: result.score,
+          matchedTheme: result.theme.name,
+        });
+      });
+    });
+    const mergedLectures = Array.from(lectureMap.values()).sort((a, b) =>
+      b.score - a.score
+      || String(b.talk.term || "").localeCompare(String(a.talk.term || ""), "zh")
+      || String(a.talk.id || "").localeCompare(String(b.talk.id || "")));
+
     state.searchCountries = countryResults.map((result) => result.country);
-    state.searchMatches = institutionResults.map((result) => result.institution);
+    state.searchMatches = mergedInstitutions.map((result) => result.institution);
+    state.searchLectures = mergedLectures;
 
     container.replaceChildren();
     countryResults.forEach((result) => {
@@ -1936,10 +2605,38 @@
       container.append(button);
     });
 
+    const themeLimit = state.searchExpanded ? themeResults.length : Math.min(2, themeResults.length);
+    const visibleThemes = themeResults.slice(0, themeLimit);
+    visibleThemes.forEach((result) => {
+      const theme = result.theme;
+      const button = createElement("button", "search-result is-theme");
+      button.type = "button";
+      button.style.setProperty("--theme-color", theme.color);
+      button.title = `查看${theme.name}主题下的单位与讲座`;
+      button.setAttribute("aria-label", `查看${theme.name}主题，${theme.unitIds.size}家单位，${theme.talks.length}场讲座`);
+      button.append(createElement("strong", "", theme.name));
+      const meta = createElement("span");
+      meta.append(createElement("em", "search-theme-badge", "主题"));
+      meta.append(document.createTextNode(` ${theme.unitIds.size} 家单位 · ${theme.talks.length} 场讲座 · 点击查看全部`));
+      button.append(meta);
+      button.addEventListener("click", (event) => {
+        // Re-rendering replaces this button before the document click handler
+        // runs; stop propagation so the expanded theme list is not closed.
+        event.stopPropagation();
+        state.searchExpanded = true;
+        state.searchActiveIndex = -1;
+        state.searchQuery = normalizeSearchText(theme.name);
+        input.value = theme.name;
+        renderSearchResults(theme.name);
+        input.focus();
+      });
+      container.append(button);
+    });
+
     const unitLimit = state.searchExpanded
-      ? institutionResults.length
-      : Math.max(0, 8 - countryResults.length);
-    const visibleInstitutions = institutionResults.slice(0, unitLimit);
+      ? mergedInstitutions.length
+      : Math.max(0, 8 - countryResults.length - visibleThemes.length);
+    const visibleInstitutions = mergedInstitutions.slice(0, unitLimit);
     visibleInstitutions.forEach((match) => {
       const institution = match.institution;
       const button = createElement("button", "search-result");
@@ -1952,11 +2649,34 @@
       container.append(button);
     });
 
-    if (!state.searchExpanded && countryResults.length + institutionResults.length > countryResults.length + visibleInstitutions.length) {
+    const lectureLimit = state.searchExpanded ? 24 : 5;
+    const visibleLectures = mergedLectures.slice(0, lectureLimit);
+    visibleLectures.forEach((result) => {
+      const { talk, institution } = result;
+      const button = createElement("button", "search-result is-lecture");
+      button.type = "button";
+      button.title = `打开这场讲座的介绍：${talk.title}`;
+      button.setAttribute("aria-label", `打开讲座${talk.title}，${talk.speakers}，${talk.term}`);
+      button.append(createElement("strong", "", cleanTalkTitle(talk.title)));
+      const meta = createElement("span");
+      meta.append(createElement("em", "search-country-badge", "讲座"));
+      meta.append(document.createTextNode(` ${lectureResultMeta(result)}`));
+      button.append(meta);
+      button.addEventListener("click", () => {
+        window.location.href = `../../dashboard-v3.html?talk=${encodeURIComponent(talk.id)}`;
+      });
+      container.append(button);
+    });
+
+    const totalCount = countryResults.length + themeResults.length
+      + mergedInstitutions.length + mergedLectures.length;
+    const shownCount = countryResults.length + visibleThemes.length
+      + visibleInstitutions.length + visibleLectures.length;
+    if (!state.searchExpanded && totalCount > shownCount) {
       const more = createElement(
         "button",
         "search-more",
-        `查看全部 ${countryResults.length + institutionResults.length} 条结果`,
+        `查看全部 ${totalCount} 条结果`,
       );
       more.type = "button";
       more.addEventListener("click", (event) => {
@@ -1969,8 +2689,8 @@
       container.append(more);
     }
 
-    if (!countryResults.length && !institutionResults.length) {
-      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、单位、城市、讲者或讲题"));
+    if (!countryResults.length && !themeResults.length && !mergedInstitutions.length && !mergedLectures.length) {
+      container.append(createElement("div", "search-no-result", "没有找到匹配的国家、主题、单位、城市、讲者或讲题"));
     }
 
     state.searchResultElements = Array.from(container.querySelectorAll(".search-result"));
@@ -1986,8 +2706,8 @@
     input.setAttribute("aria-expanded", "true");
     setActiveSearchIndex(state.searchActiveIndex);
     if (status) {
-      status.textContent = countryResults.length || institutionResults.length
-        ? `找到 ${countryResults.length} 个国家、${institutionResults.length} 家单位`
+      status.textContent = totalCount
+        ? `找到 ${countryResults.length} 个国家、${themeResults.length} 个主题、${mergedInstitutions.length} 家单位、${mergedLectures.length} 场讲座`
         : "没有找到匹配结果";
     }
   }
@@ -2007,6 +2727,7 @@
       countryToggle.setAttribute("aria-expanded", "false");
       state.searchExpanded = false;
       state.searchActiveIndex = -1;
+      if (search.value && !search.value.trim()) search.value = "";
       renderSearchResults(search.value);
     });
     search.addEventListener("keydown", (event) => {
@@ -2062,6 +2783,7 @@
     });
     window.addEventListener("resize", () => {
       globeChart.resize();
+      denseCharts.forEach(({ chart }) => chart.resize());
       if (!document.getElementById("zoom-inset").hidden) {
         insetOverviewChart.resize();
         insetDetailChart.resize();
@@ -2092,6 +2814,137 @@
     });
   }
 
+  let clusterLabelLayer = null;
+  let clusterLabelItems = [];
+  let clusterLabelFrame = 0;
+  let clusterLabelScaleValue = 1;
+
+  function matrixMultiplyVector(matrix, vector) {
+    const [x, y, z, w] = vector;
+    return [
+      matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12] * w,
+      matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13] * w,
+      matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14] * w,
+      matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15] * w,
+    ];
+  }
+
+  function projectGlobePoint(coordinate) {
+    const globe = globeChart && globeChart.getModel().getComponent("globe");
+    if (!globe || !globe.coordinateSystem) return null;
+    const coordinateSystem = globe.coordinateSystem;
+    const camera = coordinateSystem.viewGL && coordinateSystem.viewGL.camera;
+    if (!camera) return null;
+    const point = coordinateSystem.dataToPoint([coordinate[0], coordinate[1], POINT_ALTITUDE]);
+    const cameraPosition = camera.position && camera.position.array;
+    if (!cameraPosition) return null;
+    const length = Math.hypot(point[0], point[1], point[2]) || 1;
+    const normalX = point[0] / length;
+    const normalY = point[1] / length;
+    const normalZ = point[2] / length;
+    const facing = normalX * cameraPosition[0]
+      + normalY * cameraPosition[1]
+      + normalZ * cameraPosition[2]
+      - (coordinateSystem.radius || 100);
+    if (facing <= 0) return null;
+    const view = matrixMultiplyVector(camera.viewMatrix.array, [point[0], point[1], point[2], 1]);
+    const clip = matrixMultiplyVector(camera.projectionMatrix.array, view);
+    if (clip[3] <= 0) return null;
+    const viewport = coordinateSystem.viewGL.viewport;
+    return {
+      x: viewport.x + (clip[0] / clip[3] * 0.5 + 0.5) * viewport.width,
+      y: viewport.y + (1 - (clip[1] / clip[3] * 0.5 + 0.5)) * viewport.height,
+      opacity: Math.min(1, Math.max(0, (facing - 1) / 10)),
+    };
+  }
+
+  function clusterLabelScale() {
+    const view = globeChart && globeChart.getOption().globe[0].viewControl;
+    const distance = Number(view && view.distance) || 172;
+    // The globe's apparent size is proportional to 1 / camera distance.
+    // Keep the label size strictly proportional, without min/max clamping.
+    return 172 / Math.max(distance, 1);
+  }
+
+  function applyClusterLabelScale(scale) {
+    clusterLabelItems.forEach(({ element }) => {
+      const top = element.classList.contains("is-top");
+      const bottom = element.classList.contains("is-bottom");
+      element.style.fontSize = `${(8 * scale).toFixed(2)}px`;
+      element.style.padding = `${(2 * scale).toFixed(2)}px ${(5 * scale).toFixed(2)}px`;
+      element.style.borderRadius = `${(3 * scale).toFixed(2)}px`;
+      if (top) {
+        element.style.transform = `translate(-50%, calc(-100% - ${(7 * scale).toFixed(2)}px))`;
+      } else if (bottom) {
+        element.style.transform = `translate(-50%, ${(7 * scale).toFixed(2)}px)`;
+      } else {
+        element.style.transform = `translate(${(9 * scale).toFixed(2)}px, -50%)`;
+      }
+    });
+  }
+
+  function clusterLabelObstacles() {
+    const elements = [
+      document.querySelector(".topbar"),
+      ...document.querySelectorAll(".panel"),
+      document.querySelector(".view-controls"),
+    ].filter(Boolean);
+    return elements
+      .filter((element) => !element.hidden && element.getClientRects().length)
+      .map((element) => element.getBoundingClientRect());
+  }
+
+  function updateClusterLabels() {
+    if (!clusterLabelItems.length) return;
+    const scale = clusterLabelScale();
+    if (Math.abs(scale - clusterLabelScaleValue) > 0.015) {
+      clusterLabelScaleValue = scale;
+      applyClusterLabelScale(scale);
+    }
+    const obstacles = clusterLabelObstacles();
+    clusterLabelItems.forEach(({ cluster, element }) => {
+      const projected = projectGlobePoint(cluster.coord);
+      if (!projected || projected.opacity <= 0.02) {
+        element.style.visibility = "hidden";
+        return;
+      }
+      element.style.visibility = "visible";
+      element.style.opacity = String(projected.opacity);
+      element.style.left = `${projected.x}px`;
+      element.style.top = `${projected.y}px`;
+      // Labels sit below the UI panels in stacking order. Hide them when they
+      // would be partially covered by a panel instead of showing a clipped box.
+      const rect = element.getBoundingClientRect();
+      const covered = obstacles.some((obstacle) =>
+        rect.left < obstacle.right
+        && rect.right > obstacle.left
+        && rect.top < obstacle.bottom
+        && rect.bottom > obstacle.top);
+      if (covered) element.style.visibility = "hidden";
+    });
+  }
+
+  function initializeClusterLabels() {
+    if (clusterLabelLayer) return;
+    clusterLabelLayer = createElement("div", "cluster-label-layer");
+    clusterLabelLayer.setAttribute("aria-hidden", "true");
+    document.body.append(clusterLabelLayer);
+    clusterLabelItems = cityClusters()
+      .filter((cluster) => cluster.countryId === "china")
+      .map((cluster) => {
+        const element = createElement("div", "cluster-label", `${cluster.city} ${cluster.units.length}`);
+        if (cluster.city === "深圳") element.classList.add("is-top");
+        else if (cluster.city === "杭州") element.classList.add("is-bottom");
+        clusterLabelLayer.append(element);
+        return { cluster, element };
+      });
+    const frame = () => {
+      if (!document.hidden) updateClusterLabels();
+      clusterLabelFrame = window.requestAnimationFrame(frame);
+    };
+    clusterLabelFrame = window.requestAnimationFrame(frame);
+  }
+
   function restoreReturnSelection() {
     if (!returnView || !state.selectedCountryId) return;
     const country = countryById.get(state.selectedCountryId);
@@ -2113,20 +2966,50 @@
     }
   }
 
-  function initialize() {
+  function waitForGlobeFrame() {
+    const globe = globeChart.getModel().getComponent("globe");
+    if (!globe?.coordinateSystem?.viewGL) throw new Error("3D ?????????");
+    return new Promise((resolve) => {
+      const renderer = globeChart.getZr();
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        renderer.off("rendered", finish);
+        requestAnimationFrame(resolve);
+      };
+      const timer = setTimeout(finish, 1200);
+      renderer.on("rendered", finish);
+      renderer.refresh();
+    });
+  }
+
+  async function initialize() {
     try {
+      const stage = document.getElementById("loading-stage");
+      stage.textContent = "加载地球和地形…";
       initializeMetadata();
       renderCountryList();
       initializeProvinces();
-      createMapTexture();
+      const testGL = document.createElement("canvas").getContext("webgl");
+      if (!testGL) throw new Error("WebGL unavailable");
+      const maxTextureSize = testGL.getParameter(testGL.MAX_TEXTURE_SIZE);
+      testGL.getExtension("WEBGL_lose_context")?.loseContext();
+      await prepareTextures();
+      stage.textContent = "标注讲者所在的地区和单位…";
+      createMapTexture(maxTextureSize);
       createGlobe();
+      await waitForGlobeFrame();
+      initializeClusterLabels();
       initializeInsetCharts();
+      initializeDenseInsets();
       bindInterface();
       updateRotationButton();
       updateExitZoomButton();
       if (requestedUnit && institutionById.has(requestedUnit)) {
         locateInstitution(requestedUnit);
-        window.history.replaceState(null, "", "index.html");
+        history.replaceState(null, "", "index.html");
       } else if (returnView) {
         restoreReturnSelection();
       } else {
@@ -2135,7 +3018,8 @@
           window.setTimeout(() => selectCountry(requestedCountry), 180);
         }
       }
-      window.setTimeout(() => loadingElement.classList.add("is-loaded"), 350);
+      loadingElement.classList.add("is-loaded");
+      upgradeTextures(maxTextureSize);
       // Exposed read-only references make browser smoke tests and future maintenance easier.
       window.lunchAtlas = {
         get selectedCountryId() { return state.selectedCountryId; },

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261214">
+  <link rel="stylesheet" href="styles.css?v=20261219revert">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -13,7 +13,7 @@
   <div class="space-noise" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="../../dashboard-v3.html" aria-label="返回午餐会研究总览" title="返回看板">
+    <a class="brand" href="../../dashboard-v3.html" aria-label="返回午餐会研究总览">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 44 44" fill="none">
           <circle cx="22" cy="22" r="8.5" stroke="currentColor" stroke-width="1.5"/>
@@ -22,8 +22,8 @@
         </svg>
       </span>
       <span class="brand-copy">
-        <strong>全球午餐会</strong>
-        <small>GLOBAL LUNCH TALKS</small>
+        <strong>← 返回看板</strong>
+        <small>讲者单位星图</small>
       </span>
     </a>
     <div class="header-stats" aria-label="数据概览">
@@ -40,15 +40,15 @@
       <span class="explorer-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M4 12h16M12 4c2.4 2.2 3.6 4.9 3.6 8S14.4 17.8 12 20c-2.4-2.2-3.6-4.9-3.6-8S9.6 6.2 12 4Z" stroke="currentColor" stroke-width="1.1"/></svg>
       </span>
-      <div><span class="eyebrow">SPEAKER ATLAS</span><strong>定位讲者单位</strong></div>
+      <div><span class="eyebrow">讲者星图</span><strong>定位讲者单位</strong></div>
     </div>
 
     <label class="search-box" for="unit-search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input id="unit-search" type="search" autocomplete="off" placeholder="国家 / 单位 / 城市 / 讲者" aria-label="搜索并定位国家、单位、城市或讲者" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
+      <input id="unit-search" type="search" autocomplete="off" placeholder="主题 / 国家 / 单位 / 城市 / 讲者 / 讲题" aria-label="搜索并定位主题、国家、单位、城市、讲者或讲题，支持多关键词、同义替换、别名、拼音和模糊匹配" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
       <kbd>ESC</kbd>
     </label>
-    <div id="search-results" class="search-results" role="listbox" aria-label="搜索建议" hidden></div>
+    <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果" hidden></div>
     <div id="search-status" class="sr-only" aria-live="polite"></div>
 
     <button id="country-toggle" class="country-toggle" type="button" aria-expanded="false" aria-controls="country-list">
@@ -67,7 +67,7 @@
     <button id="close-country" class="icon-button close-country" type="button" aria-label="返回全球视角">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     </button>
-    <div class="eyebrow">COUNTRY FOCUS</div>
+    <div class="eyebrow">国家聚焦</div>
     <h2 id="country-title"></h2>
     <p id="country-summary" class="country-summary"></p>
     <div id="province-controls" class="province-controls" hidden>
@@ -82,9 +82,22 @@
     <div id="country-units" class="country-units"></div>
   </section>
 
+  <aside id="dense-insets" class="panel dense-insets" aria-label="密集城市局部图">
+    <header class="inset-header">
+      <div><span class="eyebrow">城市分布</span><h3>密集城市</h3></div>
+    </header>
+    <p class="dense-note">上海、北京、深圳、杭州的单位最多。点小图放大；同城单位按近似真实地点显示，同址单位稍作避让，标签随地球缩放。</p>
+    <div class="dense-grid">
+      <button class="dense-card" type="button" data-dense-city="上海"><span class="dense-card-head">上海 <b>—</b></span><div id="dense-map-shanghai" class="dense-map" role="img" aria-label="上海讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="北京"><span class="dense-card-head">北京 <b>—</b></span><div id="dense-map-beijing" class="dense-map" role="img" aria-label="北京讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="深圳"><span class="dense-card-head">深圳 <b>—</b></span><div id="dense-map-shenzhen" class="dense-map" role="img" aria-label="深圳讲者单位分布小图"></div></button>
+      <button class="dense-card" type="button" data-dense-city="杭州"><span class="dense-card-head">杭州 <b>—</b></span><div id="dense-map-hangzhou" class="dense-map" role="img" aria-label="杭州讲者单位分布小图"></div></button>
+    </div>
+  </aside>
+
   <aside id="zoom-inset" class="panel zoom-inset" aria-label="局部区域放大图" hidden>
     <header class="inset-header">
-      <div><span class="eyebrow">LOCAL ENLARGEMENT</span><h3 id="inset-title">局部放大</h3></div>
+      <div><span class="eyebrow">区域放大</span><h3 id="inset-title">局部放大</h3></div>
       <button id="inset-close" class="icon-button inset-close" type="button" aria-label="收起局部放大图">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
@@ -156,30 +169,40 @@
     </div>
   </div>
 
-  <footer class="source-footer">数据来源：<span id="source-name"></span> · 本地离线数据</footer>
+  <footer class="source-footer">数据来源：<span id="source-name"></span> · 讲座按场次去重</footer>
 
   <div id="loading" class="loading-screen" role="status">
     <div class="loading-orbit" aria-hidden="true"><i></i></div>
-    <strong>正在构建讲者星图</strong>
-    <span>载入 3D 地球与讲座数据…</span>
+    <strong>正在打开讲者地图</strong>
+    <span id="loading-stage">读取讲座和单位信息…</span>
+    <div class="loading-links"><a href="../../dashboard-v3.html">返回看板</a><a href="">重新加载</a></div>
   </div>
   <div id="fatal-error" class="fatal-error" hidden role="alert">
     <strong>3D 地球暂时无法启动</strong>
-    <p>请使用支持 WebGL 的新版 Chrome 或 Edge，并确认浏览器已开启硬件加速。</p>
-    <pre id="error-detail"></pre>
+    <p id="error-message">地图资源没有加载完整，请重试或返回看板。</p>
+    <div class="loading-links"><a href="../../dashboard-v3.html">返回看板</a><a href="">重新加载</a></div>
+    <div id="atlasFallback"></div><pre id="error-detail" hidden></pre>
   </div>
 
-  <script src="assets/echarts-5.6.0.min.js"></script>
-  <script src="assets/echarts-gl-2.0.9.min.js"></script>
-  <script src="assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="assets/world.js"></script>
-  <script src="assets/china.js"></script>
-  <script src="assets/city-shanghai.js"></script>
-  <script src="assets/city-beijing.js"></script>
-  <script src="assets/city-shenzhen.js"></script>
-  <script src="assets/city-hangzhou.js"></script>
-  <script src="assets/city-singapore.js?v=20261208"></script>
-  <script src="data/lectures.js?v=20261211"></script>
-  <script src="app.js?v=20261226b"></script>
+  <script>
+    function atlasScriptFailed() {
+      document.getElementById("loading").classList.add("is-loaded");
+      document.getElementById("fatal-error").hidden = false;
+    }
+  </script>
+  <script defer src="assets/echarts-5.6.0.min.js"></script>
+  <script defer src="assets/echarts-gl-2.0.9.min.js"></script>
+  <script defer src="assets/pinyin-pro-3.27.0.min.js"></script>
+  <script defer src="assets/world.js"></script>
+  <script defer src="assets/china.js"></script>
+  <script defer src="assets/city-shanghai.js"></script>
+  <script defer src="assets/city-beijing.js"></script>
+  <script defer src="assets/city-shenzhen.js"></script>
+  <script defer src="assets/city-hangzhou.js"></script>
+  <script defer src="assets/city-singapore.js?v=20261208"></script>
+  <script defer src="../catalog.js"></script>
+  <script defer src="locations.js?v=20261219revert"></script>
+  <script defer src="catalog-adapter.js?v=20261219revert"></script>
+  <script defer src="app.js?v=20261220search2" onerror="atlasScriptFailed()"></script>
 </body>
 </html>
