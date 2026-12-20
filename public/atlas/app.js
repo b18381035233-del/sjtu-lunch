@@ -2968,19 +2968,19 @@
 
   function waitForGlobeFrame() {
     const globe = globeChart.getModel().getComponent("globe");
-    if (!globe?.coordinateSystem?.viewGL) throw new Error("3D ?????????");
-    return new Promise((resolve) => {
+    if (!globe?.coordinateSystem?.viewGL) throw new Error("3D 地图组件未能载入。");
+    return new Promise((resolve, reject) => {
       const renderer = globeChart.getZr();
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
+      const timer = setTimeout(() => {
+        renderer.off("rendered", ready);
+        reject(new Error("地图绘制超时。"));
+      }, 12000);
+      function ready() {
         clearTimeout(timer);
-        renderer.off("rendered", finish);
+        renderer.off("rendered", ready);
         requestAnimationFrame(resolve);
-      };
-      const timer = setTimeout(finish, 1200);
-      renderer.on("rendered", finish);
+      }
+      renderer.on("rendered", ready);
       renderer.refresh();
     });
   }
