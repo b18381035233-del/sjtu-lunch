@@ -421,6 +421,48 @@
     return `rgba(${red},${green},${blue},${alpha})`;
   }
 
+  function mixHexColor(fromHex, toHex, ratio) {
+    const from = fromHex.replace("#", "");
+    const to = toHex.replace("#", "");
+    const t = Math.max(0, Math.min(1, ratio));
+    const channels = [0, 2, 4].map((offset) => {
+      const start = parseInt(from.slice(offset, offset + 2), 16);
+      const end = parseInt(to.slice(offset, offset + 2), 16);
+      return Math.round(start + (end - start) * t).toString(16).padStart(2, "0");
+    });
+    return `#${channels.join("")}`;
+  }
+
+  function talkDepth(talkCount, maxTalkCount) {
+    if (talkCount <= 1) return 0;
+    return Math.min(1, Math.log(talkCount) / Math.log(Math.max(2, maxTalkCount)));
+  }
+
+  const maxCountryTalkCount = Math.max(1, ...countries.map((country) => Number(country.talkCount) || 0));
+  let maxProvinceTalkCountCache = 0;
+
+  function maxProvinceTalkCount() {
+    if (!maxProvinceTalkCountCache) {
+      maxProvinceTalkCountCache = Math.max(
+        1,
+        ...Array.from(provinceByName.keys()).map((name) => provinceTalkCount(name)),
+      );
+    }
+    return maxProvinceTalkCountCache;
+  }
+
+  function countryHighlightColor(talkCount) {
+    return mixHexColor("#ff7ad9", "#a80074", talkDepth(talkCount, maxCountryTalkCount));
+  }
+
+  function provinceHighlight(provinceName) {
+    const depth = talkDepth(provinceTalkCount(provinceName), maxProvinceTalkCount());
+    return {
+      color: mixHexColor("#ffd27a", "#ff8426", depth),
+      depth,
+    };
+  }
+
   const provinceTalkCache = new Map();
 
   function provinceTalkCount(provinceName) {
@@ -581,27 +623,28 @@
   }
 
   function textureData() {
-    // Countries with lectures use the cool-to-warm talk-count scale: more
-    // lectures warmer, fewer cooler. Dense China provinces stay stronger.
+    // Countries with lectures all use a magenta scheme; more lectures make
+    // the color deeper. Dense China provinces keep their warm gold scheme.
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
       const hasTalks = country.talkCount > 0;
-      const highlightColor = countryTier(country.id).color;
+      const depth = hasTalks ? talkDepth(country.talkCount, maxCountryTalkCount) : 0;
+      const highlightColor = countryHighlightColor(country.talkCount);
       return {
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
-          areaColor: hexToRgba(highlightColor, selected ? 0.24 : hasTalks ? 0.13 : 0),
+          areaColor: hexToRgba(highlightColor, selected ? 0.28 : hasTalks ? 0.11 + 0.06 * depth : 0),
           borderColor: selected ? "#8fe4ff" : hexToRgba(highlightColor, hasTalks ? 0.92 : 0),
-          borderWidth: selected ? 1.3 : hasTalks ? 1 : 0,
-          shadowBlur: selected ? 14 : hasTalks ? 12 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.72)" : hexToRgba(highlightColor, hasTalks ? 0.55 : 0),
+          borderWidth: selected ? 1.35 : hasTalks ? 0.9 + 0.2 * depth : 0,
+          shadowBlur: selected ? 15 : hasTalks ? 9 + 5 * depth : 0,
+          shadowColor: selected ? "rgba(96,210,255,.75)" : hexToRgba(highlightColor, hasTalks ? 0.45 + 0.15 * depth : 0),
         },
         emphasis: {
           itemStyle: {
-            areaColor: hexToRgba(highlightColor, selected ? 0.26 : hasTalks ? 0.18 : 0),
-            borderColor: "#fff1d6",
-            borderWidth: selected ? 1.3 : hasTalks ? 1.15 : 0.8,
+            areaColor: hexToRgba(highlightColor, selected ? 0.3 : hasTalks ? 0.16 + 0.06 * depth : 0),
+            borderColor: "#ffe1f5",
+            borderWidth: selected ? 1.35 : hasTalks ? 1.05 + 0.2 * depth : 0.8,
           },
         },
       };
@@ -630,28 +673,33 @@
       data: Array.from(provinceByName.values()).map((province) => {
         const selected = interactive && state.selectedProvinceName === province.name;
         const unitCount = provinceUnits(province.name).length;
-        const tier = provinceTier(province.name);
+        const highlight = provinceHighlight(province.name);
+        const color = highlight.color;
+        const depth = highlight.depth;
         const dense = unitCount >= 3;
-        // Only provinces with dense units glow. Dense provinces read slightly
-        // stronger than the country-level highlight at global zoom.
-        const areaAlpha = selected ? 0.34 : dense ? 0.18 : 0;
+        // Only provinces with dense units glow. Dense provinces keep the warm
+        // gold scheme, deepen with lecture count, and stay stronger than the
+        // country-level highlight at global zoom.
+        const areaAlpha = selected ? 0.38 : dense ? 0.16 + 0.1 * depth : 0;
         const borderAlpha = selected ? 1 : dense ? 1 : interactive ? 0.18 : 0;
         return {
           name: province.name,
           value: unitCount,
           itemStyle: {
-            areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
-            borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.7 : dense ? 1.35 : interactive ? 0.14 : 0,
-            shadowBlur: selected ? 20 : dense ? 18 : 0,
-            shadowColor: selected ? hexToRgba(tier.color, 0.85) : hexToRgba(tier.color, 0.65),
+            areaColor: areaAlpha ? hexToRgba(color, areaAlpha) : "rgba(0,0,0,0)",
+            borderColor: selected ? color : hexToRgba(color, borderAlpha),
+            borderWidth: selected ? 1.85 : dense ? 1.2 + 0.45 * depth : interactive ? 0.14 : 0,
+            shadowBlur: selected ? 24 : dense ? 15 + 8 * depth : 0,
+            shadowColor: selected
+              ? hexToRgba(color, 0.9)
+              : hexToRgba(color, dense ? 0.55 + 0.15 * depth : 0.45),
           },
           emphasis: {
             label: { show: false },
             itemStyle: {
-              areaColor: hexToRgba(tier.color, selected ? 0.44 : dense ? 0.24 : 0),
-              borderColor: tier.color,
-              borderWidth: selected ? 1.7 : 0.9,
+              areaColor: hexToRgba(color, selected ? 0.48 : dense ? 0.22 + 0.1 * depth : 0),
+              borderColor: color,
+              borderWidth: selected ? 1.85 : dense ? 0.85 + 0.2 * depth : 0.7,
             },
           },
           label: {
