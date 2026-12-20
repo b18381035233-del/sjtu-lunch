@@ -570,7 +570,7 @@
   function textureData() {
     // Countries with lectures get a subtle highlight; dense China provinces
     // below stay stronger so they remain the primary emphasis.
-    const countryHighlight = "#ff8f5a";
+    const countryHighlight = "#ff4fd8";
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
       const hasTalks = country.talkCount > 0;
@@ -587,7 +587,7 @@
         emphasis: {
           itemStyle: {
             areaColor: hexToRgba(countryHighlight, selected ? 0.26 : hasTalks ? 0.18 : 0),
-            borderColor: "#ffe1cc",
+            borderColor: "#ffd1f5",
             borderWidth: selected ? 1.3 : hasTalks ? 1.15 : 0.8,
           },
         },

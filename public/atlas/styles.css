@@ -659,9 +659,9 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 .globe-legend-dense { padding-left: 12px; border-left: 1px solid rgba(158, 197, 216, .18); }
 .globe-legend-item i.legend-has-talk {
   width: 12px; height: 9px; border-radius: 2px;
-  border: 1px solid rgba(255, 143, 90, .95);
-  background: rgba(255, 143, 90, .28);
-  box-shadow: 0 0 7px rgba(255, 143, 90, .5);
+  border: 1px solid rgba(255, 79, 216, .95);
+  background: rgba(255, 79, 216, .28);
+  box-shadow: 0 0 7px rgba(255, 79, 216, .5);
 }
 .globe-legend-item i.legend-dense {
   width: 12px; height: 9px; border-radius: 2px;
