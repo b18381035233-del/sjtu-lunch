@@ -156,8 +156,8 @@
   // Keep points on the sphere surface; use bump mapping for relief instead of
   // lifting markers above displaced terrain.
   const POINT_ALTITUDE = 0;
-  const BASE_TEXTURE = "assets/earth-day-graded-seamless.jpg?v=8k";
-  const HEIGHT_TEXTURE = "assets/earth-height-seamless.jpg?v=8k";
+  const BASE_TEXTURE = "assets/earth-day-graded-seamless.webp?v=20261220";
+  const HEIGHT_TEXTURE = "assets/earth-height-seamless.webp?v=20261220";
   const RETURN_VIEW_KEY = "lunchAtlas:returnView";
   const RETURN_VIEW_TTL = 30 * 60 * 1000;
   const provinceByName = new Map();
@@ -802,7 +802,7 @@
           roughness: 0.96,
           metalness: 0,
         },
-        environment: "assets/starfield.jpg",
+        environment: "assets/starfield.webp?v=20261220",
         atmosphere: {
           show: returnView ? returnView.distance > 150 : true,
           offset: 0.08,
