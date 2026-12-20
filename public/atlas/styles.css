@@ -659,15 +659,15 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 .globe-legend-dense { padding-left: 12px; border-left: 1px solid rgba(158, 197, 216, .18); }
 .globe-legend-item i.legend-has-talk {
   width: 20px; height: 9px; border-radius: 999px;
-  border: 1px solid rgba(255, 200, 240, .55);
-  background: linear-gradient(90deg, #ff7ad9, #a80074);
-  box-shadow: 0 0 6px rgba(232, 48, 176, .45);
+  border: 1px solid rgba(255, 255, 255, .42);
+  background: linear-gradient(90deg, #2f9bff, #22d3c5 18%, #7ed957 35%, #ffd93d 52%, #ff922b 72%, #ff3b30);
+  box-shadow: 0 0 7px rgba(255, 150, 60, .4);
 }
 .globe-legend-item i.legend-dense {
   width: 14px; height: 10px; border-radius: 3px;
-  border: 1.5px solid rgba(255, 235, 200, .9);
-  background: linear-gradient(90deg, #ffd27a, #ff8426);
-  box-shadow: 0 0 9px rgba(255, 150, 60, .62);
+  border: 1.5px solid rgba(255, 240, 210, .92);
+  background: linear-gradient(90deg, #ffe680, #d94b00);
+  box-shadow: 0 0 9px rgba(255, 130, 40, .65);
 }
 @media (max-width: 1100px) {
   .globe-legend { left: 260px; }
