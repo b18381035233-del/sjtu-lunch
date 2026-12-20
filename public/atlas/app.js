@@ -578,17 +578,17 @@
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
-          areaColor: hexToRgba(countryHighlight, selected ? 0.16 : hasTalks ? 0.075 : 0),
-          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.76 : 0),
-          borderWidth: selected ? 1 : hasTalks ? 0.72 : 0,
-          shadowBlur: selected ? 9 : hasTalks ? 8 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.58)" : hexToRgba(countryHighlight, hasTalks ? 0.42 : 0),
+          areaColor: hexToRgba(countryHighlight, selected ? 0.24 : hasTalks ? 0.13 : 0),
+          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.92 : 0),
+          borderWidth: selected ? 1.3 : hasTalks ? 1 : 0,
+          shadowBlur: selected ? 14 : hasTalks ? 12 : 0,
+          shadowColor: selected ? "rgba(96,210,255,.72)" : hexToRgba(countryHighlight, hasTalks ? 0.55 : 0),
         },
         emphasis: {
           itemStyle: {
-            areaColor: hexToRgba(countryHighlight, selected ? 0.18 : hasTalks ? 0.1 : 0),
-            borderColor: "#ffd7bd",
-            borderWidth: selected ? 1 : hasTalks ? 0.78 : 0.8,
+            areaColor: hexToRgba(countryHighlight, selected ? 0.26 : hasTalks ? 0.18 : 0),
+            borderColor: "#ffe1cc",
+            borderWidth: selected ? 1.3 : hasTalks ? 1.15 : 0.8,
           },
         },
       };
@@ -619,27 +619,26 @@
         const unitCount = provinceUnits(province.name).length;
         const tier = provinceTier(province.name);
         const dense = unitCount >= 3;
-        // Only provinces with dense units glow. Country-level fill is disabled.
-        // Stronger than the first pass: Shanghai, Beijing and the other dense
-        // provinces must read at global zoom before the user opens an inset.
-        const areaAlpha = selected ? 0.2 : dense ? 0.085 : 0;
-        const borderAlpha = selected ? 1 : dense ? 0.85 : interactive ? 0.18 : 0;
+        // Only provinces with dense units glow. Dense provinces read slightly
+        // stronger than the country-level highlight at global zoom.
+        const areaAlpha = selected ? 0.34 : dense ? 0.18 : 0;
+        const borderAlpha = selected ? 1 : dense ? 1 : interactive ? 0.18 : 0;
         return {
           name: province.name,
           value: unitCount,
           itemStyle: {
             areaColor: areaAlpha ? hexToRgba(tier.color, areaAlpha) : "rgba(0,0,0,0)",
             borderColor: selected ? tier.color : hexToRgba(tier.color, borderAlpha),
-            borderWidth: selected ? 1.2 : dense ? 0.8 : interactive ? 0.14 : 0,
-            shadowBlur: selected ? 12 : dense ? 11 : 0,
-            shadowColor: selected ? hexToRgba(tier.color, 0.7) : hexToRgba(tier.color, 0.45),
+            borderWidth: selected ? 1.7 : dense ? 1.35 : interactive ? 0.14 : 0,
+            shadowBlur: selected ? 20 : dense ? 18 : 0,
+            shadowColor: selected ? hexToRgba(tier.color, 0.85) : hexToRgba(tier.color, 0.65),
           },
           emphasis: {
             label: { show: false },
             itemStyle: {
-              areaColor: hexToRgba(tier.color, selected ? 0.3 : dense ? 0.1 : 0),
+              areaColor: hexToRgba(tier.color, selected ? 0.44 : dense ? 0.24 : 0),
               borderColor: tier.color,
-              borderWidth: selected ? 1.2 : 0.7,
+              borderWidth: selected ? 1.7 : 0.9,
             },
           },
           label: {

@@ -659,15 +659,15 @@ html.has-video-modal, html.has-video-modal body { overflow: hidden; }
 .globe-legend-dense { padding-left: 12px; border-left: 1px solid rgba(158, 197, 216, .18); }
 .globe-legend-item i.legend-has-talk {
   width: 12px; height: 9px; border-radius: 2px;
-  border: 1px solid rgba(255, 143, 90, .78);
-  background: rgba(255, 143, 90, .16);
-  box-shadow: 0 0 6px rgba(255, 143, 90, .34);
+  border: 1px solid rgba(255, 143, 90, .95);
+  background: rgba(255, 143, 90, .28);
+  box-shadow: 0 0 7px rgba(255, 143, 90, .5);
 }
 .globe-legend-item i.legend-dense {
   width: 12px; height: 9px; border-radius: 2px;
-  border: 1px solid rgba(242, 200, 121, .72);
-  background: rgba(242, 200, 121, .18);
-  box-shadow: 0 0 7px rgba(242, 200, 121, .3);
+  border: 1px solid rgba(255, 205, 115, .98);
+  background: rgba(242, 200, 121, .36);
+  box-shadow: 0 0 8px rgba(242, 200, 121, .48);
 }
 @media (max-width: 1100px) {
   .globe-legend { left: 260px; }
