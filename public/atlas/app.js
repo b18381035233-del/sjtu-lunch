@@ -570,7 +570,7 @@
   function textureData() {
     // Countries with lectures get a subtle highlight; dense China provinces
     // below stay stronger so they remain the primary emphasis.
-    const countryHighlight = "#68b8c8";
+    const countryHighlight = "#ff8f5a";
     return countries.map((country) => {
       const selected = state.selectedCountryId === country.id;
       const hasTalks = country.talkCount > 0;
@@ -578,17 +578,17 @@
         name: country.mapName,
         value: country.talkCount,
         itemStyle: {
-          areaColor: hexToRgba(countryHighlight, selected ? 0.14 : hasTalks ? 0.06 : 0),
-          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.62 : 0),
-          borderWidth: selected ? 1 : hasTalks ? 0.65 : 0,
-          shadowBlur: selected ? 9 : hasTalks ? 6 : 0,
-          shadowColor: selected ? "rgba(96,210,255,.58)" : hexToRgba(countryHighlight, hasTalks ? 0.35 : 0),
+          areaColor: hexToRgba(countryHighlight, selected ? 0.16 : hasTalks ? 0.075 : 0),
+          borderColor: selected ? "#8fe4ff" : hexToRgba(countryHighlight, hasTalks ? 0.76 : 0),
+          borderWidth: selected ? 1 : hasTalks ? 0.72 : 0,
+          shadowBlur: selected ? 9 : hasTalks ? 8 : 0,
+          shadowColor: selected ? "rgba(96,210,255,.58)" : hexToRgba(countryHighlight, hasTalks ? 0.42 : 0),
         },
         emphasis: {
           itemStyle: {
-            areaColor: hexToRgba(countryHighlight, selected ? 0.16 : hasTalks ? 0.08 : 0),
-            borderColor: "#c9f5ff",
-            borderWidth: selected ? 1 : hasTalks ? 0.7 : 0.8,
+            areaColor: hexToRgba(countryHighlight, selected ? 0.18 : hasTalks ? 0.1 : 0),
+            borderColor: "#ffd7bd",
+            borderWidth: selected ? 1 : hasTalks ? 0.78 : 0.8,
           },
         },
       };
