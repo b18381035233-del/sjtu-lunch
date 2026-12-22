@@ -575,9 +575,9 @@ window.SPEAKER_PHOTOS = {
     "label": "往期回放封面照"
   },
   "2026-autumn-11": {
-    "src": "media/faces/2025-autumn-07.webp",
-    "url": "https://www.bilibili.com/video/BV1KvUTBpEUH/",
-    "label": "往期回放封面照"
+    "src": "media/faces/2026-autumn-11.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261211/20261211095648.png",
+    "label": "海报署名照"
   },
   "2021-spring-12": {
     "src": "media/faces/2021-spring-12.webp",
@@ -598,5 +598,135 @@ window.SPEAKER_PHOTOS = {
     "src": "media/faces/2026-autumn-12.webp",
     "url": "https://www.cs.sjtu.edu.cn/jiaoshiml/gushangding.html",
     "label": "学院教师名录照片"
+  },
+  "2021-spring-09": {
+    "src": "media/faces/2021-spring-09.webp",
+    "url": "https://www.bilibili.com/video/BV1AK411c7FJ/",
+    "label": "讲座回放画面（低清）"
+  },
+  "2026-spring-01": {
+    "src": "media/faces/2026-spring-01.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260304/20260304111726.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-02": {
+    "src": "media/faces/2026-spring-02.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260311/20260311102651.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-03": {
+    "src": "media/faces/2026-spring-03.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260319/20260319165508.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-04": {
+    "src": "media/faces/2026-spring-04.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260327/20260327100252.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-05": {
+    "src": "media/faces/2026-spring-05.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260401/20260401142127.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-06": {
+    "src": "media/faces/2026-spring-06.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260409/20260409152044.jpg",
+    "label": "海报署名照"
+  },
+  "2026-spring-07": {
+    "src": "media/faces/2026-spring-07.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260415/20260415163558.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-08": {
+    "src": "media/faces/2026-spring-08.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260422/20260422133618.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-09": {
+    "src": "media/faces/2026-spring-09.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260513/20260513101623.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-10": {
+    "src": "media/faces/2026-spring-10.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260513/20260513101532.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-11": {
+    "src": "media/faces/2026-spring-11.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260521/20260521153332.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-12": {
+    "src": "media/faces/2026-spring-12.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260526/20260526102237.jpg",
+    "label": "海报署名照"
+  },
+  "2026-spring-13": {
+    "src": "media/faces/2026-spring-13.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260604/20260604104322.png",
+    "label": "海报署名照"
+  },
+  "2026-spring-14": {
+    "src": "media/faces/2026-spring-14.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260610/20260610164638.jpg",
+    "label": "海报署名照"
+  },
+  "2026-spring-15": {
+    "src": "media/faces/2026-spring-15.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260707/20260707135927.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-01": {
+    "src": "media/faces/2026-autumn-01.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260915/20260915083641.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-02": {
+    "src": "media/faces/2026-autumn-02.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20260921/20260921133451.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-03": {
+    "src": "media/faces/2026-autumn-03.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261013/20261013085923.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-04": {
+    "src": "media/faces/2026-autumn-04.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109154804.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-05": {
+    "src": "media/faces/2026-autumn-05.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109154939.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-06": {
+    "src": "media/faces/2026-autumn-06.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109155649.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-07": {
+    "src": "media/faces/2026-autumn-07.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261116/20261116094750.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-08": {
+    "src": "media/faces/2026-autumn-08.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261118/20261118104641.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-09": {
+    "src": "media/faces/2026-autumn-09.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261125/20261125154027.png",
+    "label": "海报署名照"
+  },
+  "2026-autumn-10": {
+    "src": "media/faces/2026-autumn-10.webp",
+    "url": "https://www.cs.sjtu.edu.cn/upload/image/20261203/20261203140543.png",
+    "label": "海报署名照"
   }
 };

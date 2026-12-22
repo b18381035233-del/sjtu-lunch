@@ -41,6 +41,13 @@ for (const {term,lectures,videos:replays} of site.CATALOG.coverageByTerm) {
 for (const row of linked) {
   assert(row.summary && row.speaker && row.sources.length && (row.official || row.bvid),row.id);
   assert(row.categories.length && row.categories.every(topic=>topicColors[topic]),row.id);
+  // A returning speaker can reuse their own artwork, never another lecturer's.
+  const photo=site.SPEAKER_PHOTOS[row.id];
+  assert(row.portrait && photo?.src && photo.label,row.id+' missing portrait or photo credit');
+  for (const [dir,src] of [['portraits',row.portrait],['faces',photo.src]]) {
+    const owner=linked.find(other=>src==='media/'+dir+'/'+other.id+'.webp');
+    assert.equal(owner?.speaker,row.speaker,row.id+' mismatched '+src);
+  }
   if (row.bvid) assert(row.video.includes(row.bvid) && row.videoCover,row.id);
   [row.videoCover,row.portrait,row.poster].filter(Boolean).forEach(asset);
 }

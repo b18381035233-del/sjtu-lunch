@@ -1,5 +1,5 @@
 window.CATALOG = {
-  "version": "2026-12-22-source-review-6",
+  "version": "2026-12-22-source-review-7",
   "checkedAt": "2026-12-22",
   "scopeNote": "收录范围为当前可核实的 2021—2026 年的 11 个学期。2022 年仅核到春季第 1 期，2019、2020 年和 2022 秋缺少逐场资料。缺档不能解释为停办。",
   "counts": {
@@ -204,7 +204,7 @@ window.CATALOG = {
       "speakerRole": "讲者主页记载，他于 2024 年在上海交通大学 APEX 实验室获得博士学位，曾研究图学习与推荐系统。",
       "bvid": "BV1cK4y1T7Ci",
       "video": "https://www.bilibili.com/video/BV1cK4y1T7Ci/",
-      "portrait": "",
+      "portrait": "media/portraits/2024-spring-05.webp",
       "videoTitle": "Heterogeneous Graph Mining and Beyond_【2021年春季第4场】上海交通大学科学全球午餐讲座系列",
       "speakers": [
         "晋嘉睿"
@@ -231,7 +231,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第4期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 4306,
@@ -469,17 +469,17 @@ window.CATALOG = {
         "大模型与语言"
       ],
       "summary": "介绍新闻、对话、评论和论文等场景中的自动文本摘要，讨论如何把原文信息与摘要内容对应起来，以及不同文本类型带来的研究挑战。",
-      "speakerRole": "2022 年以交大为署名单位，与 Qi Jia 等合作发表关于弱监督观点摘要的研究。",
+      "speakerRole": "Yizhu Liu 在上海交通大学 ADAPT 实验室研究自然语言处理，主要关注自动摘要。",
       "bvid": "BV1AK411c7FJ",
       "video": "https://www.bilibili.com/video/BV1AK411c7FJ/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-09.webp",
       "videoTitle": "上海交通大学计算机科学全球午餐讲座系列_【2021年春季第9场】",
       "speakers": [
         "Yizhu Liu"
       ],
       "time": "",
       "timeText": "",
-      "speakerBio": "",
+      "speakerBio": "Yizhu Liu 在上海交通大学读博期间，主要研究怎样让计算机从长文中提炼要点。她曾研究如何控制自动生成的摘要长度，后来又与贾琪等人合作，研究如何从多条评论里归纳观点。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -492,6 +492,10 @@ window.CATALOG = {
         {
           "label": "讲者背景资料",
           "url": "https://aclanthology.org/2022.emnlp-main.201/"
+        },
+        {
+          "label": "讲者主页",
+          "url": "https://yizhuliu.github.io/Welcome/"
         }
       ],
       "notes": [],
@@ -499,7 +503,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第9期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 3435,
@@ -1004,7 +1008,7 @@ window.CATALOG = {
       "speakerRole": "上海交通大学；片头注明该项工作与学生 Ruoyu Cheng 合作。",
       "bvid": "BV1yq4y1o7qx",
       "video": "https://www.bilibili.com/video/BV1yq4y1o7qx/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-spring-16.webp",
       "videoTitle": "端到端的智能布局布线神经网络探索_【2021秋第3场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "严骏驰"
@@ -1027,7 +1031,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第3期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 2922,
@@ -1054,7 +1058,7 @@ window.CATALOG = {
       "speakerRole": "卡耐基梅隆大学博士、XYZ Robotics 联合创始人，研究机器人操作与视觉感知。",
       "bvid": "BV1NQ4y1B74D",
       "video": "https://www.bilibili.com/video/BV1NQ4y1B74D/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-04.webp",
       "videoTitle": "浅谈3D感知与机器人自主操纵的落地实践_【2021秋第四场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "周佳骥"
@@ -1083,7 +1087,7 @@ window.CATALOG = {
       ],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第4期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 3566,
@@ -1168,7 +1172,7 @@ window.CATALOG = {
       "speakerRole": "QuarkChain 在其 2021 年 9 月活动记录中将 Junjia He 列为技术负责人。该次活动讨论跨链技术。",
       "bvid": "BV1x3411y7J8",
       "video": "https://www.bilibili.com/video/BV1x3411y7J8/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-06.webp",
       "videoTitle": "Decentralized Finance: Another Overview of Blockchain's Use Cases_【2021秋第六场】",
       "speakers": [
         "Junjia He"
@@ -1201,7 +1205,7 @@ window.CATALOG = {
       ],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第6期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 3883,
@@ -1229,7 +1233,7 @@ window.CATALOG = {
       "speakerRole": "华中农业大学信息学院。",
       "bvid": "BV1zb4y1h7g6",
       "video": "https://www.bilibili.com/video/BV1zb4y1h7g6/",
-      "portrait": "",
+      "portrait": "media/portraits/2021-autumn-07.webp",
       "videoTitle": "Graph Neural Networks in Bioinformatics_【2021秋第七场】上海交通大学计算机科学全球午餐讲座系列",
       "speakers": [
         "章文"
@@ -1252,7 +1256,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第7期",
       "summaryBasis": "replay_slides",
       "videoDurationSeconds": 4262,
@@ -2625,6 +2629,10 @@ window.CATALOG = {
         {
           "label": "B站回放",
           "url": "https://www.bilibili.com/video/BV1bu411u7p9/"
+        },
+        {
+          "label": "B 站讲者采访 · Jens Groth",
+          "url": "https://www.bilibili.com/video/BV1Jy4y1F7AK/"
         }
       ],
       "notes": [],
@@ -2634,7 +2642,7 @@ window.CATALOG = {
       ],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第2期",
       "summaryBasis": "official_video_description",
       "videoDurationSeconds": 3678,
@@ -5767,9 +5775,9 @@ window.CATALOG = {
       "speakers": [
         "章津楠"
       ],
-      "time": "",
-      "timeText": "2025.09.19（周五）12:00",
-      "speakerBio": "，沐曦开源生态总监、CCF ODTC AI Infra 工作组组长，10年+开源 Infra 创业经历，丰富的 Infra 开源产品设计和运营经验，主导发起的开源建木获选进入国家重点研发计划成果“木兰开源社区”平台孵化，并正式捐赠。参与制定国内开源领域的多项国家和团体标准，获全国信息技术标准化委员会颁发的“2022 年度云计算标准工作先进个人” ，2025 CCF 中国开源大会 AI 基础设施分论坛发起人。沐曦集成电路（上海）股份有限公司，于 2020 年 9 月成立于上海，并在北京、南京、成都、杭州、深圳、武汉和长沙等地建立了全资子公司暨研发中心。沐曦拥有技术完备、设计和产业化经验丰富的团队，核心成员平均拥有近 20 年高性能 GPU 产品端到端研发经验，曾主导过十多款世界主流高性能 GPU 产品研发及量产，包括 GPU 架构定义、GPU IP 设计、GPU SoC 设计及 GPU 系统解决方案的量产交付全流程。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "章津楠，沐曦开源生态总监、CCF ODTC AI Infra 工作组组长，10年+开源 Infra 创业经历，丰富的 Infra 开源产品设计和运营经验，主导发起的开源建木获选进入国家重点研发计划成果“木兰开源社区”平台孵化，并正式捐赠。参与制定国内开源领域的多项国家和团体标准，获全国信息技术标准化委员会颁发的“2022 年度云计算标准工作先进个人” ，2025 CCF 中国开源大会 AI 基础设施分论坛发起人。沐曦集成电路（上海）股份有限公司，于 2020 年 9 月成立于上海，并在北京、南京、成都、杭州、深圳、武汉和长沙等地建立了全资子公司暨研发中心。沐曦拥有技术完备、设计和产业化经验丰富的团队，核心成员平均拥有近 20 年高性能 GPU 产品端到端研发经验，曾主导过十多款世界主流高性能 GPU 产品研发及量产，包括 GPU 架构定义、GPU IP 设计、GPU SoC 设计及 GPU 系统解决方案的量产交付全流程。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -5793,7 +5801,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第1期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3527,
@@ -5823,9 +5831,9 @@ window.CATALOG = {
       "speakers": [
         "王思奥"
       ],
-      "time": "",
-      "timeText": "2025.09.26（周五）12:00",
-      "speakerBio": "，复旦大学CodeWisdom团队博士生，导师为彭鑫教授，董震研究员，香港科技大学佘东冬老师联合培养。主要研究方向是无人系统测试与神经符号融合系统软件，特别关注无人机领域。工作发表在ISSTA 2025并获得最佳论文奖。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "王思奥，复旦大学CodeWisdom团队博士生，导师为彭鑫教授，董震研究员，香港科技大学佘东冬老师联合培养。主要研究方向是无人系统测试与神经符号融合系统软件，特别关注无人机领域。工作发表在ISSTA 2025并获得最佳论文奖。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -5849,7 +5857,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第2期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2020,
@@ -5928,8 +5936,8 @@ window.CATALOG = {
       "speakers": [
         "杜永生"
       ],
-      "time": "",
-      "timeText": "2025.10.24（周五）12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "时任中兴通讯 Co-Sight 首席架构师、AIM 技术总工，研究通用智能体、智能体框架和电信网络中的智能化应用。",
       "poster": "",
       "posterSource": "",
@@ -5954,7 +5962,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第4期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3687,
@@ -5984,9 +5992,9 @@ window.CATALOG = {
       "speakers": [
         "刘楷"
       ],
-      "time": "",
-      "timeText": "2025.10.31（周五）12:00",
-      "speakerBio": "，24级致远荣誉直博生，导师为孔令和教授与张宇伦教授。本科就读于上海交通大学计算机系。主要研究方向为模型压缩与轻量化，关注模型在资源受限场景的部署与应用。多次担任顶会审稿人，包括NeurIPS、ICCV、ICLR、ICML等。作为共同组织者，举办CVPR 2025的NTIRE比赛，负责SR与Face两个赛道。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "刘楷，24级致远荣誉直博生，导师为孔令和教授与张宇伦教授。本科就读于上海交通大学计算机系。主要研究方向为模型压缩与轻量化，关注模型在资源受限场景的部署与应用。多次担任顶会审稿人，包括NeurIPS、ICCV、ICLR、ICML等。作为共同组织者，举办CVPR 2025的NTIRE比赛，负责SR与Face两个赛道。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6010,7 +6018,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第5期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3330,
@@ -6040,9 +6048,9 @@ window.CATALOG = {
       "speakers": [
         "吴元培"
       ],
-      "time": "",
-      "timeText": "2025.11.07（周五）12:00",
-      "speakerBio": "，上海交通大学软件学院并行与分布式系统研究所（IPADS）博士生，2025国家奖学金获得者。曾获华为中央软件院“创新先锋一等奖”“杰出贡献实习生奖”等荣誉。硕士毕业于耶鲁大学，本科毕业于圣路易斯华盛顿大学。研究方向为高性能、可扩展的操作系统渲染与视窗服务，论文发表于OSDI 2025与ASPLOS 2025，成果应用于HarmonyOS NEXT操作系统，显著提升系统流畅性。其研究聚焦于智能终端图形系统的高性能、并行化与可扩展性，探索操作系统在“强图形时代”下的演进路径。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "吴元培，上海交通大学软件学院并行与分布式系统研究所（IPADS）博士生，2025国家奖学金获得者。曾获华为中央软件院“创新先锋一等奖”“杰出贡献实习生奖”等荣誉。硕士毕业于耶鲁大学，本科毕业于圣路易斯华盛顿大学。研究方向为高性能、可扩展的操作系统渲染与视窗服务，论文发表于OSDI 2025与ASPLOS 2025，成果应用于HarmonyOS NEXT操作系统，显著提升系统流畅性。其研究聚焦于智能终端图形系统的高性能、并行化与可扩展性，探索操作系统在“强图形时代”下的演进路径。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6066,7 +6074,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第6期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3639,
@@ -6080,7 +6088,7 @@ window.CATALOG = {
       "issue": 7,
       "title": "音频多模态大模型的深度推理",
       "speaker": "马子阳",
-      "date": "2025-11-12",
+      "date": "2025-11-14",
       "language": "中文",
       "venue": "电院3-414",
       "official": "https://www.cs.sjtu.edu.cn/xshd/1146.html",
@@ -6096,9 +6104,9 @@ window.CATALOG = {
       "speakers": [
         "马子阳"
       ],
-      "time": "",
-      "timeText": "2025.11.12（周五）12:00",
-      "speakerBio": "，上海交通大学博士生，2025国家奖学金获得者，导师为陈谐副教授与Eng-Siong Chng教授。研究围绕语音与声音信号处理开展，包括语音自监督预训练与多模态大模型，音频复杂感知与深度推理等。以第一作者身份发表论文10余篇，引用总数超过2,400次，曾入选Interspeech 2023最佳学生论文Shortlist，2023年全国人机语音通讯学术会议最佳学生报告，2025年南洋语音技术论坛最佳学生论文等。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "马子阳，上海交通大学博士生，2025国家奖学金获得者，导师为陈谐副教授与Eng-Siong Chng教授。研究围绕语音与声音信号处理开展，包括语音自监督预训练与多模态大模型，音频复杂感知与深度推理等。以第一作者身份发表论文10余篇，引用总数超过2,400次，曾入选Interspeech 2023最佳学生论文Shortlist，2023年全国人机语音通讯学术会议最佳学生报告，2025年南洋语音技术论坛最佳学生论文等。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6118,13 +6126,13 @@ window.CATALOG = {
         }
       ],
       "notes": [
-        "官网目录写 2025.11.12（周五），数字日期与星期不一致；保留原数字日期，具体以原始海报为准。"
+        "学院活动目录把日期写成了 11 月 12 日（周五）。学院公众号的「午餐会安排」写明 11 月 14 日 12:00 开讲，这里按正文记录。"
       ],
       "summaryNote": "据项目此前保存的官方公告正文整理；本轮已核对学院目录中的标题和讲者。",
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第7期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2220,
@@ -6154,8 +6162,8 @@ window.CATALOG = {
       "speakers": [
         "王健强"
       ],
-      "time": "",
-      "timeText": "2025.11.21（周五）12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "Wang Jianqiang (王健强) is a postdoc researcher at MPI-SP. Since December 2022, he has been working at CISPA as a PhD student under the supervision of Prof. Thorsten Holz with a focus on system security. Before joining Holz's group, he was supervised by Prof. Ahmad-Reza Sadeghi at TU Darmstadt for his first-year PhD and Prof. Zhang Yuanyuan at Shanghai Jiao Tong University for his master.",
       "poster": "",
       "posterSource": "",
@@ -6180,7 +6188,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第8期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 4072,
@@ -6210,9 +6218,9 @@ window.CATALOG = {
       "speakers": [
         "Cliff Liu"
       ],
-      "time": "",
-      "timeText": "2025.11.28（周五）12:00",
-      "speakerBio": "is an associate professor at Shanghai Jiaotong University. He was a postdoc in CMU theory group and obtained his PhD from Princeton. His research is around sublinear algorithms, graph algorithms, and data structures. Cliff was a recipient of the Gordon Y.S. Wu Fellowship and NSFC Science Fund Program for Distinguished Young Scholars.",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "Cliff Liu is an associate professor at Shanghai Jiaotong University. He was a postdoc in CMU theory group and obtained his PhD from Princeton. His research is around sublinear algorithms, graph algorithms, and data structures. Cliff was a recipient of the Gordon Y.S. Wu Fellowship and NSFC Science Fund Program for Distinguished Young Scholars.",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6236,7 +6244,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第9期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2394,
@@ -6266,9 +6274,9 @@ window.CATALOG = {
       "speakers": [
         "刘家铭"
       ],
-      "time": "",
-      "timeText": "2025.12.05（周五）12:00",
-      "speakerBio": "，上海交通大学计算机学院二年级博士研究生，导师为孔令和教授，2023年硕士、2025年博士研究生国家奖学金获得者。研究方向为人工智能与三维视觉，在人工智能领域TPAMI、ICCV、AAAI、ACMMM等CCF推荐A/B类期刊会议上发表10余篇论文，担任NeurIPS、ICML、ICLR及IEEE Trans.等审稿人。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "刘家铭，上海交通大学计算机学院二年级博士研究生，导师为孔令和教授，2023年硕士、2025年博士研究生国家奖学金获得者。研究方向为人工智能与三维视觉，在人工智能领域TPAMI、ICCV、AAAI、ACMMM等CCF推荐A/B类期刊会议上发表10余篇论文，担任NeurIPS、ICML、ICLR及IEEE Trans.等审稿人。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6292,7 +6300,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第10期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2040,
@@ -6322,9 +6330,9 @@ window.CATALOG = {
       "speakers": [
         "胡腾"
       ],
-      "time": "",
-      "timeText": "2025.12.12（周五）12:00",
-      "speakerBio": "，上海交通大学计算机学院直博四年级，师从易冉副教授。主要研究图像、视频的可控生成。在CVPR、ICCV、NeurIPS、ICLR等CCF-A/清华类期刊会议上发表一作论文9篇，共计发表CCF-A/清华A类论文18篇，同时担任CVPR、ICCV、NeurIPS等知名会议审稿人。Github项目HunyuanCustom，HunyuanVideo-Avatar Star数均1000+。入选首届中国电子学会-腾讯混元博士生激励计划、腾讯青云计划，获研究生国家奖学金、上海交通大学致远杰出学生奖学金等。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "胡腾，上海交通大学计算机学院直博四年级，师从易冉副教授。主要研究图像、视频的可控生成。在CVPR、ICCV、NeurIPS、ICLR等CCF-A/清华类期刊会议上发表一作论文9篇，共计发表CCF-A/清华A类论文18篇，同时担任CVPR、ICCV、NeurIPS等知名会议审稿人。Github项目HunyuanCustom，HunyuanVideo-Avatar Star数均1000+。入选首届中国电子学会-腾讯混元博士生激励计划、腾讯青云计划，获研究生国家奖学金、上海交通大学致远杰出学生奖学金等。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6348,7 +6356,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第11期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3019,
@@ -6378,9 +6386,9 @@ window.CATALOG = {
       "speakers": [
         "官同坤"
       ],
-      "time": "",
-      "timeText": "2025.12.19  12:00",
-      "speakerBio": "，上海交通大学计算机学院博士三年级，师从沈为教授和杨小康教授。主要研究为面向科学场景的多模态感知、理解与推理。以一作身份在TPAMI、CVPR、ICCV、ECCV等人工智能顶级会议和期刊上发表论文8篇，同时担任CVPR、ICCV、NeurIPS、ICLR等知名会议审稿人。所提出的TokenFD工作已被应用于美团多模态大模型，获美团技术应用证明。入选上海交通大学吴文俊人工智能荣誉博士班(吴班)，通义千问多模态大模型Qwen3-VL的贡献者之一，获本硕博国家奖学金等。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "官同坤，上海交通大学计算机学院博士三年级，师从沈为教授和杨小康教授。主要研究为面向科学场景的多模态感知、理解与推理。以一作身份在TPAMI、CVPR、ICCV、ECCV等人工智能顶级会议和期刊上发表论文8篇，同时担任CVPR、ICCV、NeurIPS、ICLR等知名会议审稿人。所提出的TokenFD工作已被应用于美团多模态大模型，获美团技术应用证明。入选上海交通大学吴文俊人工智能荣誉博士班(吴班)，通义千问多模态大模型Qwen3-VL的贡献者之一，获本硕博国家奖学金等。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6404,7 +6412,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第12期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3061,
@@ -6434,9 +6442,9 @@ window.CATALOG = {
       "speakers": [
         "徐经纬"
       ],
-      "time": "",
-      "timeText": "2025.12.26  12:00",
-      "speakerBio": "，上海交通大学计算机学院直博五年级，在董明凯副教授和陈海波教授的指导下，研究面向新型硬件和场景的分布式文件系统和操作系统。在NSDI、EuroSys等系统顶级会议发表一作论文两篇。与华为合作的分布式文件系统FalconFS已被应用于华为自动驾驶模型的数据生产和训练。获博士国家奖学金。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "徐经纬，上海交通大学计算机学院直博五年级，在董明凯副教授和陈海波教授的指导下，研究面向新型硬件和场景的分布式文件系统和操作系统。在NSDI、EuroSys等系统顶级会议发表一作论文两篇。与华为合作的分布式文件系统FalconFS已被应用于华为自动驾驶模型的数据生产和训练。获博士国家奖学金。",
       "poster": "",
       "posterSource": "",
       "status": "linked",
@@ -6460,7 +6468,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第13期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2497,
@@ -6490,8 +6498,8 @@ window.CATALOG = {
       "speakers": [
         "陈志伟"
       ],
-      "time": "",
-      "timeText": "2026.01.09 12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "(TAN CHEE WEI) Dr. Tan is with College of Computing and Data Science at Nanyang Technological University in Singapore and is currently a visiting professor at Shanghai Jiao Tong University. He received the Ph.D. degrees in Electrical Engineering from Princeton University and was a faculty at City University of Hong Kong and a visiting faculty at UCLA Institute for Pure and Applied Mathematics and Tencent AI Lab. His research interests are Generative AI, distributed optimization and edge computing. He has received several teaching awards.",
       "poster": "",
       "posterSource": "",
@@ -6516,7 +6524,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第14期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 4021,
@@ -6547,8 +6555,8 @@ window.CATALOG = {
         "欧伟杰",
         "刘书昊"
       ],
-      "time": "",
-      "timeText": "2026.01.16 12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "欧伟杰，现任深圳计算科学研究院崖山 LAB 负责人，崖山科技副总裁。博士毕业于武汉大学计算机学院，钻研数据库系统内核开发及 AI 相关技术。曾设计与开发数据库产品服务全球数十亿用户，全自研关系型数据库 YashanDB 性能超越国际标杆，已在金融政府等行业规模商用。发表多篇数据库顶会论文及相关专利，并荣获地理信息科技进步一等奖。 \n\n刘书昊，博士毕业于加拿大多伦多大学，本科毕业于清华大学自动化系。现任深圳计算科学研究院高级研究员，深圳市特支 B 级人才，著有发明专利十余项。刘博士的研究兴趣包括数据分析与挖掘、数据隐私、分布式计算，曾在USENIX ATC、ACM SIGMOD、VLDB、IEEE INFOCOM、JSAC 和 TPDS 等顶级学术会议和期刊上发表二十余篇有影响力的论文。他曾分别获得数据管理领域顶级学术会议 VLDB 2024 和 IEEE ICDE 2025 会议的最佳演示论文奖。",
       "poster": "",
       "posterSource": "",
@@ -6573,7 +6581,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第15期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 4007,
@@ -6604,9 +6612,9 @@ window.CATALOG = {
       "speakers": [
         "Qinying Wang"
       ],
-      "time": "12:00",
-      "timeText": "2026.03.06 12:00",
-      "speakerBio": "is a postdoctoral researcher at HexHive, EPFL, advised by Prof. Mathias Payer. She received her Ph.D. with honors from Zhejiang University in 2024, under the supervision of Prof. Shouling Ji. Her research focuses on software and systems security, with particular expertise in IoT security. She has developed novel techniques for analyzing and mitigating security risks in modern and emerging systems, including IoT messaging protocols, embedded systems, bootloaders, operating system kernels, and trusted execution environments. She has published 20 papers in leading conferences and journals, including IEEE S&P, USENIX Security, NDSS, ISSTA, and TOSEM, and received Distinguished Paper Awards at IEEE S&P 2025 and BAR 2023. Her research has led to the discovery of more than 100 security vulnerabilities, and her work has been acknowledged by companies and organizations such as Samsung, HP, Alibaba, Tencent, Huawei, and open-source communities, including GitHub.",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "Qinying Wang is a postdoctoral researcher at HexHive, EPFL, advised by Prof. Mathias Payer. She received her Ph.D. with honors from Zhejiang University in 2024, under the supervision of Prof. Shouling Ji. Her research focuses on software and systems security, with particular expertise in IoT security. She has developed novel techniques for analyzing and mitigating security risks in modern and emerging systems, including IoT messaging protocols, embedded systems, bootloaders, operating system kernels, and trusted execution environments. She has published 20 papers in leading conferences and journals, including IEEE S&P, USENIX Security, NDSS, ISSTA, and TOSEM, and received Distinguished Paper Awards at IEEE S&P 2025 and BAR 2023. Her research has led to the discovery of more than 100 security vulnerabilities, and her work has been acknowledged by companies and organizations such as Samsung, HP, Alibaba, Tencent, Huawei, and open-source communities, including GitHub.",
       "poster": "media/posters/2026-spring-01.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260304/20260304111726.png",
       "status": "linked",
@@ -6634,7 +6642,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第1期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3622,
@@ -6648,7 +6656,7 @@ window.CATALOG = {
       "issue": 2,
       "title": "高效人工智能中的推测性方法",
       "speaker": "许珈铭",
-      "date": "2026-03-11",
+      "date": "2026-03-13",
       "language": "中文",
       "venue": "SEIEE 3-414",
       "official": "https://www.cs.sjtu.edu.cn/xshd/1439.html",
@@ -6664,9 +6672,9 @@ window.CATALOG = {
       "speakers": [
         "许珈铭"
       ],
-      "time": "12:00",
-      "timeText": "2026.03.11 12:00",
-      "speakerBio": "，上海交通大学计算机学院2023级直博生，获2025年博士国家奖学金，导师是戴国浩副教授，博士课题为面向大模型高效推理的算法与系统协同设计，主要研究方向为Efficient AI、AI Infrastructure、MLSys等，以一作/共同一作在IEEE TCAD、ASPLOS、ISCA、MLSys等顶级国际期刊/会议发表7篇。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "许珈铭，上海交通大学计算机学院2023级直博生，获2025年博士国家奖学金，导师是戴国浩副教授，博士课题为面向大模型高效推理的算法与系统协同设计，主要研究方向为Efficient AI、AI Infrastructure、MLSys等，以一作/共同一作在IEEE TCAD、ASPLOS、ISCA、MLSys等顶级国际期刊/会议发表7篇。",
       "poster": "media/posters/2026-spring-02.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260311/20260311102651.png",
       "status": "linked",
@@ -6689,12 +6697,14 @@ window.CATALOG = {
           "url": "https://mp.weixin.qq.com/s/cYo15_QxeyuG5vvMk_J56g"
         }
       ],
-      "notes": [],
+      "notes": [
+        "学院活动目录标注 3 月 11 日，讲座海报和公众号正文都写明 3 月 13 日开讲。这里采用海报和正文的日期。"
+      ],
       "summaryNote": "据项目此前保存的官方公告正文整理；本轮已核对学院目录中的标题和讲者。",
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第2期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2370,
@@ -6724,9 +6734,9 @@ window.CATALOG = {
       "speakers": [
         "Yu Zhang"
       ],
-      "time": "12:00",
-      "timeText": "2026.03.20 12:00",
-      "speakerBio": "is a Ph.D student at Shanghai Jiao Tong University, where she is advised by Prof. Yanyan Xu. Her research focuses on AI for Science, specifically for the development and application of Large Language Models (LLMs) to solve complex problems in chemistry and biology. She has published several papers, including journals such as Nature Machine Intelligence and at top-tier AI venues. She serves as a regular reviewer for  AI conferences, including NeurIPS, ICML, ACL, and EMNLP, as well as journals including Nature Communications, Nature Machine Intelligence, and Science Advances.",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "Yu Zhang is a Ph.D student at Shanghai Jiao Tong University, where she is advised by Prof. Yanyan Xu. Her research focuses on AI for Science, specifically for the development and application of Large Language Models (LLMs) to solve complex problems in chemistry and biology. She has published several papers, including journals such as Nature Machine Intelligence and at top-tier AI venues. She serves as a regular reviewer for  AI conferences, including NeurIPS, ICML, ACL, and EMNLP, as well as journals including Nature Communications, Nature Machine Intelligence, and Science Advances.",
       "poster": "media/posters/2026-spring-03.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260319/20260319165508.png",
       "status": "linked",
@@ -6754,7 +6764,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第3期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3407,
@@ -6785,9 +6795,9 @@ window.CATALOG = {
       "speakers": [
         "张焓韡"
       ],
-      "time": "12:00",
-      "timeText": "2026.03.27 12:00",
-      "speakerBio": "，现为德国萨尔大学可靠软件系统组博士后研究员。主要研究方向为可信人工智能，包括深度学习模型的对抗鲁棒性、可解释性以及可追溯性等。相关工作聚焦于提升人工智能系统在安全关键场景中的可靠性与可理解性，并探索面向复杂系统的AI安全与合规机制。其研究成果发表于机器学习与软件工程领域相关国际会议与期刊，并在人工智能安全与可信性方面开展了系统性研究工作。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "张焓韡，现为德国萨尔大学可靠软件系统组博士后研究员。主要研究方向为可信人工智能，包括深度学习模型的对抗鲁棒性、可解释性以及可追溯性等。相关工作聚焦于提升人工智能系统在安全关键场景中的可靠性与可理解性，并探索面向复杂系统的AI安全与合规机制。其研究成果发表于机器学习与软件工程领域相关国际会议与期刊，并在人工智能安全与可信性方面开展了系统性研究工作。",
       "poster": "media/posters/2026-spring-04.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260327/20260327100252.png",
       "status": "linked",
@@ -6815,7 +6825,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第4期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2752,
@@ -6846,9 +6856,9 @@ window.CATALOG = {
       "speakers": [
         "刘广达"
       ],
-      "time": "12:00",
-      "timeText": "2026.04.03 12:00",
-      "speakerBio": "，上海交通大学计算机学院2022级直博生，主要研究兴趣为LLM高效推理与算法-系统协同设计，获2025年博士生国家奖学金。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "刘广达，上海交通大学计算机学院2022级直博生，主要研究兴趣为LLM高效推理与算法-系统协同设计，获2025年博士生国家奖学金。",
       "poster": "media/posters/2026-spring-05.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260401/20260401142127.png",
       "status": "linked",
@@ -6876,7 +6886,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第5期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3118,
@@ -6906,9 +6916,9 @@ window.CATALOG = {
       "speakers": [
         "彭泽林"
       ],
-      "time": "12:00",
-      "timeText": "2026.04.10 12:00",
-      "speakerBio": "，上海交通大学计算机科学与技术专业2022级博士生，在校期间在导师沈为教授指导下开展科研工作，研究方向为开放环境图像分割。已发表CCF-A类论文20余篇，其中第一作者论文8篇（含1篇NeurIPS Oral，Top 0.3%），谷歌学术总引用700余次。以主要负责人获得华为火花奖并入选美团北斗人才计划实习生。连续两年（2024-2025）获得研究生国家奖学金。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "彭泽林，上海交通大学计算机科学与技术专业2022级博士生，在校期间在导师沈为教授指导下开展科研工作，研究方向为开放环境图像分割。已发表CCF-A类论文20余篇，其中第一作者论文8篇（含1篇NeurIPS Oral，Top 0.3%），谷歌学术总引用700余次。以主要负责人获得华为火花奖并入选美团北斗人才计划实习生。连续两年（2024-2025）获得研究生国家奖学金。",
       "poster": "media/posters/2026-spring-06.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260409/20260409152044.jpg",
       "status": "linked",
@@ -6936,7 +6946,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第6期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2605,
@@ -6967,9 +6977,9 @@ window.CATALOG = {
       "speakers": [
         "张帆"
       ],
-      "time": "12:00",
-      "timeText": "2026.04.17 12:00",
-      "speakerBio": "，电子科技大学教授，博导，国家青年人才，哈佛医学院合作科研员。主持科技部国家重点研发国合项目、国家自然科学基金委面上项目、中央高校基本科研业务重大重点培育项目等，入选国家自然科学基金委海外高层次青年人才引进计划、四川省“天府峨眉”青年人才计划、成都市“蓉漂计划”重大人才计划，获蚂蚁InTech科技奖。2015至2023年，在美国哈佛医学院陆续担任访问学者、博士后研究员和教职讲师。2016年，在澳大利亚悉尼大学获得了计算机科学博士学位。主要研究方向是基于人工智能的医学图像分析和神经影像计算以及平台研发。目前，张帆在国际顶级期刊和会议(如MedIA、IEEE TMI、NeuroImage、MICCAI、CVPR)上发表论文200余篇，担任《Frontiers in Radiology》副编辑，《Scientific Data》、《Meta-Radiology》、《Brain-X》、《AI for Neuroscience》编委，MICCAI (2023、2024)区域主席，CDMRI研讨会(2019、2020)和MUDI、Super-MUDI挑战赛组织者，国际纤维束成像协会(IST)学术委员会成员，是Nature Medicine/Neuroscience/Protocols，MedIA，IEEE TMI，NeuroImage等50余期刊和会议的常规审稿人。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "张帆，电子科技大学教授，博导，国家青年人才，哈佛医学院合作科研员。主持科技部国家重点研发国合项目、国家自然科学基金委面上项目、中央高校基本科研业务重大重点培育项目等，入选国家自然科学基金委海外高层次青年人才引进计划、四川省“天府峨眉”青年人才计划、成都市“蓉漂计划”重大人才计划，获蚂蚁InTech科技奖。2015至2023年，在美国哈佛医学院陆续担任访问学者、博士后研究员和教职讲师。2016年，在澳大利亚悉尼大学获得了计算机科学博士学位。主要研究方向是基于人工智能的医学图像分析和神经影像计算以及平台研发。目前，张帆在国际顶级期刊和会议(如MedIA、IEEE TMI、NeuroImage、MICCAI、CVPR)上发表论文200余篇，担任《Frontiers in Radiology》副编辑，《Scientific Data》、《Meta-Radiology》、《Brain-X》、《AI for Neuroscience》编委，MICCAI (2023、2024)区域主席，CDMRI研讨会(2019、2020)和MUDI、Super-MUDI挑战赛组织者，国际纤维束成像协会(IST)学术委员会成员，是Nature Medicine/Neuroscience/Protocols，MedIA，IEEE TMI，NeuroImage等50余期刊和会议的常规审稿人。",
       "poster": "media/posters/2026-spring-07.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260415/20260415163558.png",
       "status": "linked",
@@ -6997,7 +7007,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第7期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2936,
@@ -7027,9 +7037,9 @@ window.CATALOG = {
       "speakers": [
         "楚航"
       ],
-      "time": "12:00",
-      "timeText": "2026.04.24 12:00",
-      "speakerBio": "，本科毕业于上海交通大学信息工程学士，硕士毕业于康奈尔大学硕士，博士就读于多伦多大学计算机科学机器学习组。他拥有超过11年的3D生成式模型研究经验，在CVPR、ICCV、Siggraph等顶会发表论文20余篇。在创立Viggle之前，他曾任Autodesk AI Lab Principal Researcher，并先后在Google、NVIDIA、Facebook等业界实验室从事研究。2024年，他创立的Viggle AI成为全球现象级产品，上线仅4个月Discord社区成员即突破450万人，跃升为全球第二大AI创作社区。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "楚航，本科毕业于上海交通大学信息工程学士，硕士毕业于康奈尔大学硕士，博士就读于多伦多大学计算机科学机器学习组。他拥有超过11年的3D生成式模型研究经验，在CVPR、ICCV、Siggraph等顶会发表论文20余篇。在创立Viggle之前，他曾任Autodesk AI Lab Principal Researcher，并先后在Google、NVIDIA、Facebook等业界实验室从事研究。2024年，他创立的Viggle AI成为全球现象级产品，上线仅4个月Discord社区成员即突破450万人，跃升为全球第二大AI创作社区。",
       "poster": "media/posters/2026-spring-08.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260422/20260422133618.png",
       "status": "linked",
@@ -7057,7 +7067,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第8期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3937,
@@ -7088,9 +7098,9 @@ window.CATALOG = {
       "speakers": [
         "周云松"
       ],
-      "time": "12:00",
-      "timeText": "2026.05.08 12:00",
-      "speakerBio": "，上海人工智能实验室具身智能中心青年研究员。博士毕业于上海交通大学计算机科学与工程系，吴文俊人工智能荣誉班成员，师从过敏意教授、朱弘恣教授。其研究聚焦于具身智能、物理交互与数据驱动学习的交叉领域，致力于打通数字与真实世界之间的数据与能力鸿沟。主要研究方向包括柔性物体操作、仿真驱动的数据生成以及灵巧操作控制，探索以物理一致仿真与大规模合成数据为核心的数据引擎，推动具身系统在真实世界中的可扩展学习与可靠泛化。在 IEEE TPAMI、NeurIPS、CVPR、ICCV 等国际顶级期刊和会议发表论文17篇，长期担任CVPR、ICCV、NeurIPS、ICLR等会议审稿人，并参与组织CVPR 2023、CVPR 2024及IROS 2025相关Workshop。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "周云松，上海人工智能实验室具身智能中心青年研究员。博士毕业于上海交通大学计算机科学与工程系，吴文俊人工智能荣誉班成员，师从过敏意教授、朱弘恣教授。其研究聚焦于具身智能、物理交互与数据驱动学习的交叉领域，致力于打通数字与真实世界之间的数据与能力鸿沟。主要研究方向包括柔性物体操作、仿真驱动的数据生成以及灵巧操作控制，探索以物理一致仿真与大规模合成数据为核心的数据引擎，推动具身系统在真实世界中的可扩展学习与可靠泛化。在 IEEE TPAMI、NeurIPS、CVPR、ICCV 等国际顶级期刊和会议发表论文17篇，长期担任CVPR、ICCV、NeurIPS、ICLR等会议审稿人，并参与组织CVPR 2023、CVPR 2024及IROS 2025相关Workshop。",
       "poster": "media/posters/2026-spring-09.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260513/20260513101623.png",
       "status": "linked",
@@ -7118,7 +7128,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第9期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3376,
@@ -7148,9 +7158,9 @@ window.CATALOG = {
       "speakers": [
         "李兆石"
       ],
-      "time": "12:00",
-      "timeText": "2026.05.15 12:00",
-      "speakerBio": "，沐曦北京AI研究院院长，清华大学集成电路学院博士。研究GPU体系结构和编程模型设计，在沐曦曦云C500/C600及未来多个芯片产品的全生命周期中发挥了关键作用，涵盖了从初期概念定义、硬件架构设计、软件栈架构、集群设计等各个环节。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "李兆石，沐曦北京AI研究院院长，清华大学集成电路学院博士。研究GPU体系结构和编程模型设计，在沐曦曦云C500/C600及未来多个芯片产品的全生命周期中发挥了关键作用，涵盖了从初期概念定义、硬件架构设计、软件栈架构、集群设计等各个环节。",
       "poster": "media/posters/2026-spring-10.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260513/20260513101532.png",
       "status": "linked",
@@ -7178,7 +7188,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第10期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3631,
@@ -7208,9 +7218,9 @@ window.CATALOG = {
       "speakers": [
         "何文博"
       ],
-      "time": "12:00",
-      "timeText": "2026.05.22 12:00",
-      "speakerBio": "，本硕毕业于清华大学信息科学技术学院，博士就读于圣路易斯华盛顿大学电子工程系，昇腾CANN领域图优化、图切分算法专家，多次担任华为-ICPC竞赛分享嘉宾",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "何文博，本硕毕业于清华大学信息科学技术学院，博士就读于圣路易斯华盛顿大学电子工程系，昇腾CANN领域图优化、图切分算法专家，多次担任华为-ICPC竞赛分享嘉宾",
       "poster": "media/posters/2026-spring-11.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260521/20260521153332.png",
       "status": "linked",
@@ -7238,7 +7248,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第11期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2986,
@@ -7269,9 +7279,9 @@ window.CATALOG = {
       "speakers": [
         "徐俊波"
       ],
-      "time": "12:00",
-      "timeText": "2026.05.29 12:00",
-      "speakerBio": "，中兴通讯终端AI研发副总经理，全面负责中兴终端前沿技术与AI相关业务工作。主导推进星云端侧大模型研发与端侧多模态AI技术迭代，统筹魔姬智能助手产品生态建设及游戏、影像、通信等终端核心技术研发工作，稳步落地端侧AI相关技术规划与产品应用，主导制定终端AI技术发展方向，助力中兴终端智能化能力持续升级。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "徐俊波，中兴通讯终端AI研发副总经理，全面负责中兴终端前沿技术与AI相关业务工作。主导推进星云端侧大模型研发与端侧多模态AI技术迭代，统筹魔姬智能助手产品生态建设及游戏、影像、通信等终端核心技术研发工作，稳步落地端侧AI相关技术规划与产品应用，主导制定终端AI技术发展方向，助力中兴终端智能化能力持续升级。",
       "poster": "media/posters/2026-spring-12.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260526/20260526102237.jpg",
       "status": "linked",
@@ -7299,7 +7309,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第12期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 4766,
@@ -7330,9 +7340,9 @@ window.CATALOG = {
       "speakers": [
         "刘锦阳"
       ],
-      "time": "12:00",
-      "timeText": "2026.06.05 12:00",
-      "speakerBio": "",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "刘锦阳研究高性能计算和科学数据管理，尤其关注如何压缩大规模科学计算产生的数据。他在加州大学河滨分校获得计算机科学博士学位，曾在休斯敦大学任教，2026 年 3 月加入上海交通大学计算机学院先进计算研究所。",
       "poster": "media/posters/2026-spring-13.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260604/20260604104322.png",
       "status": "linked",
@@ -7356,7 +7366,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第13期",
       "summaryBasis": "official_video_description",
       "videoDurationSeconds": 3569,
@@ -7387,9 +7397,9 @@ window.CATALOG = {
       "speakers": [
         "熊国钧"
       ],
-      "time": "12:00",
-      "timeText": "2026.06.12 12:00",
-      "speakerBio": "，上海交通大学计算机学院长聘教轨副教授，入选2025国家级青年人才计划和上海市海外高层次青年人才计划。2024年博士毕业于纽约州立大学石溪分校，随后在哈佛大学计算机系从事博士后研究。其研究聚焦于AI智能网络决策与结构化强化学习，主要研究方向包括不确定环境下的在线序列决策、随机优化与控制，以及面向网络化系统的分布式优化与多智能体强化学习。他致力于将结构化强化学习方法应用于真实复杂系统，特别关注其在公共卫生与社会公益（AI for Social Good）等领域的潜在影响。已在相关领域顶级会议与期刊（包括NeurIPS、ICML、ICLR、AAAI、AAMAS、IEEE INFOCOM、ACM MobiHoc、IEEE/ACM TON、IEEE TSP等）发表第一作者论文20余篇，相关工作还获得了AAMAS 2026最佳论文提名。曾获得2022年度中国国家优秀海外留学生奖以及2024年度纽约州立大学杰出研究奖。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "熊国钧，上海交通大学计算机学院长聘教轨副教授，入选2025国家级青年人才计划和上海市海外高层次青年人才计划。2024年博士毕业于纽约州立大学石溪分校，随后在哈佛大学计算机系从事博士后研究。其研究聚焦于AI智能网络决策与结构化强化学习，主要研究方向包括不确定环境下的在线序列决策、随机优化与控制，以及面向网络化系统的分布式优化与多智能体强化学习。他致力于将结构化强化学习方法应用于真实复杂系统，特别关注其在公共卫生与社会公益（AI for Social Good）等领域的潜在影响。已在相关领域顶级会议与期刊（包括NeurIPS、ICML、ICLR、AAAI、AAMAS、IEEE INFOCOM、ACM MobiHoc、IEEE/ACM TON、IEEE TSP等）发表第一作者论文20余篇，相关工作还获得了AAMAS 2026最佳论文提名。曾获得2022年度中国国家优秀海外留学生奖以及2024年度纽约州立大学杰出研究奖。",
       "poster": "media/posters/2026-spring-14.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260610/20260610164638.jpg",
       "status": "linked",
@@ -7417,7 +7427,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第14期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3028,
@@ -7448,9 +7458,9 @@ window.CATALOG = {
       "speakers": [
         "冷子昂"
       ],
-      "time": "12:00",
-      "timeText": "2026.06.26 12:00",
-      "speakerBio": "，点点互动算法技术负责人，波士顿大学本硕，前商汤科技算法研究员。开源项目 Luotuo（GitHub 6k+ stars）主导者；获 Facechain 应用大赛一等奖、阿里魔搭黑客松二等奖、百川黑客松二等奖、百度 AGI Foundation 最佳人气奖。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "冷子昂，点点互动算法技术负责人，波士顿大学本硕，前商汤科技算法研究员。开源项目 Luotuo（GitHub 6k+ stars）主导者；获 Facechain 应用大赛一等奖、阿里魔搭黑客松二等奖、百川黑客松二等奖、百度 AGI Foundation 最佳人气奖。",
       "poster": "media/posters/2026-spring-15.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260707/20260707135927.png",
       "status": "linked",
@@ -7478,7 +7488,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第15期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 4115,
@@ -7509,8 +7519,8 @@ window.CATALOG = {
       "speakers": [
         "韩泽耀"
       ],
-      "time": "12:00",
-      "timeText": "2026.09.18 12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "沐曦股份应用生态负责人，博士毕业于浙江大学信息与电子工程系。硕博连读期间参与清华大学计算机系ICCAD方向/中科院上海VLBI联合项目/课题。长期从事芯片/无线通信系统架构、AI Infra及AIGC与Agent开发相关工作，聚焦国产算力之上的智能体应用开发、生态孵化赋能与教科研等行业解决方案。 曾经任职：华为上研所无线通讯预研系统工程师/组长、海思麒麟芯片首代SoC架构组长，上海交通大学微电子学院Assistant Professor & Lab Dean，阿尔卡特朗讯系统开发设计及协议标准高级经理、美国贝尔实验室高级总监，并有多年人工智能教育类产品及生成式人工智能LLM大模型应用创业实践。目前专注在GPU算力底层+AI Infra+大模型应用开发。 AI 2.0时代已出版技术书籍：《AIGC从入门到实战》（2023年 人邮出版社）、《AIGC与智能体开发实战》（2025年 人邮出版社）、《通用GPU计算实践指南》（2026年 北理出版社）等。",
       "poster": "media/posters/2026-autumn-01.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260915/20260915083641.png",
@@ -7535,11 +7545,11 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第1期",
       "summaryBasis": "saved_official_notice",
       "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
+        "video": "截至 2026 年 12 月 22 日，学院 B 站秋季合集收录了第 2 至 10 期，暂未查到第 1 期回放。"
       }
     },
     {
@@ -7565,8 +7575,8 @@ window.CATALOG = {
       "speakers": [
         "王蒙"
       ],
-      "time": "12:00",
-      "timeText": "2026.09.24 12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "现为德国 CISPA 亥姆霍兹信息安全中心的博士研究生，导师为 Ali Abbasi，主要研究方向为程序分析、系统安全与固件安全，关注如何利用程序语义分析发现难以检测的安全威胁。此前，他曾在亚马逊云科技（AWS）担任安全工程师，从事自动化web漏洞检测工具开发；曾于弗吉尼亚大学（UVA）与 Yonghwi Kwon 开展研究，并在南洋理工大学（NTU）跟随 Mo Li 教授进行科研实习。",
       "poster": "media/posters/2026-autumn-02.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20260921/20260921133451.png",
@@ -7595,7 +7605,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第2期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2309,
@@ -7626,9 +7636,9 @@ window.CATALOG = {
       "speakers": [
         "胡宏盛"
       ],
-      "time": "12:00",
-      "timeText": "2026.10.16 12:00",
-      "speakerBio": "，现任上海交通大学计算机学院副教授。入选国家级青年人才项目（海外）和上海市海外高层次青年人才计划。2022年博士毕业于新西兰奥克兰大学，曾任澳大利亚纽卡斯尔大学tenured lecturer。主要研究聚焦于可信人工智能与数据隐私保护领域，在国际会议与权威期刊上发表学术论文 40余篇。其中，以第一作者或通讯作者身份在 S&P、NDSS、IEEE TDSC、ACM CSUR、IJCAI、AAAI、EMNLP、RAID、ICDM 等国际顶级学术会议与期刊上发表多项重要研究成果。相关工作在谷歌学术累计获得 2200 余次引用。长期担任CCF-A 类信息安全顶刊IEEE TIFS、IEEE TDSC 的副主编（Associate Editor）与信息安全顶会CCS、USENIX Security的程序委员会委员。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "胡宏盛，现任上海交通大学计算机学院副教授。入选国家级青年人才项目（海外）和上海市海外高层次青年人才计划。2022年博士毕业于新西兰奥克兰大学，曾任澳大利亚纽卡斯尔大学tenured lecturer。主要研究聚焦于可信人工智能与数据隐私保护领域，在国际会议与权威期刊上发表学术论文 40余篇。其中，以第一作者或通讯作者身份在 S&P、NDSS、IEEE TDSC、ACM CSUR、IJCAI、AAAI、EMNLP、RAID、ICDM 等国际顶级学术会议与期刊上发表多项重要研究成果。相关工作在谷歌学术累计获得 2200 余次引用。长期担任CCF-A 类信息安全顶刊IEEE TIFS、IEEE TDSC 的副主编（Associate Editor）与信息安全顶会CCS、USENIX Security的程序委员会委员。",
       "poster": "media/posters/2026-autumn-03.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261013/20261013085923.png",
       "status": "linked",
@@ -7656,7 +7666,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第3期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2319,
@@ -7687,9 +7697,9 @@ window.CATALOG = {
       "speakers": [
         "司翀杰"
       ],
-      "time": "12:00",
-      "timeText": "2026.10.23 12:00",
-      "speakerBio": "，上海交通大学计算机学院博士五年级，师从沈为教授。主要研究为大语言模型的预训练。以一作身份在TPAMI、CVPR、ICCV、ECCV等人工智能顶级会议和期刊上发表多篇论文，以核心人员身份参与过多个大模型的研发，获本博国家奖学金等。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "司翀杰，上海交通大学计算机学院博士五年级，师从沈为教授。主要研究为大语言模型的预训练。以一作身份在TPAMI、CVPR、ICCV、ECCV等人工智能顶级会议和期刊上发表多篇论文，以核心人员身份参与过多个大模型的研发，获本博国家奖学金等。",
       "poster": "media/posters/2026-autumn-04.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109154804.png",
       "status": "linked",
@@ -7717,7 +7727,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第4期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 2336,
@@ -7748,9 +7758,9 @@ window.CATALOG = {
       "speakers": [
         "陈铮"
       ],
-      "time": "12:00",
-      "timeText": "2026.10.30 12:00",
-      "speakerBio": "，上海交通大学计算机学院博士研究生，导师为张宇伦副教授。研究方向为多模态图像理解、视觉增强及模型轻量化。目前已发表CCF-A类论文27篇，其中第一作者或共同第一作者11篇，含2篇 NeurIPS Spotlight 论文。谷歌学术引用两千余次，GitHub开源项目Star数超两千五百次。主持国家自然科学基金青年学生基础研究项目，入选中国科协青年科技人才培育工程博士生专项计划，获2023、2026年研究生国家奖学金。作为核心成员参与的华为影像增强技术合作项目获2025年华为优秀技术合作项目奖。连续四年担任 CVPR NTIRE 共同组织者，负责图像超分辨率赛道。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "陈铮，上海交通大学计算机学院博士研究生，导师为张宇伦副教授。研究方向为多模态图像理解、视觉增强及模型轻量化。目前已发表CCF-A类论文27篇，其中第一作者或共同第一作者11篇，含2篇 NeurIPS Spotlight 论文。谷歌学术引用两千余次，GitHub开源项目Star数超两千五百次。主持国家自然科学基金青年学生基础研究项目，入选中国科协青年科技人才培育工程博士生专项计划，获2023、2026年研究生国家奖学金。作为核心成员参与的华为影像增强技术合作项目获2025年华为优秀技术合作项目奖。连续四年担任 CVPR NTIRE 共同组织者，负责图像超分辨率赛道。",
       "poster": "media/posters/2026-autumn-05.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109154939.png",
       "status": "linked",
@@ -7778,7 +7788,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第5期",
       "summaryBasis": "saved_official_notice",
       "videoDurationSeconds": 3539,
@@ -7808,8 +7818,8 @@ window.CATALOG = {
       "speakers": [
         "王启圣"
       ],
-      "time": "12:00",
-      "timeText": "2026.11.06 12:00",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
       "speakerBio": "Qisheng Wang received the B.Sc. and Ph.D. degrees from the Department of Computer Science and Technology, Tsinghua University, Beijing, China, in 2017 and 2022, respectively, under the supervision of Prof. Mingsheng Ying. He is currently an Associate Professor with the School of Computer Science, Shanghai Jiao Tong University, Shanghai, China. Prior to this, from 2022 to 2024, he was an Assistant Professor with the Graduate School of Mathematics, Nagoya University, Nagoya, Japan. From 2024 to 2026, he was a Senior Researcher with the School of Informatics, University of Edinburgh, Edinburgh, U.K. His current research interests include quantum computing, algorithms, and complexity. To date, he has published over 30 papers in theoretical computer science journals (e.g., SICOMP, TIT, I&C) and conferences (e.g., SODA, CCC, ICALP, COLT, ESA).",
       "poster": "media/posters/2026-autumn-06.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261109/20261109155649.png",
@@ -7838,7 +7848,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第6期",
       "summaryBasis": "saved_official_notice",
       "availability": {},
@@ -7870,9 +7880,9 @@ window.CATALOG = {
       "speakers": [
         "李博涵"
       ],
-      "time": "12:00",
-      "timeText": "2026.11.13 12:00",
-      "speakerBio": "，上海交通大学计算机科学与技术专业博士生，曾获国家留学基金委资助赴新加坡国立大学联合培养，于2025年和2026年连续两年获得博士研究生国家奖学金。主要研究三维视觉与自动驾驶世界模型，以第一作者发表多篇论文。曾作为核心人员身份参与旷视研究院，理想汽车等合作开展多模态驾驶场景生成研究，与四维图新合作研发闭环驾驶世界模型等项目。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "李博涵，上海交通大学计算机科学与技术专业博士生，曾获国家留学基金委资助赴新加坡国立大学联合培养，于2025年和2026年连续两年获得博士研究生国家奖学金。主要研究三维视觉与自动驾驶世界模型，以第一作者发表多篇论文。曾作为核心人员身份参与旷视研究院，理想汽车等合作开展多模态驾驶场景生成研究，与四维图新合作研发闭环驾驶世界模型等项目。",
       "poster": "media/posters/2026-autumn-07.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261116/20261116094750.png",
       "status": "linked",
@@ -7900,7 +7910,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第7期",
       "summaryBasis": "saved_official_notice",
       "availability": {},
@@ -7932,9 +7942,9 @@ window.CATALOG = {
       "speakers": [
         "魏来"
       ],
-      "time": "12:00",
-      "timeText": "2026.11.20 12:00",
-      "speakerBio": "，上海交通大学计算机学院2024级计算机科学与技术专业直博生，师从黄维然副教授。本科毕业于上海交通大学物理与天文学院。研究方向聚焦多模态大模型的后训练算法与能力评估。已在NeurIPS、ICML、ACL及EMNLP等国际顶级会议发表多篇一作论文；一作论文共被引 350 余次。在智谱基模组、蚂蚁集团内容视觉算法组、腾讯微信等顶尖企业团队参加过研究实习。荣获2026年学研究生国家奖学金、2025年国家人工智能学院-北京中关村学院创新突破臻益奖学金；入选2025年中国科协青年科技人才培育工程博士生专项计划。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "魏来，上海交通大学计算机学院2024级计算机科学与技术专业直博生，师从黄维然副教授。本科毕业于上海交通大学物理与天文学院。研究方向聚焦多模态大模型的后训练算法与能力评估。已在NeurIPS、ICML、ACL及EMNLP等国际顶级会议发表多篇一作论文；一作论文共被引 350 余次。在智谱基模组、蚂蚁集团内容视觉算法组、腾讯微信等顶尖企业团队参加过研究实习。荣获2026年学研究生国家奖学金、2025年国家人工智能学院-北京中关村学院创新突破臻益奖学金；入选2025年中国科协青年科技人才培育工程博士生专项计划。",
       "poster": "media/posters/2026-autumn-08.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261118/20261118104641.png",
       "status": "linked",
@@ -7962,7 +7972,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第8期",
       "summaryBasis": "saved_official_notice",
       "availability": {},
@@ -7994,9 +8004,9 @@ window.CATALOG = {
       "speakers": [
         "周楷竣"
       ],
-      "time": "12:00",
-      "timeText": "2026.11.27 12:00",
-      "speakerBio": "，上海交通大学计算机学院并行与分布式系统研究所博士研究生，获 2026 年博士研究生国家奖学金。研究聚焦具身智能推理系统的效率与可信性，围绕机器人端云部署，开展模型计算特征分析、异构硬件协同优化与可信评测研究，提出利用历史执行经验加速推理的机器人记忆机制。以第一作者发表多篇论文，与阶跃星辰等合作开展多模态模型轻量化部署研究，参与国产芯片具身智能开源生态建设，获昇腾开源社区“杰出贡献奖”。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "周楷竣，上海交通大学计算机学院并行与分布式系统研究所博士研究生，获 2026 年博士研究生国家奖学金。研究聚焦具身智能推理系统的效率与可信性，围绕机器人端云部署，开展模型计算特征分析、异构硬件协同优化与可信评测研究，提出利用历史执行经验加速推理的机器人记忆机制。以第一作者发表多篇论文，与阶跃星辰等合作开展多模态模型轻量化部署研究，参与国产芯片具身智能开源生态建设，获昇腾开源社区“杰出贡献奖”。",
       "poster": "media/posters/2026-autumn-09.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261125/20261125154027.png",
       "status": "linked",
@@ -8024,7 +8034,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第9期",
       "summaryBasis": "saved_official_notice",
       "availability": {},
@@ -8047,7 +8057,7 @@ window.CATALOG = {
         "大模型与语言",
         "系统与算力"
       ],
-      "summary": "大模型驱动的软件智能体正从单次代码生成走向涉及多轮决策与环境交互的长程软件开发。然而，长程任务探索成本高且成功轨迹稀缺，使强化学习面临训练开销过大和有效学习信号不足的挑战。本报告围绕“如何拓展模型探索能力，并高效地从长程交互中学习”这一问题，介绍相关研究进展。首先，结合混合策略优化方法RL-PLUS，讨论强化学习中的能力边界收缩现象，以及融合外部示例与自主探索、拓展模型推理能力的方法。随后，重点介绍面向长程软件开发的强化学习框架SPROUT：通过同步保存和恢复智能体上下文与执行环境，复用失败尝试中已有的有效进展；利用验证反馈驱动失败分析、回溯位置选择与分支探索，获得更多可用于学习的成功轨迹；进一步通过策略优化，将纠错探索经验转化为模型自身任务执行能力。报告将结合代码库问题修复与终端交互任务的实验，展示SPROUT在任务解决率与训练效率方面的改进，讨论面向复杂软件开发的软件智能体训练方法与未来研究方向。",
+      "summary": "AI 改代码时，前面几步可能都做对了，最后一步却没通过测试。怎样让它保留已经做对的部分，从出错的位置再试一次？董益宏介绍了两种训练方法。RL-PLUS 让模型在参考示例的同时自己探索，SPROUT 则把代码环境和模型当时掌握的信息一起保存，方便它根据测试结果回到关键步骤，尝试另一种改法。报告还展示了这两种思路在代码修复和终端操作中的应用。",
       "speakerRole": "上海交通大学计算机学院长聘教轨助理教授",
       "bvid": "BV11PUuz3E6C",
       "video": "https://www.bilibili.com/video/BV11PUuz3E6C/",
@@ -8056,9 +8066,9 @@ window.CATALOG = {
       "speakers": [
         "董益宏"
       ],
-      "time": "12:00",
-      "timeText": "2026.12.04 12:00",
-      "speakerBio": "，上海交通大学计算机学院长聘教轨助理教授（博导），研究聚焦于智能化软件工程、大语言模型以及多智能体协同，发表CCF-A类学术论文40余篇，其中一作论文引用2400余次，且多项学术成果转化为实际应用落地，提出最早的多智能体协同软件开发框架Self-collaboration，曾获通义阿里星、字节 TikTok、京东 TGT、腾讯青云、美团北斗等顶尖人才计划，以及CCF软工专委博士学位论文激励计划、北京大学优秀博士学位论文、北京大学计算机学院“学术十杰”、中国科协博士青托计划、CCF青年开源专项基金种子计划、ACL Best Paper Candidate、ACL SAC Highlight Award等10余项荣誉奖项。",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "speakerBio": "董益宏，上海交通大学计算机学院长聘教轨助理教授（博导），研究聚焦于智能化软件工程、大语言模型以及多智能体协同，发表CCF-A类学术论文40余篇，其中一作论文引用2400余次，且多项学术成果转化为实际应用落地，提出最早的多智能体协同软件开发框架Self-collaboration，曾获通义阿里星、字节 TikTok、京东 TGT、腾讯青云、美团北斗等顶尖人才计划，以及CCF软工专委博士学位论文激励计划、北京大学优秀博士学位论文、北京大学计算机学院“学术十杰”、中国科协博士青托计划、CCF青年开源专项基金种子计划、ACL Best Paper Candidate、ACL SAC Highlight Award等10余项荣誉奖项。",
       "poster": "media/posters/2026-autumn-10.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261203/20261203140543.png",
       "status": "linked",
@@ -8082,11 +8092,11 @@ window.CATALOG = {
         }
       ],
       "notes": [],
-      "summaryNote": "据项目此前保存的官方公告正文整理；本轮已核对学院目录中的标题和讲者。",
+      "summaryNote": "根据学院讲座公告和 B 站回放简介整理。",
       "missing": [],
       "registration": null,
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第10期",
       "summaryBasis": "saved_official_notice",
       "availability": {},
@@ -8102,7 +8112,7 @@ window.CATALOG = {
       "official": "",
       "summary": "介绍对话上下文建模中的自监督学习，并讨论开放域对话系统的人工与自动评估，涉及一致性、重复性及 ChatMatch 等评价研究。",
       "speakerRole": "除本场的对话建模研究外，贾琪还与 Yizhu Liu 等在 2022 年合作发表了弱监督文本摘要研究。",
-      "portrait": "",
+      "portrait": "media/portraits/discovered-BV1Gm4y1X7Qd.webp",
       "poster": "",
       "posterSource": "",
       "time": "",
@@ -8140,7 +8150,7 @@ window.CATALOG = {
       "missing": [],
       "registration": null,
       "video": "https://www.bilibili.com/video/BV1Gm4y1X7Qd/",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "期次未载明",
       "classificationNote": "编辑主题标签，依据标题或介绍整理；允许交叉，不是官方学科分类。",
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
@@ -8162,7 +8172,7 @@ window.CATALOG = {
       "official": "",
       "summary": "介绍医学图像分割与异常检测中的互补学习，以 AI 辅助医生利用大量医学影像为背景，回顾阈值、聚类等传统图像分割方法，并引出面向医学影像的学习研究。",
       "speakerRole": "上海交通大学计算机科学与工程系。",
-      "portrait": "media/portraits/discovered-BV1Gm4y1X7Qd.webp",
+      "portrait": "media/portraits/discovered-BV1kY411x7iL.webp",
       "poster": "",
       "posterSource": "",
       "time": "",
@@ -8195,7 +8205,7 @@ window.CATALOG = {
       ],
       "registration": null,
       "video": "https://www.bilibili.com/video/BV1kY411x7iL/",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "期次未载明",
       "classificationNote": "编辑主题标签，依据标题或介绍整理；允许交叉，不是官方学科分类。",
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
@@ -8213,17 +8223,17 @@ window.CATALOG = {
     {
       "speaker": "马子阳",
       "date": "2026-12-11",
-      "language": "",
+      "language": "中文",
       "venue": "电院3号楼414",
       "official": "https://www.cs.sjtu.edu.cn/xshd/2123.html",
-      "summary": "语音编辑需要模型理解原有声音，再生成想修改的内容。本场从数据、模型和评测三个角度介绍音频编辑研究，并讨论音频理解、生成与编辑能否在同一模型中完成。",
+      "summary": "录音里有一句话说错了，能不能只改那几个字，保留说话人的声音和语气？马子阳用语音编辑来讲模型如何听懂原声、生成修改后的片段，以及研究者怎样准备训练数据、评估修改效果。",
       "speakerRole": "上海交通大学与南洋理工大学联授学位博士，研究工作涉及情感语音表示和多模态语音模型。",
-      "portrait": "media/portraits/discovered-BV1kY411x7iL.webp",
+      "portrait": "media/portraits/2025-autumn-07.webp",
       "poster": "media/posters/2026-autumn-11.webp",
       "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261211/20261211095648.png",
       "time": "12:00–13:00",
       "timeText": "12:00–13:00",
-      "speakerBio": "",
+      "speakerBio": "马子阳获上海交通大学与南洋理工大学联授博士学位，入选上海创智学院璞锐学者。他研究如何让模型听出语音中的情绪、理解和生成声音，代表工作有 emotion2vec 和 SLAM-LLM，也参与了 Qwen3-Omni 和 Qwen3.5-Omni 的开发。",
       "video": "",
       "bvid": "",
       "id": "2026-autumn-11",
@@ -8242,6 +8252,10 @@ window.CATALOG = {
         {
           "label": "官方海报原图",
           "url": "https://www.cs.sjtu.edu.cn/upload/image/20261211/20261211095648.png"
+        },
+        {
+          "label": "学院公众号 · 第 11 期讲座介绍",
+          "url": "https://mp.weixin.qq.com/s/-pPxmNwmmSIZbFUwj0h1qQ"
         }
       ],
       "speakers": [
@@ -8249,15 +8263,15 @@ window.CATALOG = {
       ],
       "registration": null,
       "notes": [],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-22",
       "issueLabel": "第11期",
       "classificationNote": "编辑主题标签，依据标题或介绍整理；允许交叉，不是官方学科分类。",
       "registrationNote": "历史活动；原公告中的报名、用餐或直播方式不代表现在仍有效。",
-      "summaryBasis": "official_event_poster",
-      "summaryNote": "根据学院发布的本场海报整理。",
+      "summaryBasis": "saved_official_notice",
+      "summaryNote": "根据学院公众号的讲座介绍和本期海报整理。",
       "missing": [],
       "availability": {
-        "video": "已核对官方对应学期合集及现有回放清单，未找到可归属于本期的回放。不能据此断言从未录制或公开。"
+        "video": "截至 2026 年 12 月 22 日，学院 B 站秋季合集收录了第 2 至 10 期，暂未查到第 11 期回放。"
       }
     },
     {
@@ -8274,7 +8288,7 @@ window.CATALOG = {
       "time": "12:00–13:00",
       "timeText": "12:00–13:00",
       "venue": "电院3号楼414",
-      "language": "",
+      "language": "中文",
       "status": "linked",
       "categories": [
         "智能体与决策",
@@ -8282,8 +8296,8 @@ window.CATALOG = {
       ],
       "classificationNote": "根据海报中关于智能体协作、安全强化学习和物理反馈的内容归类。",
       "summary": "机器人能从一次次尝试中学会新动作，怎样让它在尝试时也遵守安全约束？顾尚定从智能体执行长程任务、相互协作时的风险讲起，介绍安全强化学习和鲁棒强化学习如何帮助机器人在不确定的环境中决策，再讨论如何用真实环境的反馈持续改进行动策略。",
-      "summaryBasis": "official_event_poster",
-      "summaryNote": "根据学院发布的本场海报整理。",
+      "summaryBasis": "saved_official_notice",
+      "summaryNote": "根据学院公众号的讲座介绍和本期海报整理。",
       "speakerRole": "上海交通大学计算机学院长聘教轨副教授、博士生导师。",
       "speakerBio": "顾尚定是上海交通大学计算机学院长聘教轨副教授、博士生导师，研究强化学习、人工智能安全和机器人学习。他在慕尼黑工业大学获得博士学位，曾在加州大学伯克利分校从事博士后研究。",
       "portrait": "media/portraits/2026-autumn-12.webp",
@@ -8306,6 +8320,10 @@ window.CATALOG = {
         {
           "label": "学院教师名录 · 顾尚定",
           "url": "https://www.cs.sjtu.edu.cn/jiaoshiml/gushangding.html"
+        },
+        {
+          "label": "学院公众号 · 第 12 期讲座介绍",
+          "url": "https://mp.weixin.qq.com/s/Qerlfwm4xB5sx_1bGvgpUg"
         }
       ],
       "notes": [],
