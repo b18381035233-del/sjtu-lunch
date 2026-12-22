@@ -1,21 +1,21 @@
 window.CATALOG = {
-  "version": "2026-12-19-source-review-5",
-  "checkedAt": "2026-12-19",
+  "version": "2026-12-22-source-review-6",
+  "checkedAt": "2026-12-22",
   "scopeNote": "收录范围为当前可核实的 2021—2026 年的 11 个学期。2022 年仅核到春季第 1 期，2019、2020 年和 2022 秋缺少逐场资料。缺档不能解释为停办。",
   "counts": {
-    "records": 151,
-    "linked": 145,
+    "records": 152,
+    "linked": 146,
     "sourcePending": 3,
     "placeholders": 3,
     "video": 141,
-    "official": 64,
-    "summary": 145,
+    "official": 65,
+    "summary": 146,
     "speakerMissing": 0,
-    "knownSpeakers": 143,
-    "date": 88,
+    "knownSpeakers": 144,
+    "date": 89,
     "unknownIssue": 2,
     "titleOverviews": 0,
-    "speakerContext": 145
+    "speakerContext": 146
   },
   "topicColors": {
     "安全与可信": "#c0392b",
@@ -8261,6 +8261,61 @@ window.CATALOG = {
       }
     },
     {
+      "id": "2026-autumn-12",
+      "term": "2026秋",
+      "issue": 12,
+      "issueLabel": "第12期",
+      "title": "具身智能安全与自进化",
+      "speaker": "顾尚定",
+      "speakers": [
+        "顾尚定"
+      ],
+      "date": "2026-12-18",
+      "time": "12:00–13:00",
+      "timeText": "12:00–13:00",
+      "venue": "电院3号楼414",
+      "language": "",
+      "status": "linked",
+      "categories": [
+        "智能体与决策",
+        "安全与可信"
+      ],
+      "classificationNote": "根据海报中关于智能体协作、安全强化学习和物理反馈的内容归类。",
+      "summary": "机器人能从一次次尝试中学会新动作，怎样让它在尝试时也遵守安全约束？顾尚定从智能体执行长程任务、相互协作时的风险讲起，介绍安全强化学习和鲁棒强化学习如何帮助机器人在不确定的环境中决策，再讨论如何用真实环境的反馈持续改进行动策略。",
+      "summaryBasis": "official_event_poster",
+      "summaryNote": "根据学院发布的本场海报整理。",
+      "speakerRole": "上海交通大学计算机学院长聘教轨副教授、博士生导师。",
+      "speakerBio": "顾尚定是上海交通大学计算机学院长聘教轨副教授、博士生导师，研究强化学习、人工智能安全和机器人学习。他在慕尼黑工业大学获得博士学位，曾在加州大学伯克利分校从事博士后研究。",
+      "portrait": "media/portraits/2026-autumn-12.webp",
+      "poster": "media/posters/2026-autumn-12.webp",
+      "posterSource": "https://www.cs.sjtu.edu.cn/upload/image/20261215/20261215141027.png",
+      "official": "https://www.cs.sjtu.edu.cn/xshd/2136.html",
+      "bvid": "",
+      "video": "",
+      "registration": null,
+      "registrationNote": "本期已结束，海报中的直播间为活动当日的参与方式。",
+      "sources": [
+        {
+          "label": "学院活动公告",
+          "url": "https://www.cs.sjtu.edu.cn/xshd/2136.html"
+        },
+        {
+          "label": "官方海报原图",
+          "url": "https://www.cs.sjtu.edu.cn/upload/image/20261215/20261215141027.png"
+        },
+        {
+          "label": "学院教师名录 · 顾尚定",
+          "url": "https://www.cs.sjtu.edu.cn/jiaoshiml/gushangding.html"
+        }
+      ],
+      "notes": [],
+      "checkedAt": "2026-12-22",
+      "missing": [],
+      "availability": {
+        "video": "截至 2026 年 12 月 22 日，学院 B 站秋季合集收录了第 2 至 10 期，暂未查到第 12 期回放。"
+      }
+    },
+    {
       "venue": "",
       "date": "",
       "official": "",
@@ -8372,7 +8427,7 @@ window.CATALOG = {
     },
     {
       "term": "2026秋",
-      "lectures": 11,
+      "lectures": 12,
       "videos": 9
     }
   ]
