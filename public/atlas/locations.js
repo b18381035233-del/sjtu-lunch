@@ -93,6 +93,7 @@ window.ATLAS_LOCATIONS = {
         31.2304
       ],
       "lectureIds": [
+        "2026-autumn-12",
         "2026-autumn-10",
         "2026-autumn-09",
         "2026-autumn-08",

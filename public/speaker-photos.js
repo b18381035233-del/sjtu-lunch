@@ -593,5 +593,10 @@ window.SPEAKER_PHOTOS = {
     "src": "media/faces/2024-spring-09.webp",
     "url": "https://www.seiee.sjtu.edu.cn/index_xykd/10015.html",
     "label": "海报两位讲者署名照"
+  },
+  "2026-autumn-12": {
+    "src": "media/faces/2026-autumn-12.webp",
+    "url": "https://www.cs.sjtu.edu.cn/jiaoshiml/gushangding.html",
+    "label": "学院教师名录照片"
   }
 };

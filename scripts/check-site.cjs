@@ -28,6 +28,16 @@ assert.equal(new Set(videos.map(row=>row.bvid)).size,videos.length,'Repeated BV 
 assert.equal(linked.filter(row=>row.official).length,counts.official);
 assert.equal(linked.filter(row=>row.date).length,counts.date);
 assert.equal(new Set(linked.flatMap(row=>row.speakers)).size,counts.knownSpeakers);
+const terms = new Set(linked.map(row => row.term));
+const audit = file('public/data-audit.html');
+assert.equal(site.CATALOG.coverageByTerm.length,terms.size);
+for (const {term,lectures,videos:replays} of site.CATALOG.coverageByTerm) {
+  assert(terms.delete(term),'Unknown or repeated term: '+term);
+  const rows = linked.filter(row => row.term === term);
+  assert.equal(lectures,rows.length,term+' lecture count');
+  assert.equal(replays,rows.filter(row => row.bvid).length,term+' replay count');
+  assert(audit.includes(`<td>${term}</td><td>${lectures}</td><td>${replays}</td>`),term+' audit totals');
+}
 for (const row of linked) {
   assert(row.summary && row.speaker && row.sources.length && (row.official || row.bvid),row.id);
   assert(row.categories.length && row.categories.every(topic=>topicColors[topic]),row.id);
@@ -80,13 +90,18 @@ for (const name of ['mascot_btn.mp4','anim_bow.mp4','anim_search.mp4']) {
 
 const board = file('dashboard-v3.html');
 assert(!board.includes('data-view="distribution"') && !board.includes('id="view-distribution"'));
-for (const id of ['metrics','speakerRibbon','topicMap','topicLegend','spotlight','semesterPanel','heatmap','ridgeAnalysis','topicGuide','pairList','matchedTalks','petToggle']) {
+// The active tab mounts its own chart into the shared stage.
+for (const id of ['metrics','speakerRibbon','atlasPanel','atlasTabs','atlasStage','atlasJumpAll','spotlight','topicGuide','pairList','matchedTalks','petToggle']) {
   assert.equal(board.split('id="'+id+'"').length,2,id+' must occur exactly once');
 }
-assert(board.indexOf('id="topicMap"')<board.indexOf('id="semesterPanel"'));
-assert(board.indexOf('id="semesterPanel"')<board.indexOf('id="topicGuide"'));
-for (const mode of ['count','share','trend']) assert(board.includes('data-heat="'+mode+'"'));
-assert(!board.includes('data-atlas=') && board.includes('id="showNetworkMatches"'));
+assert(board.indexOf('id="atlasStage"')<board.indexOf('id="matchedTalks"'));
+assert(board.indexOf('id="matchedTalks"')<board.indexOf('id="topicGuide"'));
+const boardScript=file('public/dashboard-v3.js');
+for (const id of ['topicMap','topicLegend','heatmap','lineChart']) {
+  assert.equal(boardScript.split('id="'+id+'"').length,2,id+' must have one chart template');
+}
+for (const mode of ['network','heat','line']) assert(board.includes('data-atlas="'+mode+'"'));
+for (const mode of ['count','share']) assert(board.includes('data-heat="'+mode+'"'));
 
 assert(!/guideEaster|彩蛋|连点.{0,3}[六6]/.test(board), 'Unexpected guide shortcut');
 assert(board.includes('id="introTemplate"') && board.includes('id="shareDialog"'));
@@ -96,19 +111,17 @@ for (const name of ['public/guide/components/bgm.js','public/guide/components/bg
   assert(fs.statSync(name).isFile(),name);
 }
 assert(file('public/atlas/index.html').includes('id="dense-insets"'), 'Dense-city mini maps are missing');
-const atlasPage=file('public/atlas/index.html');
-const previewFile='atlas/assets/globe-preview.js';
-assert(atlasPage.includes('assets/globe-preview.js') && atlasPage.indexOf('assets/globe-preview.js')<atlasPage.indexOf('src="app.js'));
-vm.runInNewContext(file('public/'+previewFile),browser,{filename:previewFile,timeout:3000});
-for (const key of ['earth','height','stars']) {
-  const src=site.ATLAS_PREVIEW[key];
-  assert(src.startsWith('data:image/webp;base64,'),key);
-  const bytes=Buffer.from(src.split(',')[1],'base64');
+// The globe now loads three local WebP files directly.
+const atlasScript=file('public/atlas/app.js');
+for (const name of ['earth-day-graded-seamless.webp','earth-height-seamless.webp','starfield.webp']) {
+  assert(atlasScript.includes('assets/'+name),name+' missing from globe');
+  asset('atlas/assets/'+name);
+  const bytes=fs.readFileSync('public/atlas/assets/'+name);
   assert.equal(bytes.toString('ascii',0,4),'RIFF');
   assert.equal(bytes.toString('ascii',8,12),'WEBP');
-  assert.equal(bytes.readUInt32LE(4)+8,bytes.length,key+' image truncated');
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length,name+' image truncated');
 }
-for (const name of ['earth-day-graded-seamless.jpg','lake.hdr']) asset('atlas/assets/'+name);
+asset('atlas/assets/lake.hdr');
 for (const resource of ['intro_bg.jpg','cover_mascot.png','burst_text.png',...Array.from({length:15},(_,i)=>'fly_'+(i+1)+'.png')]) {
   asset('guide/assets/'+resource);
 }
