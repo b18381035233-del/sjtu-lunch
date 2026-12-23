@@ -5,14 +5,14 @@
 
   var STORE_ON = "sjtu-lunch:pet-on";
   var STORE_POS = "sjtu-lunch:pet-pos";
-  var TICK = 15000;
+  var TICK = 30000;
   var COLS = 6;
   var HAS_SHEET = true; /* 表加载失败时由 onerror 置 false，退回单张封面立绘 */
 
   /* ---------------- 台词：无口、短句、偏冷、克制，跟午餐会有关 ---------------- */
   var LINES = {
     idle: [
-      "第 145 场。你还剩多少。",
+      "第 146 场。你还剩多少。",
       "显存不够就分块。注意力也一样。",
       "看不懂没关系。先把名字记住。",
       "今天听一场就够了。真的。",
