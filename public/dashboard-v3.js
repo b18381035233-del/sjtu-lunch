@@ -1402,7 +1402,8 @@
     setView(semesterLink?'distribution':Object.hasOwn(labels,view)?view:'overview');
     const talk=params.get('talk');
     const firstYear=terms[0].slice(0,4), lastYear=terms[terms.length-1].slice(0,4);
-    window.MascotKit.config({intro:{text:`交大全球午餐会。${data.counts.linked} 场可核实讲座，${firstYear} 到 ${lastYear}，讲者、题目和回放都在这里。`}});
+    window.MascotKit.config({intro:{text:`交大全球午餐会。
+内容都在这里，随时可以开始。`}});
     window.MascotKit.initIntro(()=>{if(byId.has(talk))openLecture(talk);});
   }
 
