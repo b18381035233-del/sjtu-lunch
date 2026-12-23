@@ -1046,7 +1046,10 @@
       // chart-level tooltip so hovering a cluster never shows a raw "0".
       tooltip: { show: false },
       globe: {
-        baseTexture: earthImage,
+        // Keep the base texture as a URL in the option. ECharts GL loses the
+        // uploaded texture when re-rendering with an HTMLImageElement after
+        // zooming, making the globe turn flat blue.
+        baseTexture: earthUrl,
         heightTexture: heightImage || "none",
         displacementScale: 0.005,
         displacementQuality: "high",
