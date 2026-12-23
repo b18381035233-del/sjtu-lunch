@@ -49,7 +49,7 @@ python -m http.server 8899 --bind 127.0.0.1
 
 ## 讲者地图的加载
 
-本地直接打开 HTML 时，地图使用 `public/atlas/assets/globe-preview.js` 里的三张 WebP 贴图和本地光照。它们由同目录下的地球、地形和星空 JPG 压缩而成。网页也先用这组贴图显示地球，再根据屏幕宽度、显卡支持和网络情况加载 8K 地球。高清贴图下载失败时仍可操作地图。浏览器无法启用 WebGL 时，页面提供单位列表、重新加载和返回看板的入口。
+3D 地球直接加载 `public/atlas/assets/` 下的三张本地 WebP 贴图：`earth-day-graded-seamless.webp`（地球底图）、`earth-height-seamless.webp`（地形高度）和 `starfield.webp`（星空背景）。页面不再使用 `globe-preview.js` 预览脚本，也不再升级加载 8K 高清贴图。地形或星空贴图加载失败时会退化为无地形或纯色背景；地球底图加载失败时会显示错误提示、重新加载和返回看板的入口。浏览器无法启用 WebGL 时，页面同样提供单位列表、重新加载和返回看板的入口。
 
 ## 维护入口
 

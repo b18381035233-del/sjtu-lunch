@@ -3051,7 +3051,7 @@
       const timer = setTimeout(() => {
         renderer.off("rendered", ready);
         reject(new Error("地图绘制超时。"));
-      }, 12000);
+      }, 20000);
       function ready() {
         clearTimeout(timer);
         renderer.off("rendered", ready);
