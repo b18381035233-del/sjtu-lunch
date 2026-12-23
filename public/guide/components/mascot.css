@@ -170,8 +170,7 @@ body.shake .page,body.shake .header,body.shake .nav,body.shake footer,body.shake
 }
 
 
-/* 开场白：文案改为常规流式排布，两行与标题/底部品牌留白一致，底部品牌不再压到第二行；
-   卡片底部预留 40px 给绝对定位的「进入看板」按钮 */
-#introOverlay .intro-dialog{padding-bottom:40px}
-#introOverlay .intro-text{margin:14px 0 0}
-#introOverlay .intro-brand{position:static;left:auto;bottom:auto;margin-top:14px}
+/* 开场白：两行文案的上下留白均衡；底部「交大全球午餐会」原本压在第二行上，
+   在宽屏下给卡片底部预留 footer 高度，让文字和底部小字/按钮各自有位置 */
+#introOverlay .intro-text{margin-top:10px}
+@media (min-width:769px){#introOverlay .intro-dialog{padding-bottom:48px}}
