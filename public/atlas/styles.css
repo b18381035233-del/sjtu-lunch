@@ -121,6 +121,8 @@ button { color: inherit; }
 }
 .search-box:focus-within { border-color: rgba(242, 200, 121, .5); background: rgba(3, 12, 22, .75); }
 .search-box svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.search-box .search-submit { border: 0; background: transparent; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; color: inherit; cursor: pointer; }
+.search-box .search-submit:hover, .search-box .search-submit:focus-visible { color: var(--text); outline: 0; }
 .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 12px; }
 .search-box input::placeholder { color: #688090; }
 .search-box kbd { border: 1px solid var(--line); border-radius: 3px; padding: 2px 4px; color: var(--faint); font-family: inherit; font-size: 7px; letter-spacing: .04em; }

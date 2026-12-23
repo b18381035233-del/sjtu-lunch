@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="全球午餐会讲者单位 3D 地球：按国家探索单位与讲座。">
   <title>全球午餐会 · 讲者单位星图</title>
-  <link rel="stylesheet" href="styles.css?v=20261223theme1">
+  <link rel="stylesheet" href="styles.css?v=20261223search1">
 </head>
 <body class="atlas-page">
   <div class="space-glow" aria-hidden="true"></div>
@@ -44,7 +44,9 @@
     </div>
 
     <label class="search-box" for="unit-search">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <button type="button" class="search-submit" id="unit-search-submit" aria-label="搜索当前关键词" title="搜索当前关键词">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
       <input id="unit-search" type="search" autocomplete="off" placeholder="主题 / 国家 / 单位 / 城市 / 讲者 / 讲题" aria-label="搜索并定位主题、国家、单位、城市、讲者或讲题，支持多关键词、同义替换、别名、拼音和模糊匹配" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
       <kbd>ESC</kbd>
     </label>
@@ -204,6 +206,6 @@
   <script defer src="../catalog.js?v=20261222b"></script>
   <script defer src="locations.js?v=20261222a"></script>
   <script defer src="catalog-adapter.js?v=20261219revert"></script>
-  <script defer src="app.js?v=20261223d" onerror="atlasScriptFailed()"></script>
+  <script defer src="app.js?v=20261223e" onerror="atlasScriptFailed()"></script>
 </body>
 </html>

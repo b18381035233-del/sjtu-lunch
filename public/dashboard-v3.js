@@ -13,8 +13,8 @@
   const terms = [...new Set(data.events.map(e => e.term))].sort((a,b) => termNumber(a)-termNumber(b));
   const events = data.events.slice().sort((a,b) => termNumber(b.term)-termNumber(a.term) || b.issue-a.issue);
   const byId = new Map(events.map(e => [e.id,e]));
-  const state = {view:'intro',query:'',term:'',topics:[],scope:'linked',videoOnly:false,limit:24,heat:'count',spotlight:0,tour:false,media:'portrait',atlas:'network'};
-  const labels = {intro:['认识全球午餐会','午餐会简介'],overview:['交大全球午餐会','研究总览'],catalog:['查找一场讲座','讲座目录']};
+  const state = {view:'overview',query:'',term:'',topics:[],scope:'linked',videoOnly:false,limit:24,heat:'count',spotlight:0,tour:false,media:'portrait',atlas:'network'};
+  const labels = {overview:['交大全球午餐会','研究总览'],catalog:['查找一场讲座','讲座目录']};
   let hoverTimer, statusTimer, searchTimer, spotlightHover = false, playerTimer;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   // 同一件事常有好几种说法。先给常见换说法，再按字段权重做相关度排序。
@@ -384,7 +384,7 @@
     const box = $('#searchEmpty');
     if (!box) return;
     const query = state.query.trim();
-    if (!query || state.view !== 'overview' || filteredRows().length) {
+    if (!query || state.view === 'catalog' || filteredRows().length) {
       box.hidden = true;
       box.replaceChildren();
       return;
@@ -414,7 +414,6 @@
     const legacy = view==='distribution';
     if (legacy) view='overview';
     state.view=view;
-    const main=$('#main');if(main)main.dataset.view=view;
     $$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));
     $$('.nav-item[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     $('#viewEyebrow').textContent=labels[view][0];$('#viewTitle').textContent=labels[view][1];
@@ -910,7 +909,6 @@
   }
   function render() {
     renderSelection();
-    if (state.view==='intro') buildIntro();
     if (state.view==='overview') {
       renderMetrics();
       renderSpeakerRibbon();
@@ -931,11 +929,16 @@
   $('#allRecords').onclick=()=>{update({scope:'all',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
   $('#showPending').onclick=()=>{update({scope:'pending',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
   ['#atlasJumpAll','#seeAllMatches'].forEach(s=>$(s).onclick=()=>setView('catalog'));
+  const runDashboardSearch=()=>{
+    clearTimeout(searchTimer);
+    update({query:$('#search').value.trim()});
+    setView('catalog');
+    $('#search').focus();
+  };
+  $('#searchSubmit').onclick=e=>{e.preventDefault();runDashboardSearch();};
   $('#search').onkeydown=e=>{
     if(e.key!=='Enter'||e.isComposing)return;
-    clearTimeout(searchTimer);
-    update({query:e.currentTarget.value.trim()});
-    setView('catalog');
+    runDashboardSearch();
   };
   $('#loadMore').onclick=()=>{state.limit+=24;renderCatalog();};
   $$('#atlasSub [data-heat]').forEach(b=>b.onclick=()=>{if(state.heat===b.dataset.heat)return;state.heat=b.dataset.heat;hideHover();renderAtlas();});
@@ -974,7 +977,7 @@
   document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){const replacement=document.createElement('span');replacement.className='image-fallback';replacement.textContent='图片加载失败，请查看讲座中的官方来源';e.target.replaceWith(replacement);}},true);
   $('#spotlight').onmouseenter=()=>{spotlightHover=true;};$('#spotlight').onmouseleave=()=>{spotlightHover=false;};
   setInterval(()=>{if(state.tour&&state.view==='overview'&&!document.hidden&&!spotlightHover&&!$('#spotlight').contains(document.activeElement)&&!$('dialog[open]')){state.spotlight++;renderSpotlight();}},7000);
-  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();if(state.view==='intro')setView('overview');$('#search').focus();}});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();$('#search').focus();}});
   window.addEventListener('scroll',hideHover,{passive:true});window.addEventListener('resize',hideHover);
   let lightCard=null,pointerFrame=0;
   document.addEventListener('pointermove',event=>{
@@ -1056,8 +1059,7 @@
       <p>上海交通大学计算机系从 2019 年开始办全球午餐会。受邀的专家、校友和博士生在线上或线下讲自己的研究，每场约一小时。</p>
       <p>校学术新闻网 2025 年 8 月 20 日的报道写到，活动已累计 108 场，线下平均每场约 50 人。这个数字对应报道时的统计。导航按可追溯的讲座逐场整理，不与 108 场相加。</p>
       <p><a href="${esc(data.officialHistoricalTotal.source)}" target="_blank" rel="noopener noreferrer">阅读学校报道 · 全球午餐会段落 ↗</a></p>
-      <h3>为什么做这份导航</h3><p>初次接触一个方向，常连搜索词都想不到。先读一段讲座介绍，记下一两个词，再点开同主题的回放。已有研究问题的同学，也可以同时选两个主题，看交叉处有哪些报告，再回原始出处。</p>
-      <p><button type="button" class="text-button" data-intro-open>查看午餐会简介 →</button></p>`],
+      <h3>为什么做这份导航</h3><p>初次接触一个方向，常连搜索词都想不到。先读一段讲座介绍，记下一两个词，再点开同主题的回放。已有研究问题的同学，也可以同时选两个主题，看交叉处有哪些报告，再回原始出处。</p>`],
       gaps:['哪些资料没找到',`<h2>${unavailable.length} 场有公告，未找到公开回放</h2>
       <p>核对了学院 B 站学期合集和已有回放清单。往期直播间不能用作回放链接，以下场次可直接读介绍与海报。</p><div class="gap-list">${list(unavailable)}</div>
       <h3>${count.linked-count.date} 场没有确切举办日期</h3><p>这些资料能够确认学期。视频上传有时晚于活动，时间图统一按学期统计。</p>
@@ -1069,84 +1071,8 @@
     $('#infoTitle').textContent=title;
     $('#infoBody').innerHTML=body;
     $$('#infoBody [data-jump]').forEach(b=>b.onclick=()=>{ $('#infoDialog').close(); openLecture(b.dataset.jump); });
-    $$('#infoBody [data-intro-open]').forEach(b=>b.onclick=()=>{ closeDialog($('#infoDialog')); setView('intro'); });
     $('#infoDialog').showModal();
     $('#infoDialog').scrollTop=0;
-  }
-
-  function buildIntro() {
-    const linked=verified;
-    const replaySeconds=linked.reduce((sum,row)=>sum+(Number(row.videoDurationSeconds)||0),0);
-    const replayHours=Math.round(replaySeconds/3600);
-    const speakerCount=new Set(linked.flatMap(row=>(row.speakers&&row.speakers.length?row.speakers:[row.speaker]).filter(Boolean))).size;
-    const termCount=new Set(linked.map(row=>row.term)).size;
-    const firstTerm=terms[0]||'',lastTerm=terms[terms.length-1]||'';
-    const firstYear=firstTerm.slice(0,4),lastYear=lastTerm.slice(0,4);
-    const official=data.officialHistoricalTotal||{};
-    const officialCount=official.count||108,startYear=official.startYear||2019;
-    const officialDate=official.publishedAt||'2025-08-20';
-    const officialMonth=officialDate.slice(0,7).replace('-','.');
-    $('#introBody').innerHTML=`
-      <div class="about-hero">
-        <div class="about-hero-grid">
-          <div class="about-hero-main">
-            <div class="about-hero-badge"><span class="brand-mark about-mark" aria-hidden="true">午</span><span><strong>上海交通大学 · 全球午餐会</strong><small>SJTU GLOBAL LUNCH SEMINAR</small></span></div>
-            <h2 id="introTitle">周五午间，一场关于计算机前沿的一小时</h2>
-            <p class="about-lead">「全球午餐会」是上海交通大学计算机学院自 ${esc(String(startYear))} 年起举办的学术育人系列活动。我们把可追溯的讲座按七个主题整理，方便你按方向、讲者或学期找到想听的那一场。</p>
-            <div class="about-chips" aria-label="活动关键词"><span>${esc(String(startYear))} 年创办</span><span>周五午间 12:00</span><span>每场约 1 小时</span><span>电院 3 号楼 414</span><span>线上线下分享</span></div>
-          </div>
-          <div class="about-ticket" aria-hidden="true">
-            <span class="about-ticket-day">FRI · NOON</span>
-            <strong>12:00</strong>
-            <span>周五午间 · 约 1 小时</span>
-            <div class="about-ticket-rule"></div>
-            <b>SEIEE 3-414</b>
-            <span>线上线下分享 · B 站回放</span>
-          </div>
-        </div>
-      </div>
-      <div class="about-stats" aria-label="看板收录数据">
-        <div class="about-stat"><strong>${linked.length}</strong><span>可核实讲座</span><small>${esc(firstYear)}–${esc(lastYear)} · ${termCount} 个学期</small></div>
-        <div class="about-stat"><strong>${data.counts.video}</strong><span>官方回放</span><small>约 ${replayHours} 小时视频</small></div>
-        <div class="about-stat"><strong>${speakerCount}</strong><span>讲者署名</span><small>同名只算一次</small></div>
-        <div class="about-stat"><strong>${topics.length}</strong><span>研究主题</span><small>一场可涉及多个主题</small></div>
-      </div>
-      <div class="about-content">
-        <div class="about-page-grid">
-        <div class="about-columns">
-          <section class="about-card">
-            <span class="eyebrow">WHAT &amp; WHY</span>
-            <h3>午间一小时，把前沿研究讲给同学听</h3>
-            <p>「全球午餐会」结合计算机学科前沿方向多、学生升学深造需求大的特点，把学术报告放进周五午间：同学们在一顿饭的时间里，就能听一场完整的前沿分享。</p>
-            <p>受邀讲者包括知名专家、校友和博士研究生，线上线下分享学术心得。对刚开始接触一个方向的同学来说，一场一小时报告往往就是认识这个领域最快的入口；对已有研究问题的同学，它也是寻找同好与灵感的窗口。</p>
-          </section>
-          <section class="about-card">
-            <span class="eyebrow">HOW IT WORKS</span>
-            <h3>一场午餐会怎样进行</h3>
-            <ul class="about-facts">
-              <li><b>时间</b><span>一般在周五午间，12:00 开始，每场约一小时</span></li>
-              <li><b>地点</b><span>常设场地为电院 3 号楼 414（SEIEE 3-414），部分场次在线上进行</span></li>
-              <li><b>讲者</b><span>知名专家、校友、博士研究生，也有交大各院系与研究团队的研究者</span></li>
-              <li><b>语言</b><span>以中文为主，也有英文或双语场次</span></li>
-              <li><b>回放</b><span>学院官方 B 站账号发布回放，本看板收录 ${data.counts.video} 场</span></li>
-              <li><b>资料</b><span>每场保留题目、讲者、学期、主题、导读与官方来源链接</span></li>
-            </ul>
-          </section>
-        </div>
-        <section class="about-card">
-          <span class="eyebrow">MILESTONES</span>
-          <h3>从 ${esc(String(startYear))} 到现在</h3>
-          <ol class="about-timeline">
-            <li><time>${esc(String(startYear))}</time><div><strong>全球午餐会开始举办</strong><p>计算机学院结合学科前沿方向多、学生升学深造需求大的特点，发起「全球午餐会」学术育人系列活动。</p></div></li>
-            <li><time>${esc(firstYear)}–${esc(lastYear)}</time><div><strong>看板逐场收录 ${termCount} 个学期、${linked.length} 场讲座</strong><p>覆盖 ${esc(firstTerm)} 至 ${esc(lastTerm)} 的可核实资料；2019–2020 年与 2022 秋等缺档学期未计入，缺档不能解释为停办。</p></div></li>
-            <li><time>2024</time><div><strong>电院 3 号楼文化阵地</strong><p>学院在电院 3 号楼西侧圆弧区域规划文化阵地，2 楼以「全球午餐会」和校友企业为主题。</p></div></li>
-            <li><time>${esc(officialMonth)}</time><div><strong>学校报道：累计 ${officialCount} 场</strong><p>校学术新闻网报道写到，经过 5 年积累共举办 ${officialCount} 场学术活动，线下每场平均约 50 人；B 站粉丝 3.4 万、播放量 30 万，单场最高线上参与人数超一万人。</p></div></li>
-            <li><time>${esc(String(data.checkedAt||'').replaceAll('-','.'))}</time><div><strong>完成逐场核对：${linked.length} 场讲座、${data.counts.video} 场官方回放</strong><p>看板将学院公告与官方回放相互印证，核对结果与不能确认的原因都保留在数据核对报告中。</p></div></li>
-          </ol>
-          <p class="about-note">两个数字怎样理解：${officialCount} 场是学校 ${esc(officialDate)} 报道中的历史累计口径；${linked.length} 场是本看板截至 ${esc(data.checkedAt)} 按可核实资料逐场整理的数量。两者统计时点与范围不同，不能相加，也不应当作同一总数。</p>
-        </section>
-        </div>
-      </div>`;
   }
 
   function loadShelf() {
@@ -1415,7 +1341,7 @@
     const p = url.searchParams;
     if (row) p.set('talk',row.id);
     else {
-      if (state.view !== 'intro') p.set('view',state.view);
+      if (state.view !== 'overview') p.set('view',state.view);
       if (state.term) p.set('term',state.term);
       if (state.scope !== 'linked') p.set('scope',state.scope);
       if (state.videoOnly) p.set('video','1');
@@ -1478,9 +1404,7 @@
     else if(view==='distribution')state.atlas='heat';
     syncControls();
     const semesterLink = view==='distribution' || ((!view || view==='overview') && (params.has('atlas')||heatParam==='trend'||heatParam==='share'));
-    const hasBoardParams = params.has('atlas')||params.has('talk')||params.has('term')||params.has('scope')||params.has('topic')||params.has('video')||Boolean(heatParam);
-    const targetView = semesterLink ? 'distribution' : Object.hasOwn(labels,view) ? view : hasBoardParams ? 'overview' : 'intro';
-    setView(targetView);
+    setView(semesterLink?'distribution':Object.hasOwn(labels,view)?view:'overview');
     const talk=params.get('talk');
     const firstYear=terms[0].slice(0,4), lastYear=terms[terms.length-1].slice(0,4);
     window.MascotKit.config({intro:{text:`交大全球午餐会。

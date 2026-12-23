@@ -2827,8 +2827,33 @@
     document.getElementById("close-country").addEventListener("click", exitZoom);
     document.getElementById("rotate-toggle").addEventListener("click", toggleRotation);
     const search = document.getElementById("unit-search");
+    const searchSubmit = document.getElementById("unit-search-submit");
     const countryToggle = document.getElementById("country-toggle");
     const countryList = document.getElementById("country-list");
+    const runCurrentSearch = () => {
+      if (!search.value.trim()) {
+        clearSearchResults();
+        search.focus();
+        return;
+      }
+      state.searchThemeName = "";
+      state.searchExpanded = false;
+      state.searchActiveIndex = -1;
+      renderSearchResults(search.value);
+      const results = document.getElementById("search-results");
+      if (results) {
+        results.hidden = false;
+        search.setAttribute("aria-expanded", "true");
+      }
+      search.focus();
+    };
+    if (searchSubmit) {
+      searchSubmit.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        runCurrentSearch();
+      });
+    }
     search.addEventListener("input", () => {
       countryList.hidden = true;
       countryToggle.setAttribute("aria-expanded", "false");
@@ -2854,12 +2879,14 @@
         return;
       }
       if (event.key === "Enter") {
+        event.preventDefault();
         if (visible && state.searchResultElements.length) {
-          event.preventDefault();
           const index = state.searchActiveIndex >= 0
             ? state.searchActiveIndex
             : 0;
           state.searchResultElements[index].click();
+        } else {
+          runCurrentSearch();
         }
         return;
       }
