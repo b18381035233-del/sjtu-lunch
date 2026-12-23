@@ -31,9 +31,34 @@
 
   /* ---------------- 组件 3：抽屉 / 弹层视频位 ---------------- */
   /* mode: "bow"（推荐、无回放致歉）| "search" / "think"（检索中） */
+  /* 致歉位：原版鞠躬动画（透明 WebM）+ 深蓝像素数据屏 */
+  function apologyStage() {
+    const webm = asset("anim_bow_key.webm"), mp4 = asset("anim_bow_key.mp4");
+    let hex = "";
+    for (let i = 0; i < 26; i++) {
+      hex += (Math.floor(Math.random() * 256)).toString(16).toUpperCase().padStart(2, "0") + "\n";
+    }
+    let bars = "";
+    for (let i = 0; i < 10; i++) bars += "<i></i>";
+    return '<div class="apology-stage">' +
+        '<video class="ap-video" autoplay loop muted playsinline>' +
+          '<source src="' + webm + '" type="video/webm">' +
+          '<source src="' + mp4 + '" type="video/mp4">' +
+        '</video>' +
+        '<div class="ap-data" aria-hidden="true">' +
+          '<div class="ap-stream l"><b>' + hex + hex + '</b></div>' +
+          '<div class="ap-stream r"><b>' + hex + hex + '</b></div>' +
+          '<div class="ap-leds"><i></i><i></i><i></i><i></i></div>' +
+          '<div class="ap-bars">' + bars + '</div>' +
+          '<div class="ap-corner tl"></div><div class="ap-corner tr"></div>' +
+          '<div class="ap-corner bl"></div><div class="ap-corner br"></div>' +
+        '</div>' +
+      '</div>';
+  }
+
   function mascotVideo(mode) {
-    const src = asset(mode === "bow" ? "anim_bow.mp4" : "anim_search.mp4");
-    return '<video src="' + src + '" autoplay loop muted playsinline></video>';
+    if (mode === "bow") return apologyStage();
+    return '<video src="' + asset("anim_search.mp4") + '" autoplay loop muted playsinline></video>';
   }
 
   /* 图片预加载：先确认能拿到再上屏，失败时换一次带时间戳的地址，仍失败就退回无图布局 */
