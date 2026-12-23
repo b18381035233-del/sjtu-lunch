@@ -1083,6 +1083,17 @@
     const uncertain = events.filter(row=>row.status==='source_pending');
     const count = data.counts;
     const list = rows=>rows.map(row=>`<button data-jump="${row.id}">${row.term} · ${issueLabel(row)}　${esc(row.speaker)} ↗</button>`).join('');
+    const linkedCount=verified.length;
+    const replaySeconds=verified.reduce((sum,row)=>sum+(Number(row.videoDurationSeconds)||0),0);
+    const replayHours=Math.round(replaySeconds/3600);
+    const speakerCount=new Set(verified.flatMap(row=>(row.speakers&&row.speakers.length?row.speakers:[row.speaker]).filter(Boolean))).size;
+    const termCount=new Set(verified.map(row=>row.term)).size;
+    const firstTerm=terms[0]||'',lastTerm=terms[terms.length-1]||'';
+    const firstYear=firstTerm.slice(0,4),lastYear=lastTerm.slice(0,4);
+    const official=data.officialHistoricalTotal||{};
+    const officialCount=official.count||108,startYear=official.startYear||2019;
+    const officialDate=official.publishedAt||'2025-08-20';
+    const officialMonth=officialDate.slice(0,7).replace('-','.');
     const sections = {
       series:['学校怎样介绍午餐会',`<h2>2019 年起的午间报告</h2>
       <p>上海交通大学计算机系从 2019 年开始办全球午餐会。受邀的专家、校友和博士生在线上或线下讲自己的研究，每场约一小时。</p>
@@ -1096,14 +1107,108 @@
       <h3>${uncertain.length} 条旧记录缺少本场出处</h3><p>官网与回放未能相互印证。点选署名可以看到每条的查找情况。</p><div class="gap-list">${list(uncertain)}</div>
       <h3>另有 ${count.placeholders} 个期号</h3><p>2021 秋第 2、9、10 期只留下编号。另两场回放没有期号，无法对应。旧记录和空编号均从统计中排除。</p>
       <p><a href="public/data-audit.html" target="_blank" rel="noopener">查看逐项核对报告 ↗</a></p>`],
+      what:['What & Why · 午餐会是什么',`<div class="about-detail">
+        <p class="about-detail-lead">「全球午餐会」是上海交通大学计算机学院自 ${esc(String(startYear))} 年起举办的学术育人系列活动。它把一场约一小时的前沿报告放进周五午间，让同学们在一顿饭的时间里认识一个研究方向。</p>
+        <div class="about-detail-highlights"><span>${esc(String(startYear))} 年创办</span><span>周五午间 12:00</span><span>每场约 1 小时</span><span>电院 3 号楼 414</span><span>线上线下分享</span></div>
+        <div class="about-detail-grid">
+          <section class="about-detail-block">
+            <span class="eyebrow">WHAT</span>
+            <h3>什么是全球午餐会</h3>
+            <p>「全球午餐会」（SJTU Global Lunch Seminar）由上海交通大学计算机学院创办，邀请知名专家、校友、博士研究生以及校内各院系与研究团队的研究者，在线上或线下分享计算机前沿方向的工作。</p>
+            <p>每场通常在周五午间 12:00 开始，约一小时；常设场地为电院 3 号楼 414（SEIEE 3-414），部分场次在线上进行。报告以中文为主，也有英文或双语场次。学院官方 B 站账号发布回放，这份看板把可追溯的讲座按七个研究主题整理，方便按方向、讲者或学期查找。</p>
+          </section>
+          <section class="about-detail-block">
+            <span class="eyebrow">WHY</span>
+            <h3>为什么把报告放在午间</h3>
+            <p>计算机学科前沿方向多、学生升学深造需求大。把学术报告放进周五午间，同学们在一顿饭的时间里就能听完一场完整的前沿分享，参与门槛更低。</p>
+            <p>对刚开始接触一个方向的同学，一场一小时报告往往就是认识这个领域最快的入口：先听懂问题从哪里来，再记下一两个关键词，顺着主题和回放继续看。对已经有研究问题的同学，这里也是寻找同好与灵感的窗口。</p>
+          </section>
+        </div>
+        <p class="about-detail-note">看板不只按题目罗列：每场讲座都保留讲者、学期、七个研究主题的分类、导读与官方来源链接；一场讲座可以同时涉及多个主题，讲座总数只算一次。</p>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="catalog">打开讲座目录，挑一场看看 →</button></div>
+      </div>`],
+      how:['一场午餐会怎样进行',`<div class="about-detail">
+        <p class="about-detail-lead">从午间开场到回放上线，一场午餐会通常按下面的节奏进行。这里整理的是常见安排，具体时间、地点与形式以每期官方公告为准。</p>
+        <div class="about-detail-steps">
+          <div class="about-detail-step"><span>01</span><div><strong>午间开场</strong><p>一般在周五 12:00 开始，每场约一小时。常设场地为电院 3 号楼 414（SEIEE 3-414），部分场次在线上进行。</p></div></div>
+          <div class="about-detail-step"><span>02</span><div><strong>主题分享</strong><p>受邀讲者围绕一个计算机前沿方向做报告：知名专家、校友、博士研究生，也有交大各院系与研究团队的研究者；以中文为主，也有英文或双语场次。</p></div></div>
+          <div class="about-detail-step"><span>03</span><div><strong>现场交流</strong><p>报告之后通常留有提问与交流时间，同学们可以在现场或线上向讲者请教研究问题；具体互动形式以当期安排为准。</p></div></div>
+          <div class="about-detail-step"><span>04</span><div><strong>回放与资料留存</strong><p>学院官方 B 站账号发布回放，本看板已收录 ${count.video} 场；每场保留题目、讲者、学期、主题、导读与官方来源链接。</p></div></div>
+        </div>
+        <div class="about-detail-highlights"><span>时间：周五午间</span><span>地点：电院 3 号楼 414</span><span>讲者：专家 / 校友 / 博士生</span><span>语言：中文为主</span><span>回放：学院官方 B 站</span></div>
+        <p class="about-detail-note">第一次参加？可以先在讲座目录按主题或关键词找一场感兴趣的讲座，读一段导读再决定是否看回放；有回放的场次可以直接站内观看，也可以回到官方出处查看原文。</p>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="catalog">去讲座目录按主题找一场 →</button></div>
+      </div>`],
+      milestones:['从 2019 到现在 · 里程碑',`<div class="about-detail">
+        <p class="about-detail-lead">从 ${esc(String(startYear))} 年创办，到这份看板逐场核对 ${linkedCount} 场讲座，下面五个节点把活动的发展与资料整理放在同一条时间线上。</p>
+        <div class="about-detail-figures">
+          <div class="about-detail-figure"><strong>${linkedCount}</strong><span>可核实讲座</span></div>
+          <div class="about-detail-figure"><strong>${count.video}</strong><span>官方回放</span></div>
+          <div class="about-detail-figure"><strong>${termCount}</strong><span>收录学期</span></div>
+          <div class="about-detail-figure"><strong>${speakerCount}</strong><span>讲者署名</span></div>
+        </div>
+        <ol class="about-timeline about-detail-timeline">
+          <li><time>${esc(String(startYear))}</time><div><strong>全球午餐会开始举办</strong><p>计算机学院结合学科前沿方向多、学生升学深造需求大的特点，发起「全球午餐会」学术育人系列活动。</p></div></li>
+          <li><time>${esc(firstYear)}–${esc(lastYear)}</time><div><strong>看板逐场收录 ${termCount} 个学期、${linkedCount} 场讲座</strong><p>覆盖 ${esc(firstTerm)} 至 ${esc(lastTerm)} 的可核实资料，另有 ${count.sourcePending} 条出处不足的旧记录与 ${count.placeholders} 条期号占位不计入统计。2019–2020 年与 2022 秋等缺档学期未计入，缺档不能解释为停办。</p></div></li>
+          <li><time>2024</time><div><strong>电院 3 号楼文化阵地</strong><p>学院在电院 3 号楼西侧圆弧区域规划文化阵地，2 楼以「全球午餐会」和校友企业为主题。</p></div></li>
+          <li><time>${esc(officialMonth)}</time><div><strong>学校报道：累计 ${officialCount} 场</strong><p>校学术新闻网报道写到，经过 5 年积累共举办 ${officialCount} 场学术活动，线下每场平均约 50 人；B 站粉丝 3.4 万、播放量 30 万，单场最高线上参与人数超一万人。</p></div></li>
+          <li><time>${esc(String(data.checkedAt||'').replaceAll('-','.'))}</time><div><strong>完成逐场核对：${linkedCount} 场讲座、${count.video} 场官方回放</strong><p>看板将学院公告与官方回放相互印证，核对结果与不能确认的原因都保留在数据核对报告中，可随时查阅逐项记录。</p></div></li>
+        </ol>
+        <p class="about-detail-note">两个数字怎样理解：${officialCount} 场是学校 ${esc(officialDate)} 报道中的历史累计口径；${linkedCount} 场是本看板截至 ${esc(data.checkedAt)} 按可核实资料逐场整理的数量。两者统计时点与范围不同，不能相加，也不应当作同一总数。</p>
+      </div>`],
+      'stat-linked':['可核实讲座 · 统计口径',`<div class="about-detail">
+        <p class="about-detail-lead">${linkedCount} 场可核实讲座，覆盖 ${esc(firstYear)}–${esc(lastYear)} 的 ${termCount} 个学期（${esc(firstTerm)} 至 ${esc(lastTerm)}）。</p>
+        <div class="about-detail-block">
+          <span class="eyebrow">HOW WE COUNT</span>
+          <h3>哪些讲座会被计入</h3>
+          <p>每场都需要有可追溯的学院公告或官方回放，并能核对题目、讲者、学期、主题与导读；同一场讲座的公告与回放去重后只算一次。</p>
+          <p>${count.date} 场有可核实的讲座日期；其余仅确认学期，时间图统一按学期统计，不用视频上传时间代替举办日期。${count.sourcePending} 条出处不足的旧记录与 ${count.placeholders} 条期号占位不计入统计。</p>
+        </div>
+        <p class="about-detail-note">学校报道中的 ${officialCount} 场是 ${esc(officialDate)} 的历史累计口径；本看板截至 ${esc(data.checkedAt)} 逐场整理出 ${linkedCount} 场。两者统计时点与范围不同，不能相加，也不应当作同一总数。</p>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="catalog">去讲座目录查看全部 →</button></div>
+      </div>`],
+      'stat-video':['官方回放 · 收录情况',`<div class="about-detail">
+        <p class="about-detail-lead">${count.video} 场官方回放，约 ${replayHours} 小时视频，均来自学院官方 B 站账号。</p>
+        <div class="about-detail-block">
+          <span class="eyebrow">REPLAYS</span>
+          <h3>回放与未找到回放的讲座</h3>
+          <p>有回放的场次可以在讲座详情中直接站内观看，也可以回到官方来源链接；看板会随官方更新继续核对和补录。</p>
+          <p>${linkedCount-count.video} 场讲座有公告或资料，但在核对范围内未找到公开回放，仍可阅读简介、海报与出处；往期直播间不当作回放链接使用。</p>
+        </div>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="catalog">去讲座目录筛选回放 →</button></div>
+      </div>`],
+      'stat-speakers':['讲者署名 · 如何统计',`<div class="about-detail">
+        <p class="about-detail-lead">${speakerCount} 位讲者署名：同名只算一次，多人合讲分别保留署名。</p>
+        <div class="about-detail-block">
+          <span class="eyebrow">SPEAKERS</span>
+          <h3>讲者怎样出现</h3>
+          <p>研究总览的讲者横栏按署名去重展示，每位讲者只出现一次；点击画像可以进入对应讲座，并在右侧查看讲者卡。</p>
+          <p>${verified.filter(e=>e.portrait).length} 场讲座配有手绘风格的讲者画像，照片与出处分开标明；旧记录缺少姓名时会明确标注为「旧记录未提供姓名」，不猜填。</p>
+        </div>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="overview">去研究总览看讲者 →</button></div>
+      </div>`],
+      'stat-topics':['七个研究主题 · 交叉归类',`<div class="about-detail">
+        <p class="about-detail-lead">${topics.length} 个研究主题，一场讲座可以同时涉及多个主题。</p>
+        <div class="about-detail-pills">${topics.map(t=>`<span style="--topic:${color(t)}"><i></i>${esc(t)}<strong>${countTopic(verified,t)}</strong> 场</span>`).join('')}</div>
+        <div class="about-detail-block" style="margin-top:14px">
+          <span class="eyebrow">TOPICS</span>
+          <h3>怎样理解主题计数</h3>
+          <p>同一场讲座如果涉及多个主题，会在多个主题标签里各计一次；讲座总数只算一次，所以主题场次之和会大于讲座总数。</p>
+          <p>在研究总览里可以用交叉网络、时间表和变化曲线看主题之间的组合与学期走势；在讲座目录里可以单选或同时选择多个主题，查看交叉处的讲座。</p>
+        </div>
+        <div class="about-detail-actions"><button type="button" class="text-button about-detail-link" data-detail-view="overview">去研究总览看主题图表 →</button></div>
+      </div>`],
     };
     const [title,body] = sections[kind];
+    const dialog=$('#infoDialog');
+    dialog.classList.toggle('about-detail-dialog',['what','how','milestones','stat-linked','stat-video','stat-speakers','stat-topics'].includes(kind));
     $('#infoTitle').textContent=title;
     $('#infoBody').innerHTML=body;
     $$('#infoBody [data-jump]').forEach(b=>b.onclick=()=>{ $('#infoDialog').close(); openLecture(b.dataset.jump); });
     $$('#infoBody [data-intro-open]').forEach(b=>b.onclick=()=>{ closeDialog($('#infoDialog')); setView('intro'); });
-    $('#infoDialog').showModal();
-    $('#infoDialog').scrollTop=0;
+    $$('#infoBody [data-detail-view]').forEach(b=>b.onclick=()=>{ closeDialog(dialog); setView(b.dataset.detailView); });
+    dialog.showModal();
+    dialog.scrollTop=0;
   }
 
   function buildIntro() {
@@ -1140,21 +1245,22 @@
         </div>
       </div>
       <div class="about-stats" aria-label="看板收录数据">
-        <div class="about-stat"><strong>${linked.length}</strong><span>可核实讲座</span><small>${esc(firstYear)}–${esc(lastYear)} · ${termCount} 个学期</small></div>
-        <div class="about-stat"><strong>${data.counts.video}</strong><span>官方回放</span><small>约 ${replayHours} 小时视频</small></div>
-        <div class="about-stat"><strong>${speakerCount}</strong><span>讲者署名</span><small>同名只算一次</small></div>
-        <div class="about-stat"><strong>${topics.length}</strong><span>研究主题</span><small>一场可涉及多个主题</small></div>
+        <button type="button" class="about-stat about-stat-button" data-about-detail="stat-linked" aria-haspopup="dialog" aria-label="可核实讲座 ${linked.length} 场，点击查看统计口径"><strong>${linked.length}</strong><span>可核实讲座</span><small>${esc(firstYear)}–${esc(lastYear)} · ${termCount} 个学期</small><i class="about-stat-more" aria-hidden="true">↗</i></button>
+        <button type="button" class="about-stat about-stat-button" data-about-detail="stat-video" aria-haspopup="dialog" aria-label="官方回放 ${data.counts.video} 场，点击查看收录情况"><strong>${data.counts.video}</strong><span>官方回放</span><small>约 ${replayHours} 小时视频</small><i class="about-stat-more" aria-hidden="true">↗</i></button>
+        <button type="button" class="about-stat about-stat-button" data-about-detail="stat-speakers" aria-haspopup="dialog" aria-label="讲者署名 ${speakerCount} 位，点击查看统计方式"><strong>${speakerCount}</strong><span>讲者署名</span><small>同名只算一次</small><i class="about-stat-more" aria-hidden="true">↗</i></button>
+        <button type="button" class="about-stat about-stat-button" data-about-detail="stat-topics" aria-haspopup="dialog" aria-label="研究主题 ${topics.length} 个，点击查看主题归类"><strong>${topics.length}</strong><span>研究主题</span><small>一场可涉及多个主题</small><i class="about-stat-more" aria-hidden="true">↗</i></button>
       </div>
       <div class="about-content">
         <div class="about-page-grid">
         <div class="about-columns">
-          <section class="about-card">
+          <section class="about-card about-card-interactive" data-about-detail="what" aria-haspopup="dialog">
             <span class="eyebrow">WHAT &amp; WHY</span>
             <h3>午间一小时，把前沿研究讲给同学听</h3>
             <p>「全球午餐会」结合计算机学科前沿方向多、学生升学深造需求大的特点，把学术报告放进周五午间：同学们在一顿饭的时间里，就能听一场完整的前沿分享。</p>
             <p>受邀讲者包括知名专家、校友和博士研究生，线上线下分享学术心得。对刚开始接触一个方向的同学来说，一场一小时报告往往就是认识这个领域最快的入口；对已有研究问题的同学，它也是寻找同好与灵感的窗口。</p>
+            <button type="button" class="about-more" data-about-detail="what" aria-haspopup="dialog">展开 What &amp; Why 详解 <span aria-hidden="true">↗</span></button>
           </section>
-          <section class="about-card">
+          <section class="about-card about-card-interactive" data-about-detail="how" aria-haspopup="dialog">
             <span class="eyebrow">HOW IT WORKS</span>
             <h3>一场午餐会怎样进行</h3>
             <ul class="about-facts">
@@ -1165,9 +1271,10 @@
               <li><b>回放</b><span>学院官方 B 站账号发布回放，本看板收录 ${data.counts.video} 场</span></li>
               <li><b>资料</b><span>每场保留题目、讲者、学期、主题、导读与官方来源链接</span></li>
             </ul>
+            <button type="button" class="about-more" data-about-detail="how" aria-haspopup="dialog">展开进行方式详解 <span aria-hidden="true">↗</span></button>
           </section>
         </div>
-        <section class="about-card">
+        <section class="about-card about-card-interactive" data-about-detail="milestones" aria-haspopup="dialog">
           <span class="eyebrow">MILESTONES</span>
           <h3>从 ${esc(String(startYear))} 到现在</h3>
           <ol class="about-timeline">
@@ -1178,9 +1285,14 @@
             <li><time>${esc(String(data.checkedAt||'').replaceAll('-','.'))}</time><div><strong>完成逐场核对：${linked.length} 场讲座、${data.counts.video} 场官方回放</strong><p>看板将学院公告与官方回放相互印证，核对结果与不能确认的原因都保留在数据核对报告中。</p></div></li>
           </ol>
           <p class="about-note">两个数字怎样理解：${officialCount} 场是学校 ${esc(officialDate)} 报道中的历史累计口径；${linked.length} 场是本看板截至 ${esc(data.checkedAt)} 按可核实资料逐场整理的数量。两者统计时点与范围不同，不能相加，也不应当作同一总数。</p>
+          <button type="button" class="about-more" data-about-detail="milestones" aria-haspopup="dialog">展开里程碑详解 <span aria-hidden="true">↗</span></button>
         </section>
         </div>
       </div>`;
+    $$('#introBody [data-about-detail]').forEach(el=>{
+      if(el.tagName==='BUTTON') el.onclick=()=>openInfo(el.dataset.aboutDetail);
+      else el.onclick=event=>{ if(event.target.closest('button,a')) return; openInfo(el.dataset.aboutDetail); };
+    });
   }
 
   function loadShelf() {

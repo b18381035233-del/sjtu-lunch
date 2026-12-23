@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261223e">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219f">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261223h">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261223i">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
   <script defer src="public/guide/components/pet.js?v=20261223e"></script>
   <script defer src="public/guide/components/mascot.js?v=20261223b"></script>
@@ -19,7 +19,7 @@
   <script src="public/speaker-photos.js?v=20261222b" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
   <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="public/dashboard-v3.js?v=20261223f" defer></script>
+  <script src="public/dashboard-v3.js?v=20261223i" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -35,14 +35,6 @@
     <a class="nav-item atlas-nav" href="public/atlas/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3C6 8 6 16 12 21 18 16 18 8 12 3Z"/></svg><span>讲者地图<small>按单位看讲者</small></span></a>
   </nav>
   <div class="guide-dock"><div id="guideAvatar"></div><button id="guideOpen"><strong>午餐会向导</strong><small>帮我挑一场　↗</small></button></div>
-  <div class="source-health">
-    <div class="health-title"><span>资料收录范围</span><button id="dataNotes" aria-label="查看数据口径">i</button></div>
-    <div class="health-track"><span id="replayCoverage"></span></div>
-    <p id="sourceCounts">正在读取核对后的资料</p>
-    <small id="sourceExceptions"></small>
-    <button class="aside-link" data-info="gaps">哪些资料没找到 <span>↗</span></button>
-    <button class="text-button" id="showPending">查看出处不足及占位</button>
-  </div>
   <footer class="sidebar-footer"><span id="catalogDate"></span><button class="icon-button" id="themeToggle" aria-label="切换深色主题" title="切换明暗主题"><svg viewBox="0 0 24 24"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg></button></footer>
 </aside>
 <main id="main" class="workspace" data-view="intro">
@@ -62,7 +54,25 @@
   <div class="selection-bar"><div id="selectionChips" aria-live="polite"></div><button class="text-button" id="resetFilters">重置筛选</button></div>
   <div id="searchEmpty" class="search-empty" role="status" hidden></div>
 
-  <section class="view active" id="view-intro" aria-label="午餐会简介"><div id="introBody" class="about-body intro-page"></div></section>
+  <section class="view active" id="view-intro" aria-label="午餐会简介">
+    <div id="introBody" class="about-body intro-page"></div>
+    <div class="intro-source-wrap">
+      <div class="source-health intro-source-card">
+        <div class="health-title"><span><small class="eyebrow">DATA COVERAGE</small><strong>资料收录范围</strong></span><button id="dataNotes" aria-label="查看数据口径" title="查看数据口径">i</button></div>
+        <div class="health-track"><span id="replayCoverage"></span></div>
+        <div class="intro-source-body">
+          <div class="intro-source-copy">
+            <p id="sourceCounts">正在读取核对后的资料</p>
+            <small id="sourceExceptions"></small>
+          </div>
+          <div class="intro-source-actions">
+            <button class="aside-link" data-info="gaps">哪些资料没找到 <span>↗</span></button>
+            <button class="text-button" id="showPending">查看出处不足及占位</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="view" id="view-overview" aria-label="研究总览">
     <div class="metrics" id="metrics"></div>
