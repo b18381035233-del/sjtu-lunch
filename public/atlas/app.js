@@ -289,11 +289,14 @@
     rotating: false,
   };
 
-  // The detail page's back link restores this snapshot, so returning to the
-  // globe lands directly on the previous camera position instead of rotating
-  // from the initial view.
+  // Only restore the previous camera snapshot when returning through browser
+  // history (for example, the detail page's back link). A fresh entry into the
+  // globe from the dashboard and a normal reload should start at the initial view.
   const requestedUnit = new URLSearchParams(window.location.search).get("unit");
-  const returnView = readReturnView();
+  const savedReturnView = readReturnView();
+  const navigationEntry = performance.getEntriesByType("navigation")[0];
+  const isHistoryReturn = navigationEntry && navigationEntry.type === "back_forward";
+  const returnView = !requestedUnit && isHistoryReturn ? savedReturnView : null;
   if (returnView) {
     state.selectedCountryId = returnView.selectedCountryId || null;
     state.selectedProvinceName = returnView.selectedProvinceName || null;
