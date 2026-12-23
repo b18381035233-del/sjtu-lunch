@@ -452,7 +452,7 @@
       say(il.t, 6500, il.clip);
       var name = IDLE_POOL[Math.floor(Math.random() * IDLE_POOL.length)];
       setPose(name);
-      S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : (name === "crouch" ? 7200 : 2800));
+      S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : 7200);
     }, TICK);
   }
 
