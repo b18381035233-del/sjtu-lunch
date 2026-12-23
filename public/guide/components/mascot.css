@@ -173,4 +173,4 @@ body.shake .page,body.shake .header,body.shake .nav,body.shake footer,body.shake
 /* 开场白：两行文案的上下留白均衡；底部「交大全球午餐会」原本压在第二行上，
    在宽屏下给卡片底部预留 footer 高度，让文字和底部小字/按钮各自有位置 */
 #introOverlay .intro-text{margin-top:10px}
-@media (min-width:769px){#introOverlay .intro-dialog{padding-bottom:48px}}
+@media (min-width:769px){#introOverlay .intro-dialog{padding-bottom:56px}}
