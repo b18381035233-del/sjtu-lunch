@@ -139,8 +139,8 @@
       S.audio.volume = 0.85;
     } catch (e) { S.audio = null; }
     try {
-      /* 默认静音，只有上次手动开过才出声 */
-      if (localStorage.getItem("sjtu-lunch:pet-voice") === "1") S.voiceOn = true;
+      /* 每次打开看板都默认静音，想听再右键「陪伴💕」打开 */
+      S.voiceOn = false;
     } catch (e) {}
     var vb = wrap.querySelector("#petVoice");
 
@@ -371,6 +371,8 @@
       if (!active) return;
       active = false;
       stage.style.transition = "";
+      /* 点一下或拖一下都重新计 30 秒，别刚互动完就自己搭话 */
+      if (S.on) startTick();
       S.lastY = 0; S.lastX = 0;
       if (S.dragging) {
         S.dragging = false;
