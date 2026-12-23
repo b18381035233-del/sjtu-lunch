@@ -3046,21 +3046,66 @@
     }
   }
 
+  function globeBaseTextureReady() {
+    try {
+      const model = globeChart.getModel().getComponent("globe");
+      const view = globeChart.getViewOfComponentModel(model);
+      const material = view?._earthMesh?.material;
+      const status = material?._textureStatus?.diffuseMap;
+      const texture = material?.uniforms?.diffuseMap?.value;
+      const image = texture?.image;
+      return Boolean(
+        status?.enabled
+        && image
+        && image.complete
+        && image.naturalWidth > 1
+        && texture.width > 1
+        && texture.height > 1,
+      );
+    } catch (error) {
+      return false;
+    }
+  }
+
   function waitForGlobeFrame() {
     const globe = globeChart.getModel().getComponent("globe");
     if (!globe?.coordinateSystem?.viewGL) throw new Error("3D 地图组件未能载入。");
     return new Promise((resolve, reject) => {
       const renderer = globeChart.getZr();
+      let frameRendered = false;
+      let textureReady = globeBaseTextureReady();
+      let settled = false;
+      const cleanup = () => {
+        renderer.off("rendered", onRendered);
+        clearInterval(poll);
+        clearTimeout(timer);
+      };
+      const finish = () => {
+        if (settled || !frameRendered || !textureReady) return;
+        settled = true;
+        cleanup();
+        requestAnimationFrame(resolve);
+      };
+      const onRendered = () => {
+        frameRendered = true;
+        textureReady = globeBaseTextureReady();
+        finish();
+      };
+      const poll = setInterval(() => {
+        if (!textureReady && globeBaseTextureReady()) {
+          textureReady = true;
+          frameRendered = false;
+          renderer.refresh();
+        }
+        finish();
+      }, 50);
       const timer = setTimeout(() => {
-        renderer.off("rendered", ready);
+        if (settled) return;
+        settled = true;
+        cleanup();
         reject(new Error("地图绘制超时。"));
       }, 20000);
-      function ready() {
-        clearTimeout(timer);
-        renderer.off("rendered", ready);
-        requestAnimationFrame(resolve);
-      }
-      renderer.on("rendered", ready);
+      renderer.on("rendered", onRendered);
       renderer.refresh();
     });
   }
