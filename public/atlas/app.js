@@ -1450,7 +1450,8 @@
     const country = state.selectedCountryId ? countryById.get(state.selectedCountryId) : null;
     const allClusters = country ? getInsetCountryClusters() : [];
     const scopeClusters = country ? getInsetScopeClusters() : [];
-    if (!country || !scopeClusters.length) {
+    const hasCityFocus = Boolean(state.selectedCityKey || state.selectedProvinceName || state.focusedUnitId);
+    if (!country || !scopeClusters.length || !hasCityFocus) {
       panel.hidden = true;
       return;
     }
