@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261223a">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219f">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261220ribbon4">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261223b">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
   <script defer src="public/guide/components/pet.js?v=20261220b"></script>
   <script defer src="public/guide/components/mascot.js?v=20261219combined"></script>
@@ -29,19 +29,13 @@
   <a class="brand" href="dashboard-v3.html" aria-label="交大午餐会首页"><span class="brand-mark">午</span><span><strong>交大午餐会</strong><small>学生整理的研究导航</small></span></a>
   <div class="nav-caption">按主题、讲者、学期找报告</div>
   <nav class="main-nav" aria-label="看板板块">
-    <button class="nav-item active" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>讲者、主题与学期</small></span></button>
+    <button class="nav-item active" data-view="intro" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg><span>午餐会简介<small>活动缘起与参与方式</small></span></button>
+    <button class="nav-item" data-view="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>研究总览<small>讲者、主题与学期</small></span></button>
     <button class="nav-item" data-view="catalog"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>讲座目录<small>介绍、讲者与回放</small></span></button>
     <a class="nav-item atlas-nav" href="public/atlas/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3C6 8 6 16 12 21 18 16 18 8 12 3Z"/></svg><span>讲者地图<small>按单位看讲者</small></span></a>
   </nav>
   <button class="watch-shortcut" id="watchLatest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span>观看午餐会<small>查看已收录回放</small></span></button>
   <div class="guide-dock"><div id="guideAvatar"></div><button id="guideOpen"><strong>午餐会向导</strong><small>帮我挑一场　↗</small></button></div>
-  <div class="sidebar-about">
-    <span class="eyebrow">关于午餐会</span>
-    <h2>全球午餐会</h2>
-    <p>上海交通大学计算机学院自 2019 年起，一般在周五午间举办全球午餐会：12:00 开始，每场约一小时，由学者、校友和博士生分享自己的研究。</p>
-    <details><summary>为什么做这份导航</summary><p>刚接触一个方向时，连该搜什么词都很难说。我们把讲座分成七个主题，每个主题配了一个例子。记得讲者或题目，也可以直接搜索。</p></details>
-    <button class="aside-link" data-info="series">学校怎样介绍午餐会 <span>↗</span></button>
-  </div>
   <div class="source-health">
     <div class="health-title"><span>资料收录范围</span><button id="dataNotes" aria-label="查看数据口径">i</button></div>
     <div class="health-track"><span id="replayCoverage"></span></div>
@@ -52,8 +46,8 @@
   </div>
   <footer class="sidebar-footer"><span id="catalogDate"></span><button class="icon-button" id="themeToggle" aria-label="切换深色主题" title="切换明暗主题"><svg viewBox="0 0 24 24"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg></button></footer>
 </aside>
-<main id="main" class="workspace">
-  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">交大全球午餐会</div><h1 id="viewTitle">研究总览</h1></div><div class="topbar-actions">
+<main id="main" class="workspace" data-view="intro">
+  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">认识全球午餐会</div><h1 id="viewTitle">午餐会简介</h1></div><div class="topbar-actions">
       <button class="theme-switch" id="guideMobile">向导</button>
       <button class="theme-switch tool pet-btn" id="petToggle" aria-pressed="false" title="叫看板娘出来陪你" aria-label="陪伴桌宠开关"><span>陪伴💕</span></button>
       <button class="theme-switch tool" id="randomTalk" title="在当前筛选中随机选一场有回放的讲座" aria-label="随机听一场"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 3 4 4-4 4M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1 4-3m4-4c1-2 2-3 4-3h3m-4 6 4 4-4 4"/></svg><span>随机听</span></button>
@@ -69,7 +63,9 @@
   <div class="selection-bar"><div id="selectionChips" aria-live="polite"></div><button class="text-button" id="resetFilters">重置筛选</button></div>
   <div id="searchEmpty" class="search-empty" role="status" hidden></div>
 
-  <section class="view active" id="view-overview" aria-label="研究总览">
+  <section class="view active" id="view-intro" aria-label="午餐会简介"><div id="introBody" class="about-body intro-page"></div></section>
+
+  <section class="view" id="view-overview" aria-label="研究总览">
     <div class="metrics" id="metrics"></div>
     <section class="speaker-ribbon glass" aria-label="讲者画像入口"><div class="ribbon-heading"><span class="eyebrow">PEOPLE BEHIND IDEAS</span><h2>讲者</h2><p id="ribbonCount">点击画像阅读讲座</p></div><button class="ribbon-prev icon-button" id="ribbonPrev" aria-label="向左查看更多讲者">‹</button><div id="speakerRibbon" class="ribbon-portraits"></div><button class="ribbon-next icon-button" id="ribbonNext" aria-label="向右查看更多讲者">›</button></section>
     <div class="overview-grid">
@@ -126,7 +122,7 @@
     <div class="talk-list" id="talkList"></div>
     <button class="outline-button load-more" id="loadMore">继续加载</button>
   </section>
-  <div class="about-links"><button data-info="series">学校怎样介绍午餐会 ↗</button><button data-info="gaps">哪些资料没找到 ↗</button></div>
+  <div class="about-links"><button data-info="gaps">哪些资料没找到 ↗</button></div>
   <footer class="main-footer"><span>来源：学院公告、官方 B 站账号及前序整理资料</span><button class="text-button" id="methodology">数据与统计说明</button></footer>
 </main>
 <div id="hoverCard" class="hover-card glass" role="tooltip" hidden></div>
