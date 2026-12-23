@@ -284,6 +284,7 @@
     searchActiveIndex: -1,
     searchResultElements: [],
     searchQuery: "",
+    searchThemeName: "",
     rotationPreferred: false,
     rotating: false,
   };
@@ -2044,6 +2045,7 @@
     state.searchActiveIndex = -1;
     state.searchResultElements = [];
     state.searchQuery = "";
+    state.searchThemeName = "";
     const results = document.getElementById("search-results");
     if (results) {
       results.hidden = true;
@@ -2558,6 +2560,7 @@
       state.searchQuery = normalized;
       state.searchExpanded = false;
       state.searchActiveIndex = -1;
+      state.searchThemeName = "";
     }
 
     const countryResults = countrySearchIndex
@@ -2589,6 +2592,10 @@
         Number(b.exact) - Number(a.exact)
         || b.score - a.score
         || b.theme.unitIds.size - a.theme.unitIds.size);
+    const activeThemeResult = state.searchThemeName
+      ? themeResults.find((result) => result.theme.name === state.searchThemeName) || null
+      : null;
+    if (state.searchThemeName && !activeThemeResult) state.searchThemeName = "";
 
     const institutionResults = exactCountry ? [] : institutionSearchIndex
       .map((record) => {
@@ -2685,37 +2692,50 @@
       container.append(button);
     });
 
-    const themeLimit = state.searchExpanded ? themeResults.length : Math.min(2, themeResults.length);
-    const visibleThemes = themeResults.slice(0, themeLimit);
+    const visibleThemes = activeThemeResult
+      ? [activeThemeResult]
+      : themeResults.slice(0, state.searchExpanded ? themeResults.length : Math.min(2, themeResults.length));
     visibleThemes.forEach((result) => {
       const theme = result.theme;
-      const button = createElement("button", "search-result is-theme");
+      const expanded = activeThemeResult?.theme.name === theme.name;
+      const button = createElement("button", `search-result is-theme${expanded ? " is-expanded" : ""}`);
       button.type = "button";
       button.style.setProperty("--theme-color", theme.color);
-      button.title = `查看${theme.name}主题下的单位与讲座`;
-      button.setAttribute("aria-label", `查看${theme.name}主题，${theme.unitIds.size}家单位，${theme.talks.length}场讲座`);
+      button.title = expanded
+        ? `收起${theme.name}主题的全部讲座`
+        : `查看${theme.name}主题的全部讲座`;
+      button.setAttribute("aria-label", `${expanded ? "收起" : "查看"}${theme.name}主题，${theme.unitIds.size}家单位，${theme.talks.length}场讲座`);
       button.append(createElement("strong", "", theme.name));
       const meta = createElement("span");
       meta.append(createElement("em", "search-theme-badge", "主题"));
-      meta.append(document.createTextNode(` ${theme.unitIds.size} 家单位 · ${theme.talks.length} 场讲座 · 点击查看全部`));
+      meta.append(document.createTextNode(expanded
+        ? ` 已展开全部 ${theme.talks.length} 场讲座 · 点击收起`
+        : ` ${theme.unitIds.size} 家单位 · ${theme.talks.length} 场讲座 · 点击查看全部`));
       button.append(meta);
       button.addEventListener("click", (event) => {
         // Re-rendering replaces this button before the document click handler
         // runs; stop propagation so the expanded theme list is not closed.
         event.stopPropagation();
-        state.searchExpanded = true;
         state.searchActiveIndex = -1;
         state.searchQuery = normalizeSearchText(theme.name);
+        state.searchThemeName = expanded ? "" : theme.name;
+        state.searchExpanded = !expanded;
         input.value = theme.name;
         renderSearchResults(theme.name);
+        if (!expanded) {
+          const panel = document.getElementById("search-results");
+          if (panel) panel.scrollTop = 0;
+        }
         input.focus();
       });
       container.append(button);
     });
 
-    const unitLimit = state.searchExpanded
-      ? mergedInstitutions.length
-      : Math.max(0, 8 - countryResults.length - visibleThemes.length);
+    const unitLimit = activeThemeResult
+      ? 0
+      : state.searchExpanded
+        ? mergedInstitutions.length
+        : Math.max(0, 8 - countryResults.length - visibleThemes.length);
     const visibleInstitutions = mergedInstitutions.slice(0, unitLimit);
     visibleInstitutions.forEach((match) => {
       const institution = match.institution;
@@ -2729,8 +2749,13 @@
       container.append(button);
     });
 
-    const lectureLimit = state.searchExpanded ? 24 : 5;
-    const visibleLectures = mergedLectures.slice(0, lectureLimit);
+    const themeLectureIds = activeThemeResult
+      ? new Set(activeThemeResult.theme.talks.map((entry) => entry.talk.id))
+      : null;
+    const scopedLectures = themeLectureIds
+      ? mergedLectures.filter((result) => themeLectureIds.has(result.talk.id))
+      : mergedLectures;
+    const visibleLectures = state.searchExpanded ? scopedLectures : scopedLectures.slice(0, 5);
     visibleLectures.forEach((result) => {
       const { talk, institution } = result;
       const button = createElement("button", "search-result is-lecture");
@@ -2786,9 +2811,11 @@
     input.setAttribute("aria-expanded", "true");
     setActiveSearchIndex(state.searchActiveIndex);
     if (status) {
-      status.textContent = totalCount
-        ? `找到 ${countryResults.length} 个国家、${themeResults.length} 个主题、${mergedInstitutions.length} 家单位、${mergedLectures.length} 场讲座`
-        : "没有找到匹配结果";
+      status.textContent = activeThemeResult
+        ? `${activeThemeResult.theme.name}主题：全部 ${visibleLectures.length} 场讲座`
+        : totalCount
+          ? `找到 ${countryResults.length} 个国家、${themeResults.length} 个主题、${mergedInstitutions.length} 家单位、${mergedLectures.length} 场讲座`
+          : "没有找到匹配结果";
     }
   }
 
@@ -2807,6 +2834,7 @@
       countryToggle.setAttribute("aria-expanded", "false");
       state.searchExpanded = false;
       state.searchActiveIndex = -1;
+      state.searchThemeName = "";
       if (search.value && !search.value.trim()) search.value = "";
       renderSearchResults(search.value);
     });

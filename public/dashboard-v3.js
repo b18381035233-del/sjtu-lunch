@@ -512,7 +512,7 @@
   const atlasModes = ['network','heat','line'];
   function atlasRows(){ return chartRows().filter(e=>!state.videoOnly||e.bvid); }
   function jumpToLectures(patch, message){
-    update({query:'',scope:'linked',videoOnly:false,...patch}, message);
+    update({query:state.query||'',scope:'linked',videoOnly:false,...patch}, message);
     setView('catalog');
   }
   let atlasJump = null;
