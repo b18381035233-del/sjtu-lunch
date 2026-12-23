@@ -168,3 +168,7 @@ body.shake .page,body.shake .header,body.shake .nav,body.shake footer,body.shake
   .fly-mascot,.fly-mascot .fr{animation:none}
   .fly-mascot .fr.f1{opacity:1}
 }
+
+/* 开场白：两行文案与标题、底部品牌行的间距均衡，视觉上下居中 */
+.intro-dialog .intro-text{margin-top:10px}
+.intro-dialog .intro-brand{bottom:22px}
