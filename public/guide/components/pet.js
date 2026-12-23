@@ -493,9 +493,7 @@
     };
     probe.src = "public/guide/assets/pet/pet-sheet.png?v=20261219b";
 
-    var want = null;
-    try { want = localStorage.getItem(STORE_ON); } catch (e) {}
-    if (want === "1") open(true);
+    /* 每次打开看板都默认不开启陪伴模式，要玩再点顶栏「陪伴💕」 */
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
