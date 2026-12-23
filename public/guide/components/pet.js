@@ -86,7 +86,7 @@
     tickTimer: 0, bubbleTimer: 0, poseTimer: 0, raf: 0, moved: 0, lastY: 0, lastX: 0, lastT: 0,
     face: 1, svx: 0, svy: 0, poseAt: 0,
     tx: 0, ty: 0, rx: 0, ry: 0, running: false, lastFrame: 0,
-    voiceOn: false, audio: null, voiceTimer: 0
+    voiceOn: false, audio: null, voiceTimer: 0, voiceEnd: 0
   };
   var wrap, stage, layerA, layerB, bubble, btn, front = true;
 
@@ -101,14 +101,26 @@
   function speak(clip) {
     if (!S.voiceOn || !clip || !S.audio) return;
     try {
-      S.audio.pause();
-      S.audio.currentTime = clip[0];
-      var p = S.audio.play();
+      var a = S.audio;
+      clearInterval(S.voiceTimer); S.voiceTimer = 0;
+      clearTimeout(S.voiceEnd); S.voiceEnd = 0;
+      a.pause();
+      a.currentTime = clip[0];
+      var end = clip[0] + clip[1] + 0.06;   /* 真实语音结束点，只多留 60ms 静音 */
+      var p = a.play();
       if (p && p.catch) p.catch(function () {});
-      clearTimeout(S.voiceTimer);
-      S.voiceTimer = setTimeout(function () {
-        try { S.audio.pause(); } catch (e) {}
-      }, (clip[1] + 0.30) * 1000);
+      /* 按播放进度判断何时停：起播有延迟也不会把尾音吃掉 */
+      S.voiceTimer = setInterval(function () {
+        if (a.paused || a.currentTime >= end) {
+          clearInterval(S.voiceTimer); S.voiceTimer = 0;
+          try { a.pause(); } catch (e) {}
+        }
+      }, 40);
+      /* 兜底：进度卡住（缓冲/后台节流）时也不会一直播下去 */
+      S.voiceEnd = setTimeout(function () {
+        clearInterval(S.voiceTimer); S.voiceTimer = 0;
+        try { a.pause(); } catch (e) {}
+      }, (clip[1] + 3) * 1000);
     } catch (e) {}
   }
 
