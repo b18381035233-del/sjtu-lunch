@@ -59,7 +59,7 @@ body.intro-open{overflow:hidden}
 .intro-name{display:inline-block;margin-bottom:12px;padding:5px 16px;border-radius:12px;
   background:linear-gradient(135deg,#2A78D6,#1E5FBF);color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;
   box-shadow:0 4px 12px rgba(42,120,214,.3)}
-.intro-text{min-height:54px;margin:0;color:#153255;font-size:clamp(16px,1.35vw,19px);line-height:1.9;letter-spacing:.3px;text-wrap:balance}
+.intro-text{min-height:54px;margin:0;color:#153255;font-size:clamp(16px,1.35vw,19px);line-height:1.9;letter-spacing:.3px;white-space:pre-line;text-wrap:balance}
 .intro-text::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-2px;background:#2A78D6;animation:introBlink .9s steps(1) infinite}
 @keyframes introBlink{50%{opacity:0}}
 .intro-brand{position:absolute;left:26px;bottom:13px;color:#5E7A99;font-size:11px;letter-spacing:.08em}
