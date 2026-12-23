@@ -108,7 +108,7 @@
       clearTimeout(S.voiceTimer);
       S.voiceTimer = setTimeout(function () {
         try { S.audio.pause(); } catch (e) {}
-      }, (clip[1] + 0.12) * 1000);
+      }, (clip[1] + 0.30) * 1000);
     } catch (e) {}
   }
 
@@ -237,7 +237,7 @@
     clearTimeout(S.bubbleTimer);
     S.bubbleTimer = setTimeout(function () {
       bubble.classList.remove("show");
-    }, ms || 5200);
+    }, Math.max(ms || 5200, clip ? (clip[1] + 0.6) * 1000 : 0));
   }
 
   /* ---------------- 头部跟随鼠标 ---------------- */
@@ -440,7 +440,7 @@
       say(il.t, 6500, il.clip);
       var name = IDLE_POOL[Math.floor(Math.random() * IDLE_POOL.length)];
       setPose(name);
-      S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : 2800);
+      S.poseTimer = setTimeout(backToFront, name === "front" ? 600 : (name === "crouch" ? 7200 : 2800));
     }, TICK);
   }
 
