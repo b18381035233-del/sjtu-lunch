@@ -169,6 +169,9 @@ body.shake .page,body.shake .header,body.shake .nav,body.shake footer,body.shake
   .fly-mascot .fr.f1{opacity:1}
 }
 
-/* 开场白：两行文案与标题、底部品牌行的间距均衡，视觉上下居中 */
-.intro-dialog .intro-text{margin-top:10px}
-.intro-dialog .intro-brand{bottom:22px}
+
+/* 开场白：文案改为常规流式排布，两行与标题/底部品牌留白一致，底部品牌不再压到第二行；
+   卡片底部预留 40px 给绝对定位的「进入看板」按钮 */
+#introOverlay .intro-dialog{padding-bottom:40px}
+#introOverlay .intro-text{margin:14px 0 0}
+#introOverlay .intro-brand{position:static;left:auto;bottom:auto;margin-top:14px}
