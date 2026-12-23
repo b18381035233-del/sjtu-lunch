@@ -13,7 +13,10 @@
   const terms = [...new Set(data.events.map(e => e.term))].sort((a,b) => termNumber(a)-termNumber(b));
   const events = data.events.slice().sort((a,b) => termNumber(b.term)-termNumber(a.term) || b.issue-a.issue);
   const byId = new Map(events.map(e => [e.id,e]));
-  const state = {view:'intro',query:'',term:'',topics:[],scope:'linked',videoOnly:false,limit:24,heat:'count',spotlight:0,tour:false,media:'portrait',atlas:'network'};
+  const atlasUnits = new Map((window.ATLAS_LOCATIONS?.institutions || []).map(unit => [unit.id, unit]));
+  const atlasUnitLectureIds = new Map((window.ATLAS_LOCATIONS?.institutions || []).map(unit => [unit.id, new Set(unit.lectureIds || [])]));
+  const activeUnit = () => (state.unit ? atlasUnits.get(state.unit) : null);
+  const state = {view:'intro',query:'',term:'',topics:[],scope:'linked',videoOnly:false,unit:'',limit:24,heat:'count',spotlight:0,tour:false,media:'portrait',atlas:'network'};
   const labels = {intro:['认识全球午餐会','午餐会简介'],overview:['交大全球午餐会','研究总览'],catalog:['查找一场讲座','讲座目录']};
   let hoverTimer, statusTimer, searchTimer, spotlightHover = false, playerTimer;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -397,7 +400,8 @@
     });
   }
   function baseRows() {
-    return events.filter(e => (state.scope === 'all' || (state.scope === 'pending' ? e.status !== 'linked' : e.status === 'linked')) && rowMatchesQuery(e, state.query));
+    const unitLectureIds = state.unit ? atlasUnitLectureIds.get(state.unit) : null;
+    return events.filter(e => (!unitLectureIds || unitLectureIds.has(e.id)) && (state.scope === 'all' || (state.scope === 'pending' ? e.status !== 'linked' : e.status === 'linked')) && rowMatchesQuery(e, state.query));
   }
   function filteredRows() { return baseRows().filter(e => (!state.term || e.term === state.term) && state.topics.every(t=>e.categories.includes(t)) && (!state.videoOnly || e.bvid)); }
   function chartRows() { return baseRows().filter(e=>e.status==='linked'); }
@@ -426,15 +430,27 @@
   function update(patch, message) { Object.assign(state,patch,{limit:24,spotlight:0}); hideHover();syncControls();render();if(message)announce(message); }
   function toggleTopic(topic) { const next=state.topics.includes(topic)?state.topics.filter(t=>t!==topic):[...state.topics,topic];update({topics:next},next.length?'已筛选同时包含所选主题的讲座':'已取消主题筛选'); }
   function setPair(a,b) { update({topics:[a,b]},'已筛选两个主题的交叉讲座'); }
-  function reset() {update({query:'',term:'',topics:[],scope:'linked',videoOnly:false},'已恢复默认筛选');}
+  function clearUnitUrl() {
+    try {
+      const url = new URL(location.href);
+      if (url.searchParams.has('unit')) {
+        url.searchParams.delete('unit');
+        history.replaceState(null, '', url);
+      }
+    } catch {}
+  }
+  function reset() {update({query:'',term:'',topics:[],scope:'linked',videoOnly:false,unit:''},'已恢复默认筛选');clearUnitUrl();}
   function syncControls(){ $('#search').value=state.query;$('#term').value=state.term;$('#scope').value=state.scope;$('#videoOnly').checked=state.videoOnly; }
   function renderSelection() {
+    const unit=activeUnit();
     const chips=state.topics.map(t=>`<span class="selection-chip" style="--chip-color:${color(t)}">${esc(t)}<button data-remove-topic="${esc(t)}" aria-label="取消${esc(t)}筛选">×</button></span>`);
+    if(unit)chips.unshift(`<span class="selection-chip">单位：${esc(unit.name)}<button id="removeUnit" aria-label="取消单位筛选">×</button></span>`);
     if(state.term)chips.unshift(`<span class="selection-chip">${esc(state.term)}<button id="removeTerm" aria-label="取消学期筛选">×</button></span>`);
     if(state.query.trim())chips.push(`<span class="selection-chip">${esc(state.query.trim())}<button id="removeQuery" aria-label="清除搜索">×</button></span>`);
     if(state.videoOnly)chips.push('<span class="selection-chip">已收录回放<button id="removeVideo" aria-label="取消回放筛选">×</button></span>');
     $('#selectionChips').innerHTML=chips.length?chips.join('')+(state.topics.length>1?'<span class="scope-note">同时包含所选主题</span>':''):`<span class="scope-note">${state.scope==='linked'?'只统计有公告或回放的讲座':state.scope==='all'?'全部记录 · 图表仅统计已核实讲座':'出处不足的旧记录 · 不纳入图表'}</span>`;
     $$('[data-remove-topic]').forEach(b=>b.onclick=()=>toggleTopic(b.dataset.removeTopic));
+    if($('#removeUnit'))$('#removeUnit').onclick=()=>{update({unit:''});clearUnitUrl();};
     if($('#removeTerm'))$('#removeTerm').onclick=()=>update({term:''});
     if($('#removeQuery'))$('#removeQuery').onclick=()=>update({query:''});
     if($('#removeVideo'))$('#removeVideo').onclick=()=>update({videoOnly:false});
@@ -861,6 +877,15 @@
   function renderMatched(){const rows=orderedRows().filter(e=>e.status==='linked');const hasQuery=Boolean(state.query.trim());$('#matchedTitle').textContent=hasQuery?`搜索结果 · ${rows.length} 场讲座`:(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'最近收录的讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>没有符合这些条件的讲座</h3><p>可以换个学期或取消一个主题。</p></div>';bindEvents($('#matchedTalks'));}
   function renderCatalog(){
     const rows=orderedRows();
+    const unit=activeUnit();
+    const unitBanner=$('#unitBanner');
+    if(unit){
+      unitBanner.hidden=false;
+      unitBanner.innerHTML=`<div><span class="eyebrow">讲者单位</span><h2>${esc(unit.name)}</h2><p>${esc(unit.region||unit.country||'')}${unit.city?' · '+esc(unit.city):''} · 共 ${unit.lectureIds.length} 场讲座</p></div><a class="primary-button atlas-entry-button" href="public/atlas/index.html?unit=${encodeURIComponent(unit.id)}">进入 3D 地球 ↗</a>`;
+    }else{
+      unitBanner.hidden=true;
+      unitBanner.replaceChildren();
+    }
     const sortLabel=state.query.trim()?'按相关度排序，同分按回放与学期倒序':'回放优先，同组按学期倒序';
     $('#catalogCount').textContent=`${rows.length} 条记录 · ${rows.filter(e=>e.bvid).length} 条附回放 · ${sortLabel}`;
     $('#catalogTopics').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" data-topic="${t}" style="--topic:${color(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${t}</button>`).join('');bindTopics($('#catalogTopics'));
@@ -888,7 +913,7 @@
       const units = (window.ATLAS_LOCATIONS?.institutions || []).filter(unit=>unit.lectureIds.includes(row.id));
       if (units.length) {
         const links = units.map(unit=>
-          `<a href="public/atlas/index.html?unit=${encodeURIComponent(unit.id)}">${esc(unit.name)} · 地图定位 ↗</a>`
+          `<a class="primary-button atlas-entry-button" href="public/atlas/index.html?unit=${encodeURIComponent(unit.id)}" title="在 3D 地球上定位${esc(unit.name)}">进入 3D 地球${units.length>1?` · ${esc(unit.name)}`:''} ↗</a>`
         ).join('');
         $('.detail-sidebar small').insertAdjacentHTML('afterend', `<div class="map-links">${links}</div>`);
       }
@@ -929,8 +954,8 @@
   $('#search').oninput=e=>{clearTimeout(searchTimer);const q=e.target.value;searchTimer=setTimeout(()=>update({query:q.trim()?q:''}),180);};
   $('#term').onchange=e=>update({term:e.target.value});$('#scope').onchange=e=>update({scope:e.target.value});$('#videoOnly').onchange=e=>update({videoOnly:e.target.checked});
   $('#resetFilters').onclick=reset;
-  $('#allRecords').onclick=()=>{update({scope:'all',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
-  $('#showPending').onclick=()=>{update({scope:'pending',term:'',topics:[],query:'',videoOnly:false});setView('catalog');};
+  $('#allRecords').onclick=()=>{update({scope:'all',term:'',topics:[],query:'',videoOnly:false,unit:''});clearUnitUrl();setView('catalog');};
+  $('#showPending').onclick=()=>{update({scope:'pending',term:'',topics:[],query:'',videoOnly:false,unit:''});clearUnitUrl();setView('catalog');};
   ['#atlasJumpAll','#seeAllMatches'].forEach(s=>$(s).onclick=()=>setView('catalog'));
   const runDashboardSearch=()=>{
     clearTimeout(searchTimer);
@@ -1477,6 +1502,12 @@
     if(['all','pending'].includes(params.get('scope')))state.scope=params.get('scope');
     state.topics=topics.filter(t=>params.getAll('topic').includes(t));
     state.videoOnly=params.get('video')==='1';
+    const requestedUnit=params.get('unit');
+    if(requestedUnit&&atlasUnits.has(requestedUnit)){
+      state.unit=requestedUnit;
+      state.scope='linked';
+      state.query='';state.term='';state.topics=[];state.videoOnly=false;
+    }
     // Accept links from the former separate page, the old heat toggle and the merged chart tabs.
     const heatParam=params.get('heat'),atlasParam=params.get('atlas');
     if(heatParam==='share')state.heat='share';
@@ -1487,8 +1518,8 @@
     else if(view==='distribution')state.atlas='heat';
     syncControls();
     const semesterLink = view==='distribution' || ((!view || view==='overview') && (params.has('atlas')||heatParam==='trend'||heatParam==='share'));
-    const hasBoardParams = params.has('atlas')||params.has('talk')||params.has('term')||params.has('scope')||params.has('topic')||params.has('video')||Boolean(heatParam);
-    const targetView = semesterLink ? 'distribution' : Object.hasOwn(labels,view) ? view : hasBoardParams ? 'overview' : 'intro';
+    const hasBoardParams = params.has('atlas')||params.has('talk')||params.has('term')||params.has('scope')||params.has('topic')||params.has('video')||params.has('unit')||Boolean(heatParam);
+    const targetView = state.unit ? 'catalog' : semesterLink ? 'distribution' : Object.hasOwn(labels,view) ? view : hasBoardParams ? 'overview' : 'intro';
     setView(targetView);
     const talk=params.get('talk');
     const firstYear=terms[0].slice(0,4), lastYear=terms[terms.length-1].slice(0,4);

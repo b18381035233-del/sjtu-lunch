@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="public/guide/components/bgm.css?v=13f">
   <link rel="stylesheet" href="public/guide/components/mascot.css?v=20261223a">
   <link rel="stylesheet" href="public/guide/components/pet.css?v=20261219f">
-  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261223d">
+  <link rel="stylesheet" href="public/dashboard-v3.css?v=20261223unit1">
   <script defer src="public/guide/components/bgm.js?v=13f"></script>
-  <script defer src="public/guide/components/pet.js?v=20261223c"></script>
+  <script defer src="public/guide/components/pet.js?v=20261220b"></script>
   <script defer src="public/guide/components/mascot.js?v=20261223b"></script>
   <script src="public/catalog.js?v=20261222b" defer></script>
   <script src="public/atlas/locations.js?v=20261222a" defer></script>
@@ -19,7 +19,7 @@
   <script src="public/speaker-photos.js?v=20261222b" defer></script>
   <script defer src="public/vendor/qrcode-1.4.4.js"></script>
   <script defer src="public/atlas/assets/pinyin-pro-3.27.0.min.js"></script>
-  <script src="public/dashboard-v3.js?v=20261223d" defer></script>
+  <script src="public/dashboard-v3.js?v=20261223unit1" defer></script>
 </head>
 <body>
 <div class="background-field" aria-hidden="true"></div>
@@ -117,6 +117,7 @@
   </section>
 
   <section class="view" id="view-catalog" aria-label="讲座目录">
+    <div id="unitBanner" class="unit-banner" hidden></div>
     <div class="catalog-heading"><div><h2>按主题和学期找讲座</h2><p id="catalogCount" aria-live="polite"></p></div><label class="check-filter"><input type="checkbox" id="videoOnly">只看已收录回放</label></div>
     <div class="catalog-topics" id="catalogTopics"></div>
     <div class="talk-list" id="talkList"></div>

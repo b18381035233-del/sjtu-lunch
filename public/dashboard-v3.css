@@ -618,3 +618,13 @@ body.intro-open{overflow:hidden}
 @media (prefers-reduced-motion: reduce){
   .apology-stage::after,.ap-stream b,.ap-leds i,.ap-bars i{animation:none}
 }
+
+/* Unit-filtered lecture page and 3D globe entry buttons */
+.unit-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--glass);box-shadow:var(--shadow)}
+.unit-banner[hidden]{display:none}
+.unit-banner h2{font-size:22px;margin:2px 0 0}
+.unit-banner p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.atlas-entry-button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}
+.unit-banner .atlas-entry-button{color:var(--solid)}
+.map-links a.atlas-entry-button{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;color:var(--solid);text-decoration:none}
+.map-links a.atlas-entry-button:hover{text-decoration:none}

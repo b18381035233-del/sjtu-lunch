@@ -384,7 +384,7 @@
   }
 
   function detailUrl(institution) {
-    return `institution.html?id=${encodeURIComponent(institution.id)}`;
+    return `../../dashboard-v3.html?unit=${encodeURIComponent(institution.id)}`;
   }
 
   function displayLocation(institution) {
