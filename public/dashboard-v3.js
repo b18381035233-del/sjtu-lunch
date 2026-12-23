@@ -877,6 +877,7 @@
   function renderMatched(){const rows=orderedRows().filter(e=>e.status==='linked');const hasQuery=Boolean(state.query.trim());$('#matchedTitle').textContent=hasQuery?`搜索结果 · ${rows.length} 场讲座`:(state.term||state.topics.length)?`筛选结果 · ${rows.length} 场讲座`:'最近收录的讲座';$('#matchedTalks').innerHTML=rows.slice(0,3).map(r=>`<button class="match-card" data-event="${r.id}"><small>${r.term} · ${issueLabel(r)}</small><h3>${esc(r.title)}</h3><span>${esc(r.speaker||'旧记录未提供姓名')} ${r.bvid?'· 回放已收录':''}</span></button>`).join('')||'<div class="empty-state"><h3>没有符合这些条件的讲座</h3><p>可以换个学期或取消一个主题。</p></div>';bindEvents($('#matchedTalks'));}
   function renderCatalog(){
     const rows=orderedRows();
+    const facetRows=baseRows().filter(e=>(!state.term||e.term===state.term)&&(!state.videoOnly||e.bvid));
     const unit=activeUnit();
     const unitBanner=$('#unitBanner');
     if(unit){
@@ -888,7 +889,7 @@
     }
     const sortLabel=state.query.trim()?'按相关度排序，同分按回放与学期倒序':'回放优先，同组按学期倒序';
     $('#catalogCount').textContent=`${rows.length} 条记录 · ${rows.filter(e=>e.bvid).length} 条附回放 · ${sortLabel}`;
-    $('#catalogTopics').innerHTML=topics.map(t=>`<button class="topic-button ${state.topics.includes(t)?'active':''}" data-topic="${t}" style="--topic:${color(t)}" aria-pressed="${state.topics.includes(t)}"><i></i>${t}</button>`).join('');bindTopics($('#catalogTopics'));
+    $('#catalogTopics').innerHTML=topics.map(t=>{const n=countTopic(facetRows,t);return `<button class="topic-button ${state.topics.includes(t)?'active':''}" data-topic="${esc(t)}" style="--topic:${color(t)}" aria-pressed="${state.topics.includes(t)}" title="共 ${n} 场"><i></i>${esc(t)}<strong>${n}</strong></button>`;}).join('');bindTopics($('#catalogTopics'));
     const empty = `<div class="empty-state"><h3>没有找到匹配讲座</h3><p>换一个更短的关键词，或从这些词开始。</p><div class="empty-suggestions">${['语音','联邦学习','自动驾驶','医学影像','量子','大模型'].map(word=>`<button type="button" data-suggest="${esc(word)}">${esc(word)}</button>`).join('')}</div></div>`;
     $('#talkList').innerHTML=rows.slice(0,state.limit).map(r=>`<article class="talk-row glass" data-event="${r.id}"><span class="talk-avatar">${speakerMarkup(r,true)}</span><div><button class="talk-title talk-title-button">${esc(r.title==='待补'?'仅有期号的旧占位':r.title)}</button><div class="talk-meta"><span>${r.term} · ${issueLabel(r)}</span><span>${esc(r.speaker||'旧记录未提供姓名')}</span>${r.date?`<span>${r.date}</span>`:''}</div><p class="talk-summary">${esc(r.summary||r.notes[0]||'旧记录没有可核实的摘要，详情内列明原因。')}</p><div class="tags" style="margin-top:9px">${tags(r)}</div></div><div class="talk-tail">${r.status!=='linked'?'<span class="pending-badge">'+(r.status==='placeholder'?'未证实期号占位':'出处不足')+'</span>':''}${r.bvid?'<button class="watch-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>站内观看</button>':'<span>查阅范围内未找到回放</span>'}<span>介绍与原始出处</span></div></article>`).join('')||empty;
     $$('#talkList [data-suggest]').forEach(button=>button.onclick=()=>{update({query:button.dataset.suggest,term:'',topics:[],scope:'linked',videoOnly:false},`搜索“${button.dataset.suggest}”`);});
@@ -999,7 +1000,7 @@
   });
   $('#lectureDialog').addEventListener('close',()=>{if(!$('#lectureDialog').open)releasePlayer();});
   function watchAvailable(){const selected=filteredRows().find(e=>e.bvid),row=selected||events.find(e=>e.bvid);if(row){openLecture(row.id);if(!selected)announce('当前筛选没有回放，已打开最近收录的回放');}}
-  $('#watchLatest').onclick=watchAvailable;$('#topWatch').onclick=watchAvailable;
+  $('#topWatch').onclick=watchAvailable;
   $('#nextSpeaker').onclick=()=>{state.spotlight++;renderSpotlight();};$('#previousSpeaker').onclick=()=>{const n=spotlightRows().length;state.spotlight=(state.spotlight-1+n)%Math.max(n,1);renderSpotlight();};
   $('#tourToggle').onclick=()=>{state.tour=!state.tour;$('#tourToggle').textContent=state.tour?'Ⅱ':'▷';$('#tourToggle').setAttribute('aria-label',state.tour?'暂停轮播讲者':'开始轮播讲者');renderSpotlight();};
   $$('.media-switch button').forEach(b=>b.onclick=()=>{state.media=b.dataset.media;renderSpotlight();});
@@ -1030,7 +1031,6 @@
   document.documentElement.addEventListener('pointerleave',resetPointer);
   window.LUNCH_DASHBOARD={state,filteredRows,chartRows,openLecture,setView,update};
   $('#catalogDate').textContent='资料核对 '+data.checkedAt;
-  $('#watchLatest small').textContent=data.counts.video+' 场已收录回放';
   $('#sourceCounts').innerHTML=`<strong>${data.counts.linked}</strong> 场可核实讲座 <span>/ ${data.counts.video} 场官方回放</span>`;
   $('#sourceExceptions').textContent=`${data.counts.sourcePending} 条出处不足的旧记录 · ${data.counts.placeholders} 条期号占位`;
   $('#notesDialog .notes-body').innerHTML=`<h2>收录数量与官方历史数量</h2><p>本次核实 ${data.counts.linked} 场：${data.counts.video} 条官方回放与 ${data.counts.official} 条学院公告去重后统计。${data.counts.sourcePending} 条旧记录缺乏出处、${data.counts.placeholders} 条仅有期号，均不计入图表。</p><p>校学术新闻网 2025-08-20 报道累计 108 场，自 2019 年开展。这是历史口径，不能当作当前总数。${esc(data.scopeNote)}</p><h3>每场信息如何核实</h3><p>已核实记录均有主讲人和内容介绍；简介分别依据官方视频说明、回放内容页、活动海报或已保存的官方公告。${data.counts.date} 场有可核实的讲座日期；上传时间单独记录。${data.counts.titleOverviews} 场仍为标题页概述，详情中明确注明。</p><h3>更正与限制</h3><p>2021 春第 9、12、13 期已恢复回放原题。2024 秋第 2 期的平台文字与视频冲突，现按实际回放显示充电安全报告。两场新收回放未标期号，不猜填旧占位。</p><h3>怎样理解图表</h3><p>一场讲座可以涉及多个主题。比如刘广达既讲大模型怎样处理长文，也讲怎样节省显存。这场讲座在「大模型与语言」和「系统与算力」各算一次，讲座总数只算一次。不同学期留存的资料有多有少，不能用场次数判断研究方向的热度。</p><h3>图像与出处</h3><p>艺术转绘画像与官方照片、封面分开标明。每场详情保留视频及公告链接。</p><p><a href="public/data-audit.html" target="_blank" rel="noopener">查看逐项核对报告与不能确认的具体原因 ↗</a></p>`;
