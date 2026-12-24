@@ -15,7 +15,7 @@
   const cfg = {
     assetsDir: "assets",
     intro: {
-      text: "交大全球午餐会。讲者、题目和回放都在这里。",
+      text: "全球午餐会。讲者、题目和回放都在这里。",
       name: "午餐会向导",
       skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒

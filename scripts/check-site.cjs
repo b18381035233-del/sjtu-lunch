@@ -9,7 +9,7 @@ const site = browser.window;
 for (const name of ['catalog.js','speaker-photos.js','lecture-notes.js','atlas/locations.js','atlas/catalog-adapter.js']) {
   vm.runInNewContext(file('public/'+name),browser,{filename:name, timeout:3000});
 }
-for (const name of ['dashboard-v3.js','atlas/app.js','atlas/institution.js','guide/components/mascot.js','guide/components/bgm.js']) {
+for (const name of ['dashboard-v3.js','replay/replay.js','atlas/app.js','atlas/institution.js','guide/components/mascot.js','guide/components/bgm.js']) {
   new vm.Script(file('public/'+name),{filename:name});
 }
 function asset(name) {
@@ -78,7 +78,7 @@ for (const unit of units) {
   assert(site.LUNCH_DATA.countries.some(c=>c.id===unit.countryId),unit.name);
   assert.equal(unit.lectureIds.length,new Set(unit.lectureIds).size,unit.name);
 }
-for (const name of ['index.html','dashboard-v3.html','public/atlas/index.html','public/atlas/institution.html']) {
+for (const name of ['index.html','dashboard-v3.html','public/replay/index.html','public/atlas/index.html','public/atlas/institution.html']) {
   for (const [,url] of file(name).matchAll(/(?:href|src)="([^"#?]+)[^"]*"/g)) {
     if (/^https?:/.test(url)) continue;
     assert(!url.startsWith('/') && fs.existsSync(path.join(path.dirname(name),url)),name+' → '+url);
@@ -104,6 +104,16 @@ for (const id of ['metrics','speakerRibbon','atlasPanel','atlasTabs','atlasStage
 assert(board.indexOf('id="atlasStage"')<board.indexOf('id="matchedTalks"'));
 assert(board.indexOf('id="matchedTalks"')<board.indexOf('id="topicGuide"'));
 const boardScript=file('public/dashboard-v3.js');
+const replay = file('public/replay/index.html');
+asset('media/sjtu-seal.png');
+for (const page of [board, replay]) {
+  assert(page.includes('sjtu-seal.png') && page.includes('<strong>全球午餐会</strong><small>上海交通大学计算机学院</small>'));
+}
+for (const source of [boardScript, file('public/atlas/institution.js')]) {
+  assert(source.includes('replay/index.html?talk=') && !source.includes('player.bilibili.com'), 'Open replays on the dedicated page');
+}
+assert(replay.includes('id="player"') && file('public/replay/replay.js').includes('player.bilibili.com/player.html'));
+for (const row of videos) assert.match(row.bvid, /^BV[a-zA-Z0-9]{10}$/,row.id);
 for (const id of ['topicMap','topicLegend','heatmap','lineChart']) {
   assert.equal(boardScript.split('id="'+id+'"').length,2,id+' must have one chart template');
 }

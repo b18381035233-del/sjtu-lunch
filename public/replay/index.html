@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>讲座回放 · 全球午餐会</title>
+  <link rel="icon" type="image/png" href="../media/sjtu-seal.png">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="replay.css?v=20261224a">
+  <script defer src="../catalog.js?v=20261222b"></script>
+  <script defer src="replay.js?v=20261224a"></script>
+</head>
+<body>
+  <header>
+    <div class="container masthead">
+      <a class="brand" href="../../dashboard-v3.html">
+        <img src="../media/sjtu-seal.png" alt="上海交通大学校徽" width="46" height="46">
+        <span><strong>全球午餐会</strong><small>上海交通大学计算机学院</small></span>
+      </a>
+      <nav aria-label="页面操作">
+        <a href="../../dashboard-v3.html?view=catalog">← 讲座目录</a>
+        <button id="theme" aria-label="切换明暗主题" title="切换明暗主题">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section id="message">
+      <h1>讲座回放</h1>
+      <p id="notice" role="status">正在读取讲座目录…</p>
+      <a id="return" href="../../dashboard-v3.html?view=catalog">返回讲座目录 →</a>
+      <noscript>请启用 JavaScript 后再观看回放。</noscript>
+    </section>
+    <article id="lecture" hidden>
+      <div class="heading">
+        <p class="edition"><span>讲座回放</span><span id="issue"></span><time id="date"></time></p>
+        <h1 id="title"></h1>
+      </div>
+      <div class="layout">
+        <section class="stage" aria-label="观看讲座">
+          <div id="player" aria-busy="true"></div>
+          <div class="controls">
+            <a id="bili" class="primary" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
+            <button id="retry">重新加载</button>
+            <button id="wide" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9v6m12-6v6"/></svg>
+              <span>剧场模式</span>
+            </button>
+            <button id="save" aria-pressed="false">＋ 稍后看</button>
+          </div>
+          <p id="status" role="status"></p>
+        </section>
+        <section class="reading" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">讲座简介</h2>
+          <p id="summary"></p>
+          <p id="note" hidden></p>
+          <div id="sources"><a id="details">讲者资料与出处 →</a></div>
+        </section>
+        <aside>
+          <div class="speaker">
+            <img id="portrait" alt="" width="72" height="72">
+            <div><h2 id="name"></h2><p id="role"></p></div>
+          </div>
+          <div id="topics"></div>
+          <section id="more">
+            <h2>同主题回放</h2>
+            <div id="related"></div>
+          </section>
+        </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="container">上海交通大学计算机学院 · 全球午餐会　/　学生团队整理</footer>
+</body>
+</html>
