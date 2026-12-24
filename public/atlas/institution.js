@@ -35,11 +35,13 @@
     return `${item.region} · ${item.sourceCity || item.city}`;
   }
 
-  function createLectureVideo(lecture, bv) {
-    const button = makeElement("button", "lecture-video");
-    button.type = "button";
-    button.setAttribute("aria-label", `播放回放：${lecture.title}`);
-    button.title = "播放回放";
+  function createLectureVideo(lecture) {
+    const link = makeElement("a", "lecture-video");
+    link.href = "../replay/index.html?talk=" + encodeURIComponent(lecture.id);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.setAttribute("aria-label", `新标签页观看回放 · ${lecture.title}`);
+    link.title = "在新标签页观看回放";
 
     const cover = document.createElement("img");
     cover.src = "../" + lecture.cover;
@@ -47,65 +49,13 @@
     cover.loading = "lazy";
     cover.addEventListener("error", () => {
       cover.remove();
-      button.classList.add("is-missing");
+      link.classList.add("is-missing");
     });
 
     const play = makeElement("span", "lecture-video-play");
     play.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6.8v10.4a1 1 0 0 0 1.5.86l8.1-5.2a1 1 0 0 0 0-1.72l-8.1-5.2A1 1 0 0 0 9 6.8Z" fill="currentColor"/></svg>';
-    button.append(cover, play, makeElement("span", "lecture-video-badge", "回放"));
-    button.addEventListener("click", () => openVideo(lecture, bv));
-    return button;
-  }
-
-  function ensureVideoModal() {
-    let modal = document.getElementById("video-modal");
-    if (modal) return modal;
-    modal = makeElement("div", "video-modal");
-    modal.id = "video-modal";
-    modal.hidden = true;
-    modal.innerHTML = `
-      <div class="video-modal-backdrop" data-close="true"></div>
-      <div class="video-modal-panel" role="dialog" aria-modal="true" aria-label="讲座回放">
-        <button class="video-modal-close" type="button" aria-label="关闭回放">×</button>
-        <div class="video-modal-frame"></div>
-        <div class="video-modal-meta">
-          <strong></strong>
-          <span></span>
-          <a target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a>
-        </div>
-      </div>`;
-    document.body.append(modal);
-    modal.querySelector(".video-modal-close").addEventListener("click", closeVideo);
-    modal.querySelector(".video-modal-backdrop").addEventListener("click", closeVideo);
-    return modal;
-  }
-
-  function openVideo(lecture, bv) {
-    const modal = ensureVideoModal();
-    const frame = modal.querySelector(".video-modal-frame");
-    frame.replaceChildren();
-    const iframe = document.createElement("iframe");
-    iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bv)}&page=1&autoplay=1&high_quality=1&danmaku=0`;
-    iframe.title = lecture.title;
-    iframe.allow = "autoplay; fullscreen; picture-in-picture";
-    iframe.allowFullscreen = true;
-    iframe.loading = "eager";
-    frame.append(iframe);
-    modal.querySelector(".video-modal-meta strong").textContent = lecture.title;
-    modal.querySelector(".video-modal-meta span").textContent = `${lecture.speakers} · ${lecture.date || lecture.term}`;
-    const external = modal.querySelector(".video-modal-meta a");
-    external.href = lecture.url || `https://www.bilibili.com/video/${bv}/`;
-    modal.hidden = false;
-    document.documentElement.classList.add("has-video-modal");
-    modal.querySelector(".video-modal-close").focus();
-  }
-
-  function closeVideo() {
-    const modal = document.getElementById("video-modal");
-    if (!modal || modal.hidden) return;
-    modal.querySelector(".video-modal-frame").replaceChildren();
-    modal.hidden = true;
-    document.documentElement.classList.remove("has-video-modal");
+    link.append(cover, play, makeElement("span", "lecture-video-badge", "回放 ↗"));
+    return link;
   }
 
   function createLectureCard(lecture) {
@@ -141,7 +91,7 @@
       : links;
 
     const media = makeElement("div", "lecture-media");
-    if (bv) media.append(createLectureVideo(lecture, bv));
+    if (bv) media.append(createLectureVideo(lecture));
 
     const linkGroup = makeElement("div", "lecture-links");
     if (!secondaryLinks.length && !bv) {
@@ -222,9 +172,6 @@
         searchInput.value = "";
         renderLectures("");
       }
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeVideo();
     });
     renderLectures("");
   }

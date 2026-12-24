@@ -8,6 +8,7 @@
 !/public/
 /public/*
 !/public/atlas/
+!/public/replay/
 !/public/guide/
 !/public/vendor/
 !/public/audio/
