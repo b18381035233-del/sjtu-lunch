@@ -1646,7 +1646,7 @@
     const targetView = state.unit ? 'catalog' : semesterLink ? 'distribution' : Object.hasOwn(labels,view) ? view : hasBoardParams ? 'overview' : 'intro';
     setView(targetView);
     const talk=params.get('talk');
-    window.MascotKit.config({intro:{text:`欢迎来到全球午餐会。\n选一场感兴趣的讲座吧。`}});
+    window.MascotKit.config({intro:{text:`欢迎来到上海交通大学计算机学院全球午餐会。\n选一场感兴趣的讲座吧。`}});
     window.MascotKit.initIntro(()=>{if(byId.has(talk))openLecture(talk);});
   }
 

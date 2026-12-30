@@ -105,9 +105,9 @@ assert(board.indexOf('id="atlasStage"')<board.indexOf('id="matchedTalks"'));
 assert(board.indexOf('id="matchedTalks"')<board.indexOf('id="topicGuide"'));
 const boardScript=file('public/dashboard-v3.js');
 const replay = file('public/replay/index.html');
-asset('media/sjtu-seal.png');
+asset('media/scs-emblem.png');
 for (const page of [board, replay]) {
-  assert(page.includes('sjtu-seal.png') && page.includes('<strong>全球午餐会</strong><small>上海交通大学计算机学院</small>'));
+  assert(page.includes('scs-emblem.png') && page.includes('<strong>全球午餐会</strong><small>上海交通大学计算机学院</small>'));
 }
 for (const source of [boardScript, file('public/atlas/institution.js')]) {
   assert(source.includes('replay/index.html?talk=') && !source.includes('player.bilibili.com'), 'Open replays on the dedicated page');

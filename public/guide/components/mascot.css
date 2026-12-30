@@ -20,7 +20,7 @@ body.intro-open{overflow:hidden}
 #introOverlay{
   position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
   --intro-out:2300ms;
-  background:#0B2A5B url("../assets/intro_bg.jpg") center top/cover no-repeat;
+  background:#0B2A5B url("../assets/intro_bg.jpg?v=20261230scs1") center top/cover no-repeat;
   transition:opacity .5s ease;
 }
 #introOverlay.away{opacity:0;pointer-events:none}

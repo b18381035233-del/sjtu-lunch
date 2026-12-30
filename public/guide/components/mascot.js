@@ -15,7 +15,7 @@
   const cfg = {
     assetsDir: "assets",
     intro: {
-      text: "全球午餐会。讲者、题目和回放都在这里。",
+      text: "上海交通大学计算机学院全球午餐会。讲者、题目和回放都在这里。",
       name: "午餐会向导",
       skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒
@@ -462,7 +462,7 @@
         overlay.classList.add("intro-no-hero");
       }
       // 背景图只是底纹，加载失败不影响文字层
-      loadImage(asset("intro_bg.jpg"), 2000);
+      loadImage(asset("intro_bg.jpg") + "?v=20261230scs1", 2000);
       if (!hero) {
         mount();
         return;
