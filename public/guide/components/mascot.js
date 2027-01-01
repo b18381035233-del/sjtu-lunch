@@ -20,7 +20,8 @@
       skip: "进入看板 →",
       typeSpeed: 55,              // 每字毫秒
       hero: "cover_mascot.png",
-      bg: "intro_bg.jpg"
+      bg: "intro_bg.jpg",
+      voice: "intro_voice.wav"    // 开场白配音（日语，同一音色），留空则不播
     }
   };
 
@@ -350,6 +351,30 @@
       overlay.querySelector(".intro-name").textContent = cfg.intro.name || "";
       button.textContent = cfg.intro.skip || "进入看板";
       const exitMs = reduce ? 0 : 2300;
+
+      /* 开场白语音：只在点「进入看板」那一刻播放，语音多久，看板娘就平移多久 */
+      const voiceSrc = cfg.intro.voice ? asset(cfg.intro.voice) + "?v=20270101a" : "";
+      let voice = null;
+      function ensureVoice() {
+        if (!voiceSrc) return null;
+        if (!voice) {
+          voice = new Audio();
+          voice.preload = "auto";
+          voice.src = voiceSrc;
+        }
+        return voice;
+      }
+      /* 起播，并返回这次退场该用的时长（毫秒）：有语音听语音，没有就兜底 */
+      function beginVoice() {
+        const v = ensureVoice();
+        if (!v) return exitMs || 2300;
+        const known = (v.duration && isFinite(v.duration) && v.duration > 0.4)
+          ? Math.round(v.duration * 1000)
+          : 0;
+        try { v.currentTime = 0; } catch (e) {}
+        try { const p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        return known || 2300;
+      }
       function type() {
         text.textContent = line.slice(0, ++i);
         if (i < line.length) typing = setTimeout(type, cfg.intro.typeSpeed);
@@ -394,24 +419,31 @@
           dialog.style.opacity = "0";
         }
       }
-      /* 唯一的出口：点「进入看板」→ 看板娘平移退场，落到看板 */
+      /* 唯一的出口：点「进入看板」→ 起播开场白语音，看板娘同步平移，语音结束落到看板 */
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        overlay.style.transition = reduce ? "none" : "opacity .12s ease";
+        overlay.style.opacity = "0";
+        overlay.classList.add("away");
+        document.body.classList.remove("intro-open");
+        setTimeout(function () {
+          overlay.remove();
+          done();
+        }, reduce ? 0 : 130);
+      }
       function enterBoard() {
         if (leaving) return;
         leaving = true;
         clearTimeout(typing);
         document.removeEventListener("keydown", onKey);
-        if (!reduce) runOut(exitMs);
+        const total = reduce ? 0 : beginVoice();
+        if (!reduce) runOut(total);
         overlay.classList.add("leaving");
-        setTimeout(() => {
-          overlay.style.transition = reduce ? "none" : "opacity .12s ease";
-          overlay.style.opacity = "0";
-          overlay.classList.add("away");
-          document.body.classList.remove("intro-open");
-          setTimeout(function () {
-            overlay.remove();
-            done();
-          }, reduce ? 0 : 130);
-        }, exitMs + 90);
+        setTimeout(finish, total + 90);
+        /* 语音真的播完就立刻收尾，比定时更准 */
+        if (voice) voice.addEventListener("ended", finish, { once: true });
       }
       /* 遮罩上随便点、拖、滑都不再关闭，只把没打完的字补全 */
       let downX = null, downY = null;
@@ -515,3 +547,4 @@
   global.MascotKit = api;
 
 })(window);
+
